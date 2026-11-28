@@ -1,5 +1,9 @@
 [
  {
+  "day": "2026-11-28",
+  "what": "A disk report: what's on the data disk, in the log at boot and on /admin/lights"
+ },
+ {
   "day": "2026-11-24",
   "what": "Days since our last humiliation: the sign under the header"
  },

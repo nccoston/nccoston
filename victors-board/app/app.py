@@ -2700,6 +2700,38 @@ def voice_status():
     return {"ok": True}
 
 
+def disk_report():
+    """What's on the data disk, in MB: the database and its log, the
+    nightly snapshots, the uploads (pictures and clips apart), and what the
+    disk has left. The disk filled once; this is how it's watched."""
+    def mb(n):
+        return round(n / 1e6, 1)
+
+    def total(folder, exts=None):
+        if not folder.exists():
+            return 0
+        return sum(p.stat().st_size for p in folder.iterdir()
+                   if p.is_file() and (exts is None or p.suffix.lower() in exts))
+
+    wal = DB_PATH.with_name(DB_PATH.name + "-wal")
+    out = {"database": mb(DB_PATH.stat().st_size if DB_PATH.exists() else 0),
+           "write_ahead_log": mb(wal.stat().st_size if wal.exists() else 0),
+           "snapshots": mb(total(BACKUP_DIR)),
+           "snapshot_count": len(list(BACKUP_DIR.glob("*"))) if BACKUP_DIR.exists() else 0,
+           "pictures": mb(total(UPLOAD_DIR, ALLOWED_IMAGE_EXT)),
+           "clips": mb(total(UPLOAD_DIR, ALLOWED_VIDEO_EXT)),
+           "clip_count": sum(1 for p in UPLOAD_DIR.iterdir()
+                             if p.suffix.lower() in ALLOWED_VIDEO_EXT) if UPLOAD_DIR.exists() else 0,
+           "memos": mb(total(UPLOAD_DIR, ALLOWED_AUDIO_EXT))}
+    try:
+        st = os.statvfs(DATA_DIR)
+        out["disk_size"] = mb(st.f_blocks * st.f_frsize)
+        out["disk_free"] = mb(st.f_bavail * st.f_frsize)
+    except OSError:
+        pass
+    return out
+
+
 @app.route("/admin/lights")
 @admin_required
 def lights_check():
@@ -2718,7 +2750,8 @@ def lights_check():
             "board_started": datetime.fromtimestamp(ASSET_VERSION, timezone.utc)
                              .astimezone(BOARD_TZ).strftime("%b %-d %-I:%M %p"),
             "footer_shows": {"tip": bool(TIP_URL), "amazon": bool(postmarkup.AMAZON_TAG),
-                             "tickets": bool(TICKETS_URL)}}
+                             "tickets": bool(TICKETS_URL)},
+            "disk_mb": disk_report()}
 
 
 @app.route("/admin/voice-check")
@@ -4561,6 +4594,11 @@ def delete_own(message_id):
 
 
 init_db()
+# one line in the log at every boot, so the disk can be read from outside
+try:
+    print("disk_mb", json.dumps(disk_report()), flush=True)
+except Exception:
+    pass
 
 # The board as an MCP server: an AI assistant can search the archive and read
 # threads over the network, read-only, at /mcp. Its own connection is opened
