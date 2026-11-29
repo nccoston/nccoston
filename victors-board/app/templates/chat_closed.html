@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Chat - {{ site_title }}{% endblock %}
+
+{% block content %}
+<div class="message-box">
+  <h2>Chat</h2>
+  <p>The room opens after {{ need }} post{{ '' if need == 1 else 's' }} on the board.
+    You're {{ short }} away.
+    <a href="{{ url_for('post') }}">Post a message</a> or
+    <a href="{{ url_for('index', board_name='main') }}">read the board</a>.</p>
+  {% if lore and not waiting %}
+  <p><b>Or answer this:</b> {{ lore[1] }}</p>
+  <form class="board-form lore-form" method="post" action="{{ url_for('chat_lore') }}">
+    <input type="hidden" name="q" value="{{ lore[0] }}">
+    <input type="text" name="answer" maxlength="100" autofocus autocomplete="off">
+    <button type="submit">Answer</button>
+  </form>
+  {% elif lore %}
+  <p class="hint">The quiz is taking a breather. Try again in an hour.</p>
+  {% endif %}
+  <p class="hint">Or ask an admin.</p>
+</div>
+{% endblock %}

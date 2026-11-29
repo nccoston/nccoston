@@ -109,6 +109,13 @@ DEFAULT_SETTINGS = {
     "site_title": "The Victors",
     "registration_open": "1",
     "hof_threshold": "5",
+    # Chris's idea: the chat is for people who post. Accounts made just to
+    # get into the room wait until they've put this many posts on the board,
+    # or answer a lore question, or get let in by an admin.
+    "chat_min_posts": "100",
+    # one question per line: the question, then every accepted answer,
+    # separated by |. Blank means no quiz; the count and the admins remain.
+    "chat_lore": "Who was the Indiana guy who hosted an old version of the board? | Peegs",
     "podcast_channel_id": "UCHqmAEJVsfJizpN8wHLI05Q",
     # Blue By Ninety hosts several shows; only this one is ours
     "podcast_title_filter": "Michigan Weekly",
@@ -183,11 +190,13 @@ def init_db():
                       "ALTER TABLE messages ADD COLUMN alias TEXT",
                       "ALTER TABLE polls ADD COLUMN multi INTEGER NOT NULL DEFAULT 0",
                       "ALTER TABLE polls ADD COLUMN tally TEXT NOT NULL DEFAULT 'ballot'",
-                      "ALTER TABLE users ADD COLUMN replies_on INTEGER NOT NULL DEFAULT 0"):
+                      "ALTER TABLE users ADD COLUMN replies_on INTEGER NOT NULL DEFAULT 0",
+                      "ALTER TABLE users ADD COLUMN chat_ok INTEGER NOT NULL DEFAULT 0"):
         try:
             db.execute(migration)
         except sqlite3.OperationalError:
             pass  # column already there
+    db.execute("CREATE INDEX IF NOT EXISTS idx_messages_user ON messages(user_id)")
     db.execute("INSERT OR IGNORE INTO users (handle, password_hash, created_at)"
                " VALUES ('Skeeps', '!', ?)", (now_utc_iso(),))
     for key, value in DEFAULT_SETTINGS.items():
@@ -248,6 +257,107 @@ def admin_required(f):
             abort(403)
         return f(*args, **kwargs)
     return wrapper
+
+
+def chat_min_posts():
+    try:
+        return max(0, int(get_setting("chat_min_posts") or 0))
+    except ValueError:
+        return 0
+
+
+def post_count(db, user):
+    return db.execute("SELECT COUNT(*) c FROM messages WHERE user_id = ?",
+                      (user["id"],)).fetchone()["c"]
+
+
+def chat_short(user):
+    """How many more posts this member needs before the chat opens to them;
+    0 when it's open. Admins are never short, nor is anyone an admin let in
+    or who answered a lore question."""
+    need = chat_min_posts()
+    if not need or user["is_admin"] or user["chat_ok"]:
+        return 0
+    return max(0, need - post_count(get_db(), user))
+
+
+def lore_questions():
+    """[(question, [answers])] from the setting, one per line."""
+    out = []
+    for line in (get_setting("chat_lore") or "").splitlines():
+        parts = [p.strip() for p in line.split("|")]
+        if len(parts) >= 2 and parts[0] and any(parts[1:]):
+            out.append((parts[0], [a for a in parts[1:] if a]))
+    return out
+
+
+def _lore_norm(text):
+    return re.sub(r"[^a-z0-9]", "", (text or "").lower())
+
+
+def lore_pick():
+    """A question for the page: (index, question), or None without a quiz."""
+    qs = lore_questions()
+    if not qs:
+        return None
+    i = random.randrange(len(qs))
+    return i, qs[i][0]
+
+
+LORE_TRIES = {}            # user id -> [monotonic times of wrong answers]
+LORE_MAX = 5               # wrong answers an hour before the quiz waits
+LORE_WINDOW = 3600
+
+
+def chat_required(f):
+    """Logged in, and enough of a poster for the room. The page itself says
+    how far off they are; the JSON routes just refuse."""
+    @wraps(f)
+    @login_required
+    def wrapper(*args, **kwargs):
+        short = chat_short(current_user())
+        if short:
+            if request.path == "/chat":
+                u = current_user()
+                tries = [t for t in LORE_TRIES.get(u["id"], []) if time.monotonic() - t < LORE_WINDOW]
+                return render_template("chat_closed.html", need=chat_min_posts(),
+                                       short=short, lore=lore_pick(),
+                                       waiting=len(tries) >= LORE_MAX), 403
+            abort(403)
+        return f(*args, **kwargs)
+    return wrapper
+
+
+@app.route("/chat/lore", methods=["POST"])
+@login_required
+def chat_lore():
+    """One answer to one lore question. Right, and the room is theirs for
+    good; wrong, and the page deals another question. Five wrong in an hour
+    and the quiz waits."""
+    u = current_user()
+    if chat_short(u) == 0:
+        return redirect(url_for("chat"))
+    now = time.monotonic()
+    tries = [t for t in LORE_TRIES.get(u["id"], []) if now - t < LORE_WINDOW]
+    if len(tries) >= LORE_MAX:
+        return redirect(url_for("chat"))
+    qs = lore_questions()
+    i = request.form.get("q", type=int)
+    answer = _lore_norm(request.form.get("answer", ""))
+    if qs and i is not None and 0 <= i < len(qs) and answer and \
+            answer in {_lore_norm(a) for a in qs[i][1]}:
+        db = get_db()
+        db.execute("UPDATE users SET chat_ok = 1 WHERE id = ?", (u["id"],))
+        db.commit()
+        LORE_TRIES.pop(u["id"], None)
+        flash("That's the one. Welcome in.", "goblue")
+        return redirect(url_for("chat"))
+    tries.append(now)
+    LORE_TRIES[u["id"]] = tries
+    if len(LORE_TRIES) > 5000:
+        LORE_TRIES.clear()
+    flash("Nope.")
+    return redirect(url_for("chat"))
 
 
 # ---------------------------------------------------------- template helpers
@@ -2428,13 +2538,13 @@ def chat_rocking():
 
 
 @app.route("/chat")
-@login_required
+@chat_required
 def chat():
     return render_template("chat.html", voice=voice_enabled())
 
 
 @app.route("/chat/messages")
-@login_required
+@chat_required
 def chat_messages():
     since = request.args.get("since", 0, type=int)
     user = current_user()
@@ -2535,7 +2645,7 @@ def _voice_me():
 
 
 @app.route("/chat/voice/join", methods=["POST"])
-@login_required
+@chat_required
 def voice_join():
     if not voice_enabled():
         abort(404)
@@ -2560,7 +2670,7 @@ def voice_join():
 
 
 @app.route("/chat/voice/close", methods=["POST"])
-@login_required
+@chat_required
 def voice_close():
     """An admin closes voice: everyone drops out, the word goes away."""
     user = current_user()
@@ -2574,7 +2684,7 @@ def voice_close():
 
 
 @app.route("/chat/voice/publish", methods=["POST"])
-@login_required
+@chat_required
 def voice_publish():
     """The browser's offer with a mic transceiver -> the relay's answer.
 
@@ -2603,7 +2713,7 @@ def voice_publish():
 
 
 @app.route("/chat/voice/pull", methods=["POST"])
-@login_required
+@chat_required
 def voice_pull():
     """Subscribe to talkers' tracks -> the relay's offer, to be answered."""
     user, me = _voice_me()
@@ -2654,7 +2764,7 @@ def voice_pull():
 
 
 @app.route("/chat/voice/answer", methods=["POST"])
-@login_required
+@chat_required
 def voice_answer():
     user, me = _voice_me()
     sdp = request.form.get("sdp")
@@ -2669,7 +2779,7 @@ def voice_answer():
 
 
 @app.route("/chat/voice/talking", methods=["POST"])
-@login_required
+@chat_required
 def voice_talking():
     user, me = _voice_me()
     if not (me and me["track"]):
@@ -2680,7 +2790,7 @@ def voice_talking():
 
 
 @app.route("/chat/voice/status", methods=["POST"])
-@login_required
+@chat_required
 def voice_status():
     """What the member's page sees of its own voice connections, kept on
     the peer for /admin/voice-check — the only way to debug a phone from
@@ -2785,7 +2895,7 @@ def voice_check():
 
 
 @app.route("/chat/voice/leave", methods=["POST"])
-@login_required
+@chat_required
 def voice_leave():
     user = current_user()
     with CHAT_LOCK:
@@ -2818,7 +2928,7 @@ def parse_chat_poll(rest):
 
 
 @app.route("/chat/send", methods=["POST"])
-@login_required
+@chat_required
 def chat_send():
     text = (request.form.get("text") or "").strip()[:500]
     if not text:
@@ -2847,7 +2957,7 @@ def chat_send():
 
 
 @app.route("/chat/vote", methods=["POST"])
-@login_required
+@chat_required
 def chat_vote():
     mid = request.form.get("id", type=int)
     choice = request.form.get("option", type=int)
@@ -2866,7 +2976,7 @@ def chat_vote():
 
 
 @app.route("/chat/clear", methods=["POST"])
-@login_required
+@chat_required
 def chat_clear():
     user = current_user()
     if not user["is_admin"]:
@@ -3990,6 +4100,10 @@ def _admin_post(db):
         threshold = request.form.get("hof_threshold", type=int)
         if threshold and 1 <= threshold <= 99:
             set_setting("hof_threshold", str(threshold))
+        chat_min = request.form.get("chat_min_posts", type=int)
+        if chat_min is not None and 0 <= chat_min <= 9999:
+            set_setting("chat_min_posts", str(chat_min))
+        set_setting("chat_lore", request.form.get("chat_lore", "").strip())
         set_setting("podcast_channel_id",
                     request.form.get("podcast_channel_id", "").strip())
         set_setting("podcast_title_filter",
@@ -4070,11 +4184,16 @@ def _admin_post(db):
             db.commit()
             flash(f"Renamed {target['handle']} to {new} — all their posts "
                   f"now show the new handle; password and login unchanged.")
-    elif action in ("ban", "unban", "make_admin", "reset_password"):
+    elif action in ("ban", "unban", "make_admin", "reset_password", "chat_in", "chat_out"):
         uid = request.form.get("user_id", type=int)
         target = db.execute("SELECT * FROM users WHERE id = ?", (uid,)).fetchone()
         if target is None:
             flash("No such user.")
+        elif action in ("chat_in", "chat_out"):
+            db.execute("UPDATE users SET chat_ok = ? WHERE id = ?",
+                       (1 if action == "chat_in" else 0, uid))
+            db.commit()
+            flash(f"{target['handle']} is {'in' if action == 'chat_in' else 'out of'} the chat.")
         elif action == "ban":
             db.execute("UPDATE users SET is_banned = 1 WHERE id = ?", (uid,))
             db.commit()
@@ -4131,6 +4250,8 @@ def admin_settings():
         return redirect(url_for("admin_settings"))
     return render_template("admin_settings.html", admin_nav=_admin_nav(),
                            hof_threshold=get_setting("hof_threshold"),
+                           chat_min_posts=get_setting("chat_min_posts"),
+                           chat_lore=get_setting("chat_lore"),
                            podcast_channel_id=get_setting("podcast_channel_id"),
                            podcast_title_filter=get_setting("podcast_title_filter"),
                            countdown_at=get_setting("countdown_at"),

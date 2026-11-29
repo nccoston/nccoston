@@ -26,7 +26,8 @@
     <tr>
       <td>{{ u['handle'] }}
         {%- if u['is_admin'] %} <span class="user-flag">admin</span>{% endif %}
-        {%- if u['is_banned'] %} <span class="user-flag flag-banned">banned</span>{% endif %}</td>
+        {%- if u['is_banned'] %} <span class="user-flag flag-banned">banned</span>{% endif %}
+        {%- if u['chat_ok'] and not u['is_admin'] %} <span class="user-flag">chat</span>{% endif %}</td>
       <td>{{ u['created_at'] | boarddate }}</td>
       <td class="row-actions">
         {% if u['is_banned'] %}
@@ -41,6 +42,14 @@
           <input type="hidden" name="action" value="ban">
           <input type="hidden" name="user_id" value="{{ u['id'] }}">
           <button type="submit">Ban</button>
+        </form>
+        {% endif %}
+        {% if not u['is_admin'] %}
+        &middot;
+        <form class="inline-form" method="post">
+          <input type="hidden" name="action" value="{{ 'chat_out' if u['chat_ok'] else 'chat_in' }}">
+          <input type="hidden" name="user_id" value="{{ u['id'] }}">
+          <button type="submit">{{ 'Shut out of chat' if u['chat_ok'] else 'Let into chat' }}</button>
         </form>
         {% endif %}
         &middot;
