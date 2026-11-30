@@ -25,10 +25,13 @@
     <label>Hall of Fame votes needed to enshrine
       <input type="text" name="hof_threshold" value="{{ hof_threshold }}" style="width:60px">
     </label>
-    <label>Posts needed for chat <span class="hint">(0 opens it to everyone
-      logged in; admins always get in, and so does anyone let in below or on
-      the Users page)</span>
+    <label>Posts needed for chat <span class="hint">(a member needs this many
+      posts AND the days below; 0 waives either. Admins always get in, and so
+      does anyone let in by a lore answer or on the Users page)</span>
       <input type="text" name="chat_min_posts" value="{{ chat_min_posts }}" style="width:60px">
+    </label>
+    <label>Days a member before chat
+      <input type="text" name="chat_min_days" value="{{ chat_min_days }}" style="width:60px">
     </label>
     <label>Lore questions <span class="hint">(one per line: the question, then
       every answer you'll take, separated by |. Case, spaces and punctuation

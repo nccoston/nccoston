@@ -43,6 +43,7 @@ appmod._cf = fake_cf
 with appmod.app.app_context():
     appmod.init_db()
     appmod.set_setting("chat_min_posts", "0")   # the room, not the gate, is under test
+    appmod.set_setting("chat_min_days", "0")
     db = appmod.get_db()
     for h in ("Ken", "Rich", "Nikos"):
         db.execute("INSERT INTO users (handle, password_hash, created_at) VALUES (?, ?, ?)",

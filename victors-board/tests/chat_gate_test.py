@@ -21,15 +21,18 @@ fails = []
 with appmod.app.app_context():
     appmod.init_db()
     db = appmod.get_db()
-    for handle, admin in (("Nikos", 1), ("newguy", 0), ("lurker", 0), ("guesser", 0)):
+    from datetime import datetime, timedelta, timezone
+    old = (datetime.now(timezone.utc) - timedelta(days=40)).replace(tzinfo=None).isoformat(timespec="seconds")
+    for handle, admin, made in (("Nikos", 1, old), ("newguy", 0, old), ("lurker", 0, old),
+                                ("guesser", 0, old), ("fresh", 0, appmod.now_utc_iso())):
         db.execute("INSERT INTO users (handle, password_hash, created_at, is_admin) VALUES (?, ?, ?, ?)",
-                   (handle, generate_password_hash("pw"), appmod.now_utc_iso(), admin))
+                   (handle, generate_password_hash("pw"), made, admin))
     db.commit()
     appmod.set_setting("chat_lore", "")   # the quiz comes later in this test
 c = appmod.app.test_client()
 CHAT_JSON = ("/chat/messages",)
 CHAT_POSTS = ("/chat/send", "/chat/vote", "/chat/voice/join", "/chat/voice/status")
-SETTINGS = {"site_title": "The Victors", "header_html": "", "links_html": "", "hof_threshold": "5",
+SETTINGS = {"site_title": "The Victors", "header_html": "", "links_html": "", "hof_threshold": "5", "chat_min_days": "30",
             "podcast_channel_id": "", "podcast_title_filter": "", "countdown_at": "", "countdown_label": "",
             "humiliation_at": "", "humiliation_what": "", "action": "settings"}
 
@@ -51,14 +54,23 @@ if c.get("/chat").status_code != 302:
 # door 1: the post line. A brand-new member is told; the routes refuse
 login("newguy")
 code, h = page()
-if code != 403 or "opens after 100 posts" not in h or "100 away" not in h:
+if code != 403 or "opens after 100 posts on the board and 30 days as a member" not in h \
+        or "100 posts away" not in h:
     fails.append("a new member is not told the line: %s %r" % (code, h[:80]))
+# a 40-day member is short only on posts; a brand-new one is short on both
+if "days away" in h:
+    fails.append("a 40-day member was told they are short on days")
+login("fresh")
+h = page()[1]
+if "100 posts and 30 days away" not in h:
+    fails.append("a brand-new member is not told both gaps: %r" % h[-500:])
+login("newguy")
 if "chat-messages" in h:
     fails.append("the room's markup leaked to a gated member")
 if "Or answer this" in h:
     fails.append("a quiz showed with no questions set")
-if "ask an admin" not in h:
-    fails.append("the admin door is not mentioned")
+if "introduce yourself" not in h:
+    fails.append("the introduction door is not mentioned")
 for p in CHAT_JSON:
     if c.get(p).status_code != 403:
         fails.append("%s let a gated member in" % p)
@@ -74,7 +86,7 @@ c.post("/admin/settings", data=dict(SETTINGS, chat_min_posts="5", chat_lore=""),
 login("newguy")
 for i in range(4):
     c.post("/post", data={"board": "main", "subject": "post %d *" % i, "body": ""})
-if "1 away" not in page()[1]:
+if "1 post away" not in page()[1]:
     fails.append("the count does not move with posts")
 c.post("/post", data={"board": "main", "subject": "post 5 *", "body": ""})
 code, h = page()
@@ -82,6 +94,19 @@ if code != 200 or "chat-messages" not in h:
     fails.append("five posts did not open the room: %s" % code)
 if c.get("/chat/messages").status_code != 200:
     fails.append("the messages route stayed shut after five posts")
+login("fresh")
+for i in range(6):
+    c.post("/post", data={"board": "main", "subject": "grind %d *" % i, "body": ""})
+code, h = page()
+if code != 403 or "30 days away" not in h or "posts" in h.split("You're")[1][:30]:
+    fails.append("a new account with enough posts was not held by the days: %s %r" % (code, h.split("You're")[1][:60]))
+login("Nikos")
+c.post("/admin/settings", data=dict(SETTINGS, chat_min_posts="5", chat_min_days="0", chat_lore=""), follow_redirects=True)
+login("fresh")
+if page()[0] != 200:
+    fails.append("0 days did not waive the age")
+login("Nikos")
+c.post("/admin/settings", data=dict(SETTINGS, chat_min_posts="5", chat_min_days="30", chat_lore=""), follow_redirects=True)
 
 # door 2: the lore question
 login("Nikos")
@@ -139,6 +164,12 @@ c.post("/admin/users", data={"action": "chat_out", "user_id": gid}, follow_redir
 login("guesser")
 if page()[0] != 403:
     fails.append("shutting out did not close the room")
+
+# newcomers are told to start a thread introducing themselves
+login("fresh")
+h = page()[1]
+if "introduce yourself" not in h or 'href="/post"' not in h:
+    fails.append("the introduction door is not offered: %r" % h[-500:])
 
 # an admin always gets in; 0 opens it to everyone; junk is ignored
 login("Nikos")

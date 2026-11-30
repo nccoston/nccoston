@@ -113,6 +113,8 @@ DEFAULT_SETTINGS = {
     # get into the room wait until they've put this many posts on the board,
     # or answer a lore question, or get let in by an admin.
     "chat_min_posts": "100",
+    # and this many days since the account was made: time can't be ground out
+    "chat_min_days": "30",
     # one question per line: the question, then every accepted answer,
     # separated by |. Blank means no quiz; the count and the admins remain.
     "chat_lore": "Who was the Indiana guy who hosted an old version of the board? | Peegs",
@@ -191,7 +193,8 @@ def init_db():
                       "ALTER TABLE polls ADD COLUMN multi INTEGER NOT NULL DEFAULT 0",
                       "ALTER TABLE polls ADD COLUMN tally TEXT NOT NULL DEFAULT 'ballot'",
                       "ALTER TABLE users ADD COLUMN replies_on INTEGER NOT NULL DEFAULT 0",
-                      "ALTER TABLE users ADD COLUMN chat_ok INTEGER NOT NULL DEFAULT 0"):
+                      "ALTER TABLE users ADD COLUMN chat_ok INTEGER NOT NULL DEFAULT 0",
+                      "ALTER TABLE messages ADD COLUMN chat_only INTEGER NOT NULL DEFAULT 0"):
         try:
             db.execute(migration)
         except sqlite3.OperationalError:
@@ -266,19 +269,58 @@ def chat_min_posts():
         return 0
 
 
+def chat_min_days():
+    try:
+        return max(0, int(get_setting("chat_min_days") or 0))
+    except ValueError:
+        return 0
+
+
+def member_days(user):
+    """Whole days since the account was made."""
+    try:
+        made = datetime.fromisoformat(user["created_at"])
+    except (TypeError, ValueError):
+        return 0
+    if made.tzinfo is None:
+        made = made.replace(tzinfo=timezone.utc)
+    return max(0, (datetime.now(timezone.utc) - made).days)
+
+
 def post_count(db, user):
     return db.execute("SELECT COUNT(*) c FROM messages WHERE user_id = ?",
                       (user["id"],)).fetchone()["c"]
 
 
+def chat_gaps(user):
+    """(posts short, days short) before the chat opens to this member;
+    (0, 0) when it's open. Admins are never short, nor is anyone an admin
+    let in or who answered a lore question."""
+    if user["is_admin"] or user["chat_ok"]:
+        return 0, 0
+    need, age = chat_min_posts(), chat_min_days()
+    posts = max(0, need - post_count(get_db(), user)) if need else 0
+    days = max(0, age - member_days(user)) if age else 0
+    return posts, days
+
+
 def chat_short(user):
-    """How many more posts this member needs before the chat opens to them;
-    0 when it's open. Admins are never short, nor is anyone an admin let in
-    or who answered a lore question."""
-    need = chat_min_posts()
-    if not need or user["is_admin"] or user["chat_ok"]:
-        return 0
-    return max(0, need - post_count(get_db(), user))
+    return any(chat_gaps(user))
+
+
+def sees_chat_only():
+    """Whether this request's visitor may see threads marked chat-only:
+    a member the room is open to. Worked out once per request."""
+    if not hasattr(g, "_sees_chat_only"):
+        u = current_user()
+        g._sees_chat_only = bool(u and not chat_short(u))
+    return g._sees_chat_only
+
+
+def hidden(alias=""):
+    """SQL to tack onto a WHERE: keeps chat-only threads out of a listing
+    for anyone the room isn't open to; empty for those it is."""
+    return "" if sees_chat_only() else " AND COALESCE(%schat_only, 0) = 0" % alias
 
 
 def lore_questions():
@@ -320,8 +362,10 @@ def chat_required(f):
             if request.path == "/chat":
                 u = current_user()
                 tries = [t for t in LORE_TRIES.get(u["id"], []) if time.monotonic() - t < LORE_WINDOW]
+                posts_short, days_short = chat_gaps(u)
                 return render_template("chat_closed.html", need=chat_min_posts(),
-                                       short=short, lore=lore_pick(),
+                                       need_days=chat_min_days(), posts_short=posts_short,
+                                       days_short=days_short, lore=lore_pick(),
                                        waiting=len(tries) >= LORE_MAX), 403
             abort(403)
         return f(*args, **kwargs)
@@ -335,7 +379,7 @@ def chat_lore():
     good; wrong, and the page deals another question. Five wrong in an hour
     and the quiz waits."""
     u = current_user()
-    if chat_short(u) == 0:
+    if not chat_short(u):
         return redirect(url_for("chat"))
     now = time.monotonic()
     tries = [t for t in LORE_TRIES.get(u["id"], []) if now - t < LORE_WINDOW]
@@ -642,7 +686,7 @@ def inject_globals():
               for r in get_db().execute(
                   "SELECT m.id, m.subject, g.kickoff_at, g.network"
                   " FROM messages m LEFT JOIN games g ON g.message_id = m.id"
-                  " WHERE m.pinned = 1 ORDER BY m.created_at DESC").fetchall()]
+                  " WHERE m.pinned = 1" + hidden("m.") + " ORDER BY m.created_at DESC").fetchall()]
     u = current_user()
     return {
         "user": u,
@@ -898,20 +942,20 @@ def index(board_name):
     page = max(1, request.args.get("page", 1, type=int))
     db = get_db()
     total_roots = db.execute(
-        "SELECT COUNT(*) c FROM messages WHERE parent_id IS NULL AND board = ?",
+        "SELECT COUNT(*) c FROM messages WHERE parent_id IS NULL AND board = ?" + hidden(),
         (board_name,)).fetchone()["c"]
     pages = max(1, -(-total_roots // THREADS_PER_PAGE))
     offset = (page - 1) * THREADS_PER_PAGE
     root_ids = [r["id"] for r in db.execute(
-        "SELECT id FROM messages WHERE parent_id IS NULL AND board = ? "
-        "ORDER BY created_at DESC LIMIT ? OFFSET ?",
+        "SELECT id FROM messages WHERE parent_id IS NULL AND board = ?" + hidden() +
+        " ORDER BY created_at DESC LIMIT ? OFFSET ?",
         (board_name, THREADS_PER_PAGE, offset))]
     threads, rows = [], []
     if root_ids:
         marks = ",".join("?" * len(root_ids))
         rows = db.execute(
-            f"SELECT id, thread_id, parent_id, subject, author_name, alias, created_at, hof_at, pinned FROM messages"
-            f" WHERE thread_id IN ({marks})", root_ids).fetchall()
+            f"SELECT id, thread_id, parent_id, subject, author_name, alias, created_at, hof_at, pinned,"
+            f" chat_only FROM messages WHERE thread_id IN ({marks})", root_ids).fetchall()
         by_thread = {}
         for root in build_tree(rows):
             by_thread[root["id"]] = root
@@ -945,7 +989,6 @@ def index(board_name):
                            board_name=board_name,
                            gameday=gameday, pickem=pickem,
                            pod=pod_box() if board_name == "main" else None,
-                           rocking=chat_rocking(),
                            read_ids=user_read_ids(db, current_user(),
                                                   (r["id"] for r in rows)))
 
@@ -954,11 +997,11 @@ def index(board_name):
 def message(message_id):
     db = get_db()
     msg = db.execute("SELECT * FROM messages WHERE id = ?", (message_id,)).fetchone()
-    if msg is None:
+    if msg is None or (msg["chat_only"] and not sees_chat_only()):
         abort(404)
     thread_rows = db.execute(
-        "SELECT id, thread_id, parent_id, subject, author_name, alias, created_at, hof_at, pinned FROM messages"
-        " WHERE thread_id = ?", (msg["thread_id"],)).fetchall()
+        "SELECT id, thread_id, parent_id, subject, author_name, alias, created_at, hof_at, pinned,"
+        " chat_only FROM messages WHERE thread_id = ?", (msg["thread_id"],)).fetchall()
     roots = build_tree(thread_rows)
     thread = roots[0] if roots else None
     # a member may delete their own post only while it has no replies
@@ -1228,7 +1271,7 @@ def post(reply_to=None):
     parent = None
     if reply_to is not None:
         parent = db.execute("SELECT * FROM messages WHERE id = ?", (reply_to,)).fetchone()
-        if parent is None:
+        if parent is None or (parent["chat_only"] and not sees_chat_only()):
             abort(404)
     board = request.form.get("board") or request.args.get("board") or "main"
     if board not in BOARDS:
@@ -1287,13 +1330,13 @@ def post(reply_to=None):
             cur = db.execute(
                 "INSERT INTO messages (thread_id, parent_id, subject, body,"
                 " image_url, author_name, user_id, created_at, ip_address,"
-                " board, image_size, alias)"
-                " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                " board, image_size, alias, chat_only)"
+                " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 (parent["thread_id"] if parent else None,
                  parent["id"] if parent else None,
                  subject, body or None, image_url or None,
                  user["handle"], user["id"], now, client_ip(), board,
-                 image_size, alias))
+                 image_size, alias, parent["chat_only"] if parent else 0))
             new_id = cur.lastrowid
             flash("Posted! Go Blue!", "goblue")
             if parent is None:
@@ -2519,24 +2562,6 @@ CHAT_EPOCH = [1]      # bumped when an admin clears the room; clients wipe on ch
 CHAT_LAST_SEND = {}   # user_id -> monotonic time of last message (rate limit)
 CHAT_PRESENCE = {}    # user_id -> (handle, monotonic time of last poll)
 
-# "Chat is rocking": the boards advertise the room when it's genuinely
-# lively — enough people AND enough recent messages, not one idler
-ROCKING_PEOPLE = 3
-ROCKING_MSGS = 10
-ROCKING_WINDOW = 300   # seconds
-
-
-def chat_rocking():
-    now = time.monotonic()
-    with CHAT_LOCK:
-        people = sum(1 for _, t in CHAT_PRESENCE.values() if now - t < 30)
-        recent = sum(1 for m in CHAT_MESSAGES
-                     if now - m.get("at", -1e9) < ROCKING_WINDOW)
-    if people >= ROCKING_PEOPLE and recent >= ROCKING_MSGS:
-        return {"people": people, "recent": recent}
-    return None
-
-
 @app.route("/chat")
 @chat_required
 def chat():
@@ -2943,7 +2968,7 @@ def chat_send():
             "id": CHAT_NEXT_ID[0],
             "handle": user["handle"],
             "text": text,
-            "at": now,   # monotonic; feeds the "chat is rocking" banner
+            "at": now,   # monotonic
             "time": datetime.now(timezone.utc).astimezone(BOARD_TZ)
                     .strftime("%I:%M %p").lstrip("0"),
         }
@@ -3908,7 +3933,8 @@ def changelog_days():
 def rss():
     from xml.sax.saxutils import escape as xesc
     rows = get_db().execute(
-        "SELECT * FROM messages ORDER BY id DESC LIMIT 50").fetchall()
+        "SELECT * FROM messages WHERE COALESCE(chat_only, 0) = 0"
+        " ORDER BY id DESC LIMIT 50").fetchall()
     root_url = request.url_root.rstrip("/")
     items = []
     for r in rows:
@@ -3986,8 +4012,8 @@ def search():
     if q:
         like = f"%{q}%"
         results = get_db().execute(
-            "SELECT * FROM messages WHERE subject LIKE ? OR body LIKE ? "
-            "OR author_name LIKE ? OR alias LIKE ?"
+            "SELECT * FROM messages WHERE (subject LIKE ? OR body LIKE ? "
+            "OR author_name LIKE ? OR alias LIKE ?)" + hidden() +
             " ORDER BY created_at DESC LIMIT 200",
             (like, like, like, like)).fetchall()
     return render_template("search.html", q=q, results=results)
@@ -4103,6 +4129,9 @@ def _admin_post(db):
         chat_min = request.form.get("chat_min_posts", type=int)
         if chat_min is not None and 0 <= chat_min <= 9999:
             set_setting("chat_min_posts", str(chat_min))
+        chat_days = request.form.get("chat_min_days", type=int)
+        if chat_days is not None and 0 <= chat_days <= 3650:
+            set_setting("chat_min_days", str(chat_days))
         set_setting("chat_lore", request.form.get("chat_lore", "").strip())
         set_setting("podcast_channel_id",
                     request.form.get("podcast_channel_id", "").strip())
@@ -4251,6 +4280,7 @@ def admin_settings():
     return render_template("admin_settings.html", admin_nav=_admin_nav(),
                            hof_threshold=get_setting("hof_threshold"),
                            chat_min_posts=get_setting("chat_min_posts"),
+                           chat_min_days=get_setting("chat_min_days"),
                            chat_lore=get_setting("chat_lore"),
                            podcast_channel_id=get_setting("podcast_channel_id"),
                            podcast_title_filter=get_setting("podcast_title_filter"),
@@ -4566,7 +4596,7 @@ HOF_FEATURED = 3   # newest enshrinements shown in full; the rest file by year
 @app.route("/hof")
 def hof():
     rows = get_db().execute(
-        "SELECT * FROM messages WHERE hof_at IS NOT NULL"
+        "SELECT * FROM messages WHERE hof_at IS NOT NULL" + hidden() +
         " ORDER BY hof_at DESC").fetchall()
     featured = rows[:HOF_FEATURED]
     archive = {}   # year (newest first) -> posts, also newest first
@@ -4640,6 +4670,26 @@ def pin_message(message_id):
                (0 if msg["pinned"] else 1, message_id))
     db.commit()
     flash("Unpinned." if msg["pinned"] else "Pinned to the top of the board.")
+    return redirect(url_for("message", message_id=message_id))
+
+
+@app.route("/admin/chatonly/<int:message_id>", methods=["POST"])
+@admin_required
+def chat_only_toggle(message_id):
+    """A thread for the chat-eligible only: it leaves the front page,
+    search, the feed, the pinned row and the MCP server for everyone else,
+    and its address answers 404. The whole thread goes together, and new
+    replies inherit the mark."""
+    db = get_db()
+    msg = db.execute("SELECT * FROM messages WHERE id = ?", (message_id,)).fetchone()
+    if msg is None:
+        abort(404)
+    now_only = 0 if msg["chat_only"] else 1
+    db.execute("UPDATE messages SET chat_only = ? WHERE thread_id = ?",
+               (now_only, msg["thread_id"]))
+    db.commit()
+    flash("This thread is now for the chat-eligible only." if now_only
+          else "This thread is open to everyone again.")
     return redirect(url_for("message", message_id=message_id))
 
 

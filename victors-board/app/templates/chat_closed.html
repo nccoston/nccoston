@@ -4,8 +4,14 @@
 {% block content %}
 <div class="message-box">
   <h2>Chat</h2>
-  <p>The room opens after {{ need }} post{{ '' if need == 1 else 's' }} on the board.
-    You're {{ short }} away.
+  <p>The room opens after
+    {%- if need %} {{ need }} post{{ '' if need == 1 else 's' }} on the board{% endif %}
+    {%- if need and need_days %} and{% endif %}
+    {%- if need_days %} {{ need_days }} day{{ '' if need_days == 1 else 's' }} as a member{% endif %}.
+    You're
+    {%- if posts_short %} {{ posts_short }} post{{ '' if posts_short == 1 else 's' }}{% endif %}
+    {%- if posts_short and days_short %} and{% endif %}
+    {%- if days_short %} {{ days_short }} day{{ '' if days_short == 1 else 's' }}{% endif %} away.
     <a href="{{ url_for('post') }}">Post a message</a> or
     <a href="{{ url_for('index', board_name='main') }}">read the board</a>.</p>
   {% if lore and not waiting %}
@@ -18,6 +24,8 @@
   {% elif lore %}
   <p class="hint">The quiz is taking a breather. Try again in an hour.</p>
   {% endif %}
-  <p class="hint">Or ask an admin.</p>
+  <p><b>Or introduce yourself:</b>
+    <a href="{{ url_for('post') }}">start a thread</a> about who you are, and an
+    admin will let you in.</p>
 </div>
 {% endblock %}

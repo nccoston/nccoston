@@ -21,7 +21,7 @@
 
 {% block content %}
 <div class="message-box">
-  <h2>{{ msg['subject'] }}</h2>
+  <h2>{% if msg['chat_only'] %}&#128274; {% endif %}{{ msg['subject'] }}</h2>
   <p class="byline">Posted on <time datetime="{{ msg['created_at'] | isoz }}">{{ msg['created_at'] | boardtime }}</time> by {{ msg | poster }}
     {% if msg['hof_at'] %}<a href="{{ url_for('hof') }}" title="Hall of Fame">&#127942;</a>{% endif %}
     {% if msg['edited_at'] %}<span class="legacy-tag">(edited {{ msg['edited_at'] | boardtime }})</span>{% endif %}
@@ -219,6 +219,10 @@
     | <form class="inline-form" method="post"
           action="{{ url_for('pin_message', message_id=msg['id']) }}">
       <button type="submit">{{ 'Unpin' if msg['pinned'] else 'Pin to top' }}</button>
+    </form>
+    | <form class="inline-form" method="post"
+          action="{{ url_for('chat_only_toggle', message_id=msg['id']) }}">
+      <button type="submit">{{ 'Open to everyone' if msg['chat_only'] else 'Chat-eligible only' }}</button>
     </form>
     | <form class="inline-form" method="post"
           action="{{ url_for('delete_message', message_id=msg['id']) }}"

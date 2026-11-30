@@ -225,7 +225,8 @@ def t_search_board(query="", board=None, author=None, limit=10, offset=0, day=No
     limit = max(1, min(int(limit or 10), MAX_RESULTS))
     offset = max(0, int(offset or 0))
     sql = ("SELECT id, thread_id, parent_id, subject, body, author_name, alias, created_at,"
-           " board, hof_at FROM messages WHERE (subject LIKE ? OR body LIKE ?)")
+           " board, hof_at FROM messages WHERE COALESCE(chat_only, 0) = 0"
+           " AND (subject LIKE ? OR body LIKE ?)")
     like = "%%%s%%" % query
     args = [like, like]
     if board:
@@ -268,7 +269,8 @@ def t_get_posts(since_id=0, limit=MAX_BULK):
     db = _db()
     rows = db.execute(
         "SELECT id, thread_id, parent_id, subject, body, author_name, alias, created_at,"
-        " board, hof_at FROM messages WHERE id > ? ORDER BY id LIMIT ?",
+        " board, hof_at FROM messages WHERE id > ? AND COALESCE(chat_only, 0) = 0"
+        " ORDER BY id LIMIT ?",
         (since_id, limit + 1)).fetchall()
     more = len(rows) > limit
     rows = rows[:limit]
@@ -287,7 +289,8 @@ def t_get_post(post_id):
     db = _db()
     row = db.execute(
         "SELECT id, thread_id, parent_id, subject, body, author_name, alias, created_at,"
-        " board, hof_at FROM messages WHERE id = ?", (post_id,)).fetchone()
+        " board, hof_at FROM messages WHERE id = ? AND COALESCE(chat_only, 0) = 0",
+        (post_id,)).fetchone()
     if row is None:
         why = _missing(db, post_id)
         if "deleted" in why:
@@ -302,11 +305,11 @@ def t_get_thread(thread_id, limit=MAX_REPLIES):
     db = _db()
     root = db.execute(
         "SELECT id, thread_id, parent_id, subject, body, author_name, alias, created_at, board,"
-        " hof_at FROM messages WHERE id = ? AND parent_id IS NULL",
+        " hof_at FROM messages WHERE id = ? AND parent_id IS NULL AND COALESCE(chat_only, 0) = 0",
         (int(thread_id),)).fetchone()
     if root is None:
         # they may have handed us a reply's id; find its thread
-        child = db.execute("SELECT thread_id FROM messages WHERE id = ?",
+        child = db.execute("SELECT thread_id FROM messages WHERE id = ? AND COALESCE(chat_only, 0) = 0",
                            (int(thread_id),)).fetchone()
         if child is None or child["thread_id"] is None:
             raise ValueError(_missing(db, int(thread_id)))
@@ -336,6 +339,7 @@ def t_recent_threads(board="main", limit=15):
         "  AND r.id != m.id) replies,"
         " (SELECT MAX(r.created_at) FROM messages r WHERE r.thread_id = m.id) last_at"
         " FROM messages m WHERE m.parent_id IS NULL AND m.board = ?"
+        " AND COALESCE(m.chat_only, 0) = 0"
         " ORDER BY m.created_at DESC, m.id DESC LIMIT ?", (board, limit)).fetchall()
     out = []
     for r in rows:
@@ -352,7 +356,7 @@ def t_hall_of_fame(limit=10):
     db = _db()
     rows = db.execute(
         "SELECT id, thread_id, parent_id, subject, body, author_name, alias, created_at, board,"
-        " hof_at FROM messages WHERE hof_at IS NOT NULL"
+        " hof_at FROM messages WHERE hof_at IS NOT NULL AND COALESCE(chat_only, 0) = 0"
         " ORDER BY hof_at DESC, id DESC LIMIT ?", (limit,)).fetchall()
     total = db.execute("SELECT COUNT(*) c FROM messages"
                        " WHERE hof_at IS NOT NULL").fetchone()["c"]
