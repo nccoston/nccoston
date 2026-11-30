@@ -968,6 +968,13 @@ def index(board_name):
         for root in build_tree(rows):
             by_thread[root["id"]] = root
         threads = [by_thread[rid] for rid in root_ids if rid in by_thread]
+        # the intro megathread is one line on the front page, not a tree of
+        # every introduction and welcome: its root, and how many are inside
+        intro = get_setting("chat_intro_id") or ""
+        if intro.isdigit() and int(intro) in by_thread:
+            t = by_thread[int(intro)]
+            t["folded"] = sum(1 for r in rows if r["thread_id"] == t["id"] and r["id"] != t["id"])
+            t["children"] = []
         poll_ids = {r["message_id"] for r in db.execute(
             f"SELECT message_id FROM polls WHERE message_id IN ({marks})", root_ids)}
         game_ids = {r["message_id"] for r in db.execute(

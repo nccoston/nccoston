@@ -84,9 +84,9 @@ if "Folded 4 threads" not in r.get_data(as_text=True):
 # the front page is clear of them; the megathread holds them with the welcomes nested
 main = c.get("/").get_data(as_text=True)
 for subj in ("Intro", "Long-time lurker, yes, an intro", "(RE)Introduction", "Salutations"):
-    # still on the front page, now inside the megathread's outline (the rows above check the tree)
-    if (">%s</a>" % subj) not in main:
-        fails.append("%r vanished from the front page" % subj)
+    # off the front page: the megathread shows as one line there (the rows above check the tree)
+    if (">%s</a>" % subj) in main:
+        fails.append("%r still draws on the front page" % subj)
     r_ = row(mid(subj))
     if r_["parent_id"] != mega or r_["thread_id"] != mega or r_["pinned"]:
         fails.append("%r was not folded under the megathread: %r" % (subj, {k: r_[k] for k in ("parent_id", "thread_id", "pinned")}))

@@ -6,6 +6,7 @@
   {%- if node.get('chat_only') %}&#128274; {% endif -%}
   <a{% if node['id'] in read_ids %} class="read"{% endif %} href="{{ url_for('message', message_id=node['id']) }}">{{ node['subject'] }}</a>
   {%- if node.get('hof_at') %} &#127942;{% endif %}
+  {%- if node.get('folded') is not none %} <span class="poll-tag">[{{ node['folded'] }} {{ 'reply' if node['folded'] == 1 else 'replies' }}]</span>{% endif %}
   {%- if node.get('has_poll') %} <span class="poll-tag">[POLL]</span>{% endif %}
   {%- if node.get('has_game') %} <span class="poll-tag">[PICK 'EM]</span>{% endif %}
   <span class="byline">- By {{ node | poster }}
