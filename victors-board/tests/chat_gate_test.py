@@ -32,7 +32,7 @@ with appmod.app.app_context():
 c = appmod.app.test_client()
 CHAT_JSON = ("/chat/messages",)
 CHAT_POSTS = ("/chat/send", "/chat/vote", "/chat/voice/join", "/chat/voice/status")
-SETTINGS = {"site_title": "The Victors", "header_html": "", "links_html": "", "hof_threshold": "5", "chat_min_days": "30",
+SETTINGS = {"site_title": "The Victors", "header_html": "", "links_html": "", "hof_threshold": "5", "chat_min_days": "30", "chat_intro_id": "",
             "podcast_channel_id": "", "podcast_title_filter": "", "countdown_at": "", "countdown_label": "",
             "humiliation_at": "", "humiliation_what": "", "action": "settings"}
 
@@ -165,11 +165,29 @@ login("guesser")
 if page()[0] != 403:
     fails.append("shutting out did not close the room")
 
-# newcomers are told to start a thread introducing themselves
+# newcomers are told to start a thread introducing themselves; with an intro
+# megathread set, to reply in it
 login("fresh")
 h = page()[1]
 if "introduce yourself" not in h or 'href="/post"' not in h:
     fails.append("the introduction door is not offered: %r" % h[-500:])
+login("Nikos")
+c.post("/post", data={"board": "main", "subject": "Introduce yourself here", "body": "Who are you?"})
+with appmod.app.app_context():
+    iid = appmod.get_db().execute("SELECT id FROM messages WHERE subject = 'Introduce yourself here'").fetchone()[0]
+c.post("/admin/settings", data=dict(SETTINGS, chat_min_posts="100", chat_lore="", chat_intro_id=str(iid)), follow_redirects=True)
+login("fresh")
+h = page()[1]
+if ('href="/post/%d"' % iid) not in h or "reply in the intro thread" not in h:
+    fails.append("the megathread is not offered: %r" % h[-500:])
+login("Nikos")
+c.post("/admin/settings", data=dict(SETTINGS, chat_min_posts="100", chat_lore="", chat_intro_id="junk"), follow_redirects=True)
+if 'name="chat_intro_id" value="%d"' % iid not in c.get("/admin/settings").get_data(as_text=True):
+    fails.append("a junk thread number was accepted")
+c.post("/admin/settings", data=dict(SETTINGS, chat_min_posts="100", chat_lore="", chat_intro_id=""), follow_redirects=True)
+login("fresh")
+if 'href="/post"' not in page()[1]:
+    fails.append("blank did not fall back to start a thread")
 
 # an admin always gets in; 0 opens it to everyone; junk is ignored
 login("Nikos")

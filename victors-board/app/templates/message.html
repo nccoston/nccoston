@@ -225,6 +225,11 @@
       <button type="submit">{{ 'Open to everyone' if msg['chat_only'] else 'Chat-eligible only' }}</button>
     </form>
     | <form class="inline-form" method="post"
+          action="{{ url_for('fold_message', message_id=msg['id']) }}"
+          onsubmit="return confirm('Fold this whole thread into the intro thread?')">
+      <button type="submit">Fold into intros</button>
+    </form>
+    | <form class="inline-form" method="post"
           action="{{ url_for('delete_message', message_id=msg['id']) }}"
           onsubmit="return confirm('Delete this message and all its replies?')">
       <button type="submit">Delete</button>

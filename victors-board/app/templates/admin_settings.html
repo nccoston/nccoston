@@ -33,6 +33,11 @@
     <label>Days a member before chat
       <input type="text" name="chat_min_days" value="{{ chat_min_days }}" style="width:60px">
     </label>
+    <label>Intro thread <span class="hint">(message number of the thread
+      newcomers introduce themselves in; the chat page sends them to reply
+      there. Blank sends them to start a thread)</span>
+      <input type="text" name="chat_intro_id" value="{{ chat_intro_id }}" style="width:100px">
+    </label>
     <label>Lore questions <span class="hint">(one per line: the question, then
       every answer you'll take, separated by |. Case, spaces and punctuation
       don't matter. A member under the post line gets one at random; a right

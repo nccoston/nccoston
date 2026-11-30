@@ -46,6 +46,9 @@ SECRET_FILE = DATA_DIR / "secret_key"
 THREADS_PER_PAGE = 80
 BOARDS = ("main", "scores", "cards")
 BOARD_LABELS = {"scores": "Scores", "cards": "Cards"}
+# what an introduction thread's subject tends to say; the admin sweep uses it
+INTRO_RE = re.compile(r"\b(intro|introduc\w*|re-?intro\w*|lurker|hello|hi there|salutations|"
+                      r"new here|new guy|newbie|long[- ]time|about me|who i am)\b", re.IGNORECASE)
 BOARD_TZ = ZoneInfo(os.environ.get("BOARD_TZ", "America/Detroit"))
 
 
@@ -115,6 +118,9 @@ DEFAULT_SETTINGS = {
     "chat_min_posts": "100",
     # and this many days since the account was made: time can't be ground out
     "chat_min_days": "30",
+    # the intro megathread, by message number: newcomers reply in it before
+    # an admin lets them in. Blank, and the page says to start a thread.
+    "chat_intro_id": "",
     # one question per line: the question, then every accepted answer,
     # separated by |. Blank means no quiz; the count and the admins remain.
     "chat_lore": "Who was the Indiana guy who hosted an old version of the board? | Peegs",
@@ -363,9 +369,11 @@ def chat_required(f):
                 u = current_user()
                 tries = [t for t in LORE_TRIES.get(u["id"], []) if time.monotonic() - t < LORE_WINDOW]
                 posts_short, days_short = chat_gaps(u)
+                intro = get_setting("chat_intro_id") or ""
                 return render_template("chat_closed.html", need=chat_min_posts(),
                                        need_days=chat_min_days(), posts_short=posts_short,
                                        days_short=days_short, lore=lore_pick(),
+                                       intro_id=int(intro) if intro.isdigit() else None,
                                        waiting=len(tries) >= LORE_MAX), 403
             abort(403)
         return f(*args, **kwargs)
@@ -4132,6 +4140,9 @@ def _admin_post(db):
         chat_days = request.form.get("chat_min_days", type=int)
         if chat_days is not None and 0 <= chat_days <= 3650:
             set_setting("chat_min_days", str(chat_days))
+        intro = request.form.get("chat_intro_id", "").strip()
+        if intro == "" or intro.isdigit():
+            set_setting("chat_intro_id", intro)
         set_setting("chat_lore", request.form.get("chat_lore", "").strip())
         set_setting("podcast_channel_id",
                     request.form.get("podcast_channel_id", "").strip())
@@ -4248,8 +4259,78 @@ def _admin_post(db):
 
 def _admin_nav():
     return [("admin", "Overview"), ("admin_settings", "Settings"),
-            ("admin_users", "Members"), ("admin_pickem", "Pick 'em"),
-            ("admin_games", "Games"), ("admin_backups", "Backups")]
+            ("admin_users", "Members"), ("admin_intros", "Intros"),
+            ("admin_pickem", "Pick 'em"), ("admin_games", "Games"),
+            ("admin_backups", "Backups")]
+
+
+def intro_thread(db):
+    """The intro megathread's root row, or None when none is set."""
+    raw = get_setting("chat_intro_id") or ""
+    if not raw.isdigit():
+        return None
+    return db.execute("SELECT * FROM messages WHERE id = ? AND parent_id IS NULL",
+                      (int(raw),)).fetchone()
+
+
+def fold_thread(db, root, mega):
+    """A whole thread becomes a reply in the megathread: the root hangs
+    under it, the root's replies stay under the root. Nothing is lost and
+    every address still works."""
+    if root["parent_id"] is not None or root["id"] == mega["id"] or root["thread_id"] == mega["id"]:
+        return False
+    db.execute("UPDATE messages SET thread_id = ? WHERE thread_id = ?", (mega["id"], root["id"]))
+    db.execute("UPDATE messages SET parent_id = ?, board = ?, pinned = 0 WHERE id = ?",
+               (mega["id"], mega["board"], root["id"]))
+    db.commit()
+    return True
+
+
+@app.route("/admin/fold/<int:message_id>", methods=["POST"])
+@admin_required
+def fold_message(message_id):
+    db = get_db()
+    msg = db.execute("SELECT * FROM messages WHERE id = ?", (message_id,)).fetchone()
+    if msg is None:
+        abort(404)
+    root = db.execute("SELECT * FROM messages WHERE id = ?", (msg["thread_id"],)).fetchone()
+    mega = intro_thread(db)
+    if mega is None:
+        flash("No intro thread is set. Admin settings, Intro thread.")
+    elif fold_thread(db, root, mega):
+        flash("Folded into the intro thread.")
+    else:
+        flash("That one can't be folded: it's the intro thread, or already in it.")
+    return redirect(url_for("message", message_id=message_id))
+
+
+@app.route("/admin/intros", methods=["GET", "POST"])
+@admin_required
+def admin_intros():
+    """The sweep: threads from the last two weeks whose subject reads like
+    an introduction, folded into the intro thread in one go. Each is a
+    checkbox, all ticked; untick the false matches."""
+    db = get_db()
+    mega = intro_thread(db)
+    if request.method == "POST":
+        n = 0
+        if mega is not None:
+            for raw in request.form.getlist("thread_id"):
+                if raw.isdigit():
+                    root = db.execute("SELECT * FROM messages WHERE id = ?", (int(raw),)).fetchone()
+                    if root is not None and fold_thread(db, root, mega):
+                        n += 1
+        flash("Folded %d thread%s into the intro thread." % (n, "" if n == 1 else "s"))
+        return redirect(url_for("admin_intros"))
+    candidates = []
+    if mega is not None:
+        cutoff = (datetime.now(timezone.utc) - timedelta(days=14)).replace(tzinfo=None).isoformat(timespec="seconds")
+        candidates = [r for r in db.execute(
+            "SELECT m.id, m.subject, m.author_name, m.created_at,"
+            " (SELECT COUNT(*) FROM messages r WHERE r.thread_id = m.id AND r.id != m.id) replies"
+            " FROM messages m WHERE m.parent_id IS NULL AND m.id != ? AND m.created_at >= ?"
+            " ORDER BY m.created_at DESC", (mega["id"], cutoff)) if INTRO_RE.search(r["subject"] or "")]
+    return render_template("admin_intros.html", admin_nav=_admin_nav(), mega=mega, candidates=candidates)
 
 
 @app.route("/admin")
@@ -4281,6 +4362,7 @@ def admin_settings():
                            hof_threshold=get_setting("hof_threshold"),
                            chat_min_posts=get_setting("chat_min_posts"),
                            chat_min_days=get_setting("chat_min_days"),
+                           chat_intro_id=get_setting("chat_intro_id"),
                            chat_lore=get_setting("chat_lore"),
                            podcast_channel_id=get_setting("podcast_channel_id"),
                            podcast_title_filter=get_setting("podcast_title_filter"),
@@ -4765,6 +4847,58 @@ def delete_own(message_id):
 
 
 init_db()
+
+# The evening of November 30 the chat gate asked newcomers to introduce
+# themselves, and thirty-odd intro threads filled the front page in two
+# hours. Nikos asked for a megathread and the strays folded into it; he
+# can't click as himself from the session that built this, so the first
+# boot after the deploy does it under his handle, once, and leaves a
+# setting behind so no later boot repeats it.
+INTRO_FOLD_IDS = (108684, 108699, 108701, 108703, 108710, 108716, 108721, 108722, 108727,
+                  108751, 108754, 108764, 108770, 108771, 108775, 108776, 108785, 108789,
+                  108791, 108793, 108794, 108803, 108806, 108857, 108864, 108891, 108897,
+                  108922, 108931, 108946, 108947, 108970)
+INTRO_MEGA_SUBJECT = "Intros go here"
+INTRO_MEGA_BODY = ("New to the board? Reply in this thread: who you are, how long you've "
+                   "been reading, what you do. An admin reads these and opens chat.")
+
+
+def intro_fold_once():
+    db = sqlite3.connect(DB_PATH)
+    db.row_factory = sqlite3.Row
+    try:
+        if db.execute("SELECT 1 FROM settings WHERE key = 'intro_fold_done'").fetchone():
+            return
+        nikos = db.execute("SELECT * FROM users WHERE handle = 'Nikos' AND is_admin = 1").fetchone()
+        roots = [r for r in (db.execute(
+            "SELECT * FROM messages WHERE id = ? AND parent_id IS NULL AND board = 'main'"
+            " AND created_at >= '2026-11-30'", (i,)).fetchone() for i in INTRO_FOLD_IDS)
+            if r is not None and INTRO_RE.search(r["subject"] or "")]
+        # only the real board has these; a fresh or test database never will
+        if nikos is None or len(roots) < 20:
+            return
+        now = now_utc_iso()
+        cur = db.execute(
+            "INSERT INTO messages (thread_id, parent_id, subject, body, author_name, user_id,"
+            " created_at, board, pinned) VALUES (NULL, NULL, ?, ?, ?, ?, ?, 'main', 1)",
+            (INTRO_MEGA_SUBJECT, INTRO_MEGA_BODY, nikos["handle"], nikos["id"], now))
+        mega_id = cur.lastrowid
+        db.execute("UPDATE messages SET thread_id = ? WHERE id = ?", (mega_id, mega_id))
+        mega = db.execute("SELECT * FROM messages WHERE id = ?", (mega_id,)).fetchone()
+        n = sum(1 for r in roots if fold_thread(db, r, mega))
+        db.execute("INSERT OR REPLACE INTO settings (key, value) VALUES ('chat_intro_id', ?)", (str(mega_id),))
+        db.execute("INSERT OR REPLACE INTO settings (key, value) VALUES ('intro_fold_done', ?)",
+                   ("%s: thread %d, %d folded" % (now, mega_id, n),))
+        db.commit()
+        print("intro_fold_once: thread %d, %d folded" % (mega_id, n), flush=True)
+    finally:
+        db.close()
+
+
+try:
+    intro_fold_once()
+except Exception as e:   # never keep the board from booting over this
+    print("intro_fold_once failed: %r" % (e,), flush=True)
 # one line in the log at every boot, so the disk can be read from outside
 try:
     print("disk_mb", json.dumps(disk_report()), flush=True)

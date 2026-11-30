@@ -25,7 +25,8 @@
   <p class="hint">The quiz is taking a breather. Try again in an hour.</p>
   {% endif %}
   <p><b>Or introduce yourself:</b>
-    <a href="{{ url_for('post') }}">start a thread</a> about who you are, and an
-    admin will let you in.</p>
+    {% if intro_id %}<a href="{{ url_for('post', reply_to=intro_id) }}">reply in the intro thread</a>
+    {%- else %}<a href="{{ url_for('post') }}">start a thread</a>{% endif %}
+    about who you are, and an admin will let you in.</p>
 </div>
 {% endblock %}

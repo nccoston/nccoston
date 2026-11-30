@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Intros - {{ site_title }}{% endblock %}
+
+{% block content %}
+<div class="message-box">
+  <h2>Admin</h2>
+  {% include "_admin_nav.html" %}
+
+  <h3>Fold intros into the intro thread</h3>
+  {% if not mega %}
+  <p>No intro thread is set. Post one, then put its message number in
+    <a href="{{ url_for('admin_settings') }}">Settings</a>, Intro thread.</p>
+  {% else %}
+  <p class="hint">Into <a href="{{ url_for('message', message_id=mega['id']) }}">{{ mega['subject'] }}</a>.
+    Listed: threads from the last two weeks whose subject reads like an
+    introduction. Untick any that aren't. Each becomes a reply in the intro
+    thread with its own replies still under it; every link keeps working.
+    Any thread can also be folded from its own page.</p>
+  {% if candidates %}
+  <form method="post">
+    <table class="admin-table user-table">
+      <tr><th></th><th>Thread</th><th>By</th><th>Replies</th><th>Posted</th></tr>
+      {% for t in candidates %}
+      <tr>
+        <td><input type="checkbox" name="thread_id" value="{{ t['id'] }}" checked></td>
+        <td><a href="{{ url_for('message', message_id=t['id']) }}">{{ t['subject'] }}</a></td>
+        <td>{{ t['author_name'] }}</td>
+        <td>{{ t['replies'] }}</td>
+        <td>{{ t['created_at'] | boardtime }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+    <p><button type="submit">Fold the ticked threads into the intro thread</button></p>
+  </form>
+  {% else %}
+  <p>Nothing on the board looks like a stray intro right now.</p>
+  {% endif %}
+  {% endif %}
+</div>
+{% endblock %}
