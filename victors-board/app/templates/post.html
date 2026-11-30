@@ -37,45 +37,63 @@
     <label>Message
       <textarea name="body">{{ request.form.get('body', '') }}</textarea>
     </label>
-    <label>Image URL
-      <input type="text" name="image_url" value="{{ request.form.get('image_url', '') }}">
-    </label>
-    <label>Or upload pictures or a short video <span class="hint">(or just
-      paste a screenshot anywhere on this page)</span>
-      <input type="file" name="image_file" multiple accept="image/*,video/mp4,video/quicktime,video/webm,audio/mpeg">
-    </label>
-    {% if user and user['is_admin'] %}
-    <label>Voice memo <span class="hint">(admin only, two minutes max)</span></label>
-    <div id="voice-memo" data-max="{{ voice_seconds }}"
-         data-lame="{{ url_for('static', filename='lame.min.js') }}"></div>
-    {% endif %}
-    <label>Picture display size</label>
-    <p class="size-row">
-      {% for s in ('small', 'medium', 'large', 'full') %}
-      <label class="size-opt"><input type="radio" name="image_size" value="{{ s }}"
-        {% if request.form.get('image_size', 'full') == s %}checked{% endif %}> {{ s }}</label>
-      {% endfor %}
+    {# everything else folds away until asked for #}
+    {% set has_pic = request.form.get('image_url') %}
+    {% set has_poll = request.form.get('poll_options') %}
+    {% set has_game = request.form.get('team_a') or request.form.get('team_b') %}
+    <p class="extras hint">
+      <a href="#" class="extra-toggle" data-extra="picture">picture</a>
+      {%- if not parent %} &middot; <a href="#" class="extra-toggle" data-extra="poll">poll</a>{% endif %}
+      {%- if not parent and board == 'scores' %} &middot; <a href="#" class="extra-toggle" data-extra="game">pick 'em</a>{% endif %}
+      {%- if user and user['is_admin'] %} &middot; <a href="#" class="extra-toggle" data-extra="memo">voice memo</a>{% endif %}
     </p>
+    <div class="extra" data-extra="picture"{% if not has_pic %} hidden{% endif %}>
+      <label>Image URL
+        <input type="text" name="image_url" value="{{ request.form.get('image_url', '') }}">
+      </label>
+      <label>Or upload pictures or a short video <span class="hint">(or just
+        paste a screenshot anywhere on this page)</span>
+        <input type="file" name="image_file" multiple accept="image/*,video/mp4,video/quicktime,video/webm,audio/mpeg">
+      </label>
+      <label>Picture display size</label>
+      <p class="size-row">
+        {% for s in ('small', 'medium', 'large', 'full') %}
+        <label class="size-opt"><input type="radio" name="image_size" value="{{ s }}"
+          {% if request.form.get('image_size', 'full') == s %}checked{% endif %}> {{ s }}</label>
+        {% endfor %}
+      </p>
+    </div>
+    {% if user and user['is_admin'] %}
+    <div class="extra" data-extra="memo" hidden>
+      <label>Voice memo <span class="hint">(two minutes max)</span></label>
+      <div id="voice-memo" data-max="{{ voice_seconds }}"
+           data-lame="{{ url_for('static', filename='lame.min.js') }}"></div>
+    </div>
+    {% endif %}
     {% if not parent %}
-    <label>Poll <span class="hint">(one option per line)</span>
-      <textarea name="poll_options" style="height:70px"
-        placeholder="Yes&#10;No">{{ request.form.get('poll_options', '') }}</textarea>
-    </label>
-    <p class="size-row"><label class="size-opt"><input type="checkbox" name="poll_multi" value="1"
-      {% if request.form.get('poll_multi') %}checked{% endif %}> pick all that apply</label>
-      <label class="size-opt"><input type="checkbox" name="poll_secret" value="1"
-      {% if request.form.get('poll_secret') %}checked{% endif %}> secret ballot</label></p>
+    <div class="extra" data-extra="poll"{% if not has_poll %} hidden{% endif %}>
+      <label>Poll <span class="hint">(one option per line)</span>
+        <textarea name="poll_options" style="height:70px"
+          placeholder="Yes&#10;No">{{ request.form.get('poll_options', '') }}</textarea>
+      </label>
+      <p class="size-row"><label class="size-opt"><input type="checkbox" name="poll_multi" value="1"
+        {% if request.form.get('poll_multi') %}checked{% endif %}> pick all that apply</label>
+        <label class="size-opt"><input type="checkbox" name="poll_secret" value="1"
+        {% if request.form.get('poll_secret') %}checked{% endif %}> secret ballot</label></p>
+    </div>
     {% endif %}
     {% if not parent and board == 'scores' %}
-    <label>Pick 'em game <span class="hint">(optional — name both teams and posters
-      predict the score; you enter the final later and the board crowns the winner)</span>
-    </label>
-    <div class="game-form">
-      <input type="text" name="team_a" maxlength="60" placeholder="Michigan"
-             value="{{ request.form.get('team_a', '') }}">
-      vs
-      <input type="text" name="team_b" maxlength="60" placeholder="osu"
-             value="{{ request.form.get('team_b', '') }}">
+    <div class="extra" data-extra="game"{% if not has_game %} hidden{% endif %}>
+      <label>Pick 'em game <span class="hint">(name both teams; posters predict
+        the score, you enter the final later)</span>
+      </label>
+      <div class="game-form">
+        <input type="text" name="team_a" maxlength="60" placeholder="Michigan"
+               value="{{ request.form.get('team_a', '') }}">
+        vs
+        <input type="text" name="team_b" maxlength="60" placeholder="osu"
+               value="{{ request.form.get('team_b', '') }}">
+      </div>
     </div>
     {% endif %}
     <button type="submit">Post Message</button>

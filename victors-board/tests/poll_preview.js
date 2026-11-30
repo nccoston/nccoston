@@ -16,6 +16,7 @@ const BASE = process.env.BOARD || "http://127.0.0.1:5099";
   await login("Nikos");
   await p.goto(BASE + "/post");
   await p.fill('input[name="subject"]', "Should the band play Temptation at every game?");
+  await p.click('a.extra-toggle[data-extra="poll"]');
   await p.fill('textarea[name="poll_options"]', "Yes\nNo\nOnly after wins");
   await p.locator("form.board-form").screenshot({ path: "poll-1-form.png" });
   await p.click('button[type="submit"]'); await p.waitForLoadState("networkidle");
@@ -45,6 +46,7 @@ const BASE = process.env.BOARD || "http://127.0.0.1:5099";
   // pick all that apply
   await login("Nikos"); await p.goto(BASE + "/post");
   await p.fill('input[name="subject"]', "Best uniform combo");
+  await p.click('a.extra-toggle[data-extra="poll"]');
   await p.fill('textarea[name="poll_options"]', "Maize\nBlue\nWhite");
   await p.check('input[name="poll_multi"]');
   await p.click('button[type="submit"]'); await p.waitForLoadState("networkidle");

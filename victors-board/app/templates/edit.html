@@ -15,21 +15,25 @@
     <label>Message
       <textarea name="body">{{ request.form.get('body', msg['body'] or '') }}</textarea>
     </label>
-    <label>Image URL
-      <input type="text" name="image_url"
-             value="{{ request.form.get('image_url', msg['image_url'] or '') }}">
-    </label>
-    <label>Or upload pictures <span class="hint">(the first replaces the
-      attached picture; any others are added to the message)</span>
-      <input type="file" name="image_file" multiple accept="image/*">
-    </label>
-    <label>Picture display size</label>
-    <p class="size-row">
-      {% for s in ('small', 'medium', 'large', 'full') %}
-      <label class="size-opt"><input type="radio" name="image_size" value="{{ s }}"
-        {% if request.form.get('image_size', msg['image_size'] or 'full') == s %}checked{% endif %}> {{ s }}</label>
-      {% endfor %}
-    </p>
+    {% set has_pic = request.form.get('image_url', msg['image_url']) %}
+    <p class="extras hint"><a href="#" class="extra-toggle" data-extra="picture">picture</a></p>
+    <div class="extra" data-extra="picture"{% if not has_pic %} hidden{% endif %}>
+      <label>Image URL
+        <input type="text" name="image_url"
+               value="{{ request.form.get('image_url', msg['image_url'] or '') }}">
+      </label>
+      <label>Or upload pictures <span class="hint">(the first replaces the
+        attached picture; any others are added to the message)</span>
+        <input type="file" name="image_file" multiple accept="image/*">
+      </label>
+      <label>Picture display size</label>
+      <p class="size-row">
+        {% for s in ('small', 'medium', 'large', 'full') %}
+        <label class="size-opt"><input type="radio" name="image_size" value="{{ s }}"
+          {% if request.form.get('image_size', msg['image_size'] or 'full') == s %}checked{% endif %}> {{ s }}</label>
+        {% endfor %}
+      </p>
+    </div>
     <button type="submit">Save Changes</button>
     <a href="{{ url_for('message', message_id=msg['id']) }}">Cancel</a>
   </form>

@@ -724,6 +724,11 @@ body.seal-bg::before {
 }
 .alias-real { font-style: normal; font-weight: normal; color: var(--hint); }
 .alias-toggle { text-decoration: none; }
+/* the post form's folded extras: one quiet row of links under the message */
+.extras { margin: 8px 0 0; }
+.extras a { color: var(--hint); }
+.extras a.open { font-weight: bold; }
+.extra { margin-top: 2px; }
 .alias-toggle:hover { text-decoration: underline; }
 
 /* thread polls: names under each option, vote buttons in a row */

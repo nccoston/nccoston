@@ -254,25 +254,33 @@
     <label>Message
       <textarea name="body"></textarea>
     </label>
-    <label>Image URL
-      <input type="text" name="image_url">
-    </label>
-    <label>Or upload pictures or a short video <span class="hint">(or just
-      paste a screenshot anywhere on this page)</span>
-      <input type="file" name="image_file" multiple accept="image/*,video/mp4,video/quicktime,video/webm,audio/mpeg">
-    </label>
-    {% if user and user['is_admin'] %}
-    <label>Voice memo <span class="hint">(admin only, two minutes max)</span></label>
-    <div id="voice-memo" data-max="{{ voice_seconds }}"
-         data-lame="{{ url_for('static', filename='lame.min.js') }}"></div>
-    {% endif %}
-    <label>Picture display size</label>
-    <p class="size-row">
-      {% for s in ('small', 'medium', 'large', 'full') %}
-      <label class="size-opt"><input type="radio" name="image_size" value="{{ s }}"
-        {% if s == 'full' %}checked{% endif %}> {{ s }}</label>
-      {% endfor %}
+    <p class="extras hint">
+      <a href="#" class="extra-toggle" data-extra="picture">picture</a>
+      {%- if user and user['is_admin'] %} &middot; <a href="#" class="extra-toggle" data-extra="memo">voice memo</a>{% endif %}
     </p>
+    <div class="extra" data-extra="picture" hidden>
+      <label>Image URL
+        <input type="text" name="image_url">
+      </label>
+      <label>Or upload pictures or a short video <span class="hint">(or just
+        paste a screenshot anywhere on this page)</span>
+        <input type="file" name="image_file" multiple accept="image/*,video/mp4,video/quicktime,video/webm,audio/mpeg">
+      </label>
+      <label>Picture display size</label>
+      <p class="size-row">
+        {% for s in ('small', 'medium', 'large', 'full') %}
+        <label class="size-opt"><input type="radio" name="image_size" value="{{ s }}"
+          {% if s == 'full' %}checked{% endif %}> {{ s }}</label>
+        {% endfor %}
+      </p>
+    </div>
+    {% if user and user['is_admin'] %}
+    <div class="extra" data-extra="memo" hidden>
+      <label>Voice memo <span class="hint">(two minutes max)</span></label>
+      <div id="voice-memo" data-max="{{ voice_seconds }}"
+           data-lame="{{ url_for('static', filename='lame.min.js') }}"></div>
+    </div>
+    {% endif %}
     <button type="submit">Post Reply</button>
   </form>
   {% else %}
