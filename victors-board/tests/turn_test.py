@@ -54,6 +54,14 @@ def fake(n):
 
 
 appmod.TURN_KEY_ID, appmod.TURN_KEY_TOKEN = "key", "secret"
+# a bad key: STUN alone, and no second try for five minutes
+appmod._fetch_turn = fake("fail")
+if ice() != [{"urls": "stun:stun.cloudflare.com:3478"}] or ice() != [{"urls": "stun:stun.cloudflare.com:3478"}]:
+    fails.append("a failing key should leave STUN alone in place")
+if calls != ["fail"]:
+    fails.append("a failing key was retried on every page: %r" % calls)
+appmod._turn["at"] -= 600
+calls[:] = []
 appmod._fetch_turn = fake("first")
 got = ice()
 if not got or got[0].get("username") != "first" or "turn:" not in " ".join(got[0]["urls"]):

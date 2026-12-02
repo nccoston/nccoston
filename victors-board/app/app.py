@@ -2705,18 +2705,19 @@ def ice_servers():
     if not (TURN_KEY_ID and TURN_KEY_TOKEN):
         return STUN_ONLY
     now = time.time()
-    if _turn["servers"] is None or now - _turn["at"] > TURN_REFRESH:
+    if now - _turn["at"] > TURN_REFRESH:
         with _turn_lock:
-            if _turn["servers"] is None or now - _turn["at"] > TURN_REFRESH:
+            if now - _turn["at"] > TURN_REFRESH:
                 try:
                     _turn["servers"] = _fetch_turn()
                     _turn["at"] = now
                 except Exception as e:
+                    # five minutes before the next try, whether or not there
+                    # is a last good set: a bad key must not cost every chat
+                    # page a round trip to Cloudflare
                     print("turn: %r" % (e,), flush=True)
-                    if _turn["servers"] is None:
-                        return STUN_ONLY
-                    _turn["at"] = now - TURN_REFRESH + 300   # try again in five minutes
-    return _turn["servers"]
+                    _turn["at"] = now - TURN_REFRESH + 300
+    return _turn["servers"] or STUN_ONLY
 
 
 def _cf(path, body=None, method="POST"):
