@@ -5,6 +5,7 @@ account there. Off until the environment names the place:
     DISCOURSE_API_KEY    an admin-made key scoped to the user below
     DISCOURSE_API_USER   the username the topics appear under
     DISCOURSE_CATEGORY   the category id the topics land in
+    DISCOURSE_TAGS       tags on every topic, comma-separated (intel)
     DISCOURSE_NAME       what the link on a post calls the place (BB90)
 
 The board's posts are a safe HTML subset plus bare URLs; Discourse wants
@@ -20,6 +21,7 @@ URL = (os.environ.get("DISCOURSE_URL") or "").rstrip("/")
 API_KEY = os.environ.get("DISCOURSE_API_KEY") or ""
 API_USER = os.environ.get("DISCOURSE_API_USER") or ""
 CATEGORY = os.environ.get("DISCOURSE_CATEGORY") or ""
+TAGS = [t.strip() for t in (os.environ.get("DISCOURSE_TAGS") or "").split(",") if t.strip()]
 NAME = os.environ.get("DISCOURSE_NAME") or "BB90"
 
 
@@ -138,6 +140,8 @@ def send(msg, source_url, post=None):
     payload = {"title": clean_title(msg["subject"]), "raw": topic_body(msg, source_url)}
     if CATEGORY.isdigit():
         payload["category"] = int(CATEGORY)
+    if TAGS:
+        payload["tags"] = TAGS
     r = post(URL + "/posts.json", json=payload, timeout=20,
              headers={"Api-Key": API_KEY, "Api-Username": API_USER, "Accept": "application/json"})
     if r.status_code >= 400:

@@ -14,6 +14,7 @@ os.environ["DISCOURSE_URL"] = "https://example-board.test/"
 os.environ["DISCOURSE_API_KEY"] = "k"
 os.environ["DISCOURSE_API_USER"] = "nikos"
 os.environ["DISCOURSE_CATEGORY"] = "7"
+os.environ["DISCOURSE_TAGS"] = "intel, victors"
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "app"))
 import crosspost
 import app as appmod
@@ -83,7 +84,7 @@ if "On BB90." not in h or 'href="https://example-board.test/t/the-1969-upset/42"
 url, payload, headers = sent[-1]
 if url != "https://example-board.test/posts.json" or headers.get("Api-Key") != "k" or headers.get("Api-Username") != "nikos":
     fails.append("the request went wrong: %r %r" % (url, headers))
-if payload.get("category") != 7 or payload["title"] != "The 1969 upset, 57 years on":
+if payload.get("category") != 7 or payload.get("tags") != ["intel", "victors"] or payload["title"] != "The 1969 upset, 57 years on":
     fails.append("the payload is off: %r" % payload)
 raw = payload["raw"]
 if "**Nothing**" not in raw or "![](https://i.imgur.com/bo.jpg)" not in raw or "/message/%d" % mid not in raw:
