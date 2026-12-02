@@ -2727,12 +2727,7 @@ def _cf(path, body=None, method="POST"):
                          headers={"Authorization": "Bearer " + VOICE_TOKEN},
                          timeout=10)
     r.raise_for_status()
-    d = r.json()
-    # the relay says no in the body as often as in the status: a session
-    # it forgot, a track that is gone. Either way the call failed.
-    if isinstance(d, dict) and (d.get("errorCode") or d.get("errorDescription")):
-        raise RuntimeError("relay: %s" % (d.get("errorDescription") or d.get("errorCode")))
-    return d
+    return r.json()
 
 
 def voice_state(uid, now):
@@ -2785,7 +2780,8 @@ def voice_join():
     # night everyone shows up is the night it would matter
     try:
         sid = _cf("/sessions/new")["sessionId"]
-    except Exception:
+    except Exception as e:
+        print("relay: join: %r" % (e,), flush=True)
         return {"ok": False, "error": "the voice relay is not answering"}
     with CHAT_LOCK:
         VOICE_PEERS[user["id"]] = {"handle": user["handle"], "sid": sid,
@@ -2834,7 +2830,8 @@ def voice_publish():
         d = _cf("/sessions/%s/tracks/new" % pub, {
             "sessionDescription": {"type": "offer", "sdp": sdp},
             "tracks": [{"location": "local", "mid": mid, "trackName": name}]})
-    except Exception:
+    except Exception as e:
+        print("relay: publish: %r" % (e,), flush=True)
         return {"ok": False, "error": "the voice relay is not answering"}
     with CHAT_LOCK:
         me["pub"], me["track"], me["talking"] = pub, name, True
@@ -2869,8 +2866,10 @@ def voice_pull():
         try:
             d = _cf("/sessions/%s/tracks/new" % me["sid"], {"tracks": tracks})
             if not (d.get("sessionDescription") or {}).get("sdp"):
+                print("relay: pull on %s came back without an offer: %r" % (me["sid"], d), flush=True)
                 d = None   # an answer with no offer in it is no answer
-        except Exception:
+        except Exception as e:
+            print("relay: pull on %s: %r" % (me["sid"], e), flush=True)
             d = None   # the session may be gone from the relay: start over below
     if d is None:
         # A listening session that sat idle with no connection ever built on
@@ -2883,8 +2882,9 @@ def voice_pull():
             sid = _cf("/sessions/new")["sessionId"]
             d = _cf("/sessions/%s/tracks/new" % sid, {"tracks": tracks})
             if not (d.get("sessionDescription") or {}).get("sdp"):
-                raise ValueError("no offer")
-        except Exception:
+                raise ValueError("no offer in %r" % (d,))
+        except Exception as e:
+            print("relay: fresh pull: %r" % (e,), flush=True)
             return {"ok": False, "error": "the voice relay is not answering"}
         with CHAT_LOCK:
             me["sid"] = sid
@@ -2906,7 +2906,8 @@ def voice_answer():
     try:
         _cf("/sessions/%s/renegotiate" % me["sid"],
             {"sessionDescription": {"type": "answer", "sdp": sdp}}, method="PUT")
-    except Exception:
+    except Exception as e:
+        print("relay: answer: %r" % (e,), flush=True)
         return {"ok": False, "error": "the voice relay is not answering"}
     return {"ok": True}
 

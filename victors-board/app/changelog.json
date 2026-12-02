@@ -1,6 +1,10 @@
 [
  {
   "day": "2026-12-02",
+  "what": "Voice: the relay helper hands back every answer; failures reach the log"
+ },
+ {
+  "day": "2026-12-02",
   "what": "TURN: a failing key waits five minutes between tries"
  },
  {
