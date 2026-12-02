@@ -229,6 +229,14 @@
           onsubmit="return confirm('Fold this whole thread into the intro thread?')">
       <button type="submit">Fold into intros</button>
     </form>
+    {% if crosspost_on %}
+    | {% if msg['crosspost_url'] %}<a href="{{ msg['crosspost_url'] }}" rel="noopener" target="_blank">on {{ crosspost_name }}</a>
+    {%- else %}<form class="inline-form" method="post"
+          action="{{ url_for('crosspost_message', message_id=msg['id']) }}"
+          onsubmit="return confirm('Send this post to {{ crosspost_name }} as a new topic?')">
+      <button type="submit">Send to {{ crosspost_name }}</button>
+    </form>{% endif %}
+    {% endif %}
     | <form class="inline-form" method="post"
           action="{{ url_for('delete_message', message_id=msg['id']) }}"
           onsubmit="return confirm('Delete this message and all its replies?')">

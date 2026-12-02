@@ -208,7 +208,8 @@ def init_db():
                       "ALTER TABLE polls ADD COLUMN tally TEXT NOT NULL DEFAULT 'ballot'",
                       "ALTER TABLE users ADD COLUMN replies_on INTEGER NOT NULL DEFAULT 0",
                       "ALTER TABLE users ADD COLUMN chat_ok INTEGER NOT NULL DEFAULT 0",
-                      "ALTER TABLE messages ADD COLUMN chat_only INTEGER NOT NULL DEFAULT 0"):
+                      "ALTER TABLE messages ADD COLUMN chat_only INTEGER NOT NULL DEFAULT 0",
+                      "ALTER TABLE messages ADD COLUMN crosspost_url TEXT"):
         try:
             db.execute(migration)
         except sqlite3.OperationalError:
@@ -424,6 +425,7 @@ def chat_lore():
 
 import postmarkup
 from postmarkup import render_post, resolve_gif_pages
+import crosspost
 
 # Keeping the lights on, all optional and all off until the environment says
 # otherwise: a tip page in the footer, an Amazon affiliate tag on members'
@@ -735,6 +737,8 @@ def inject_globals():
         "amazon_tag": postmarkup.AMAZON_TAG,
         "tickets_url": TICKETS_URL,
         "tickets_name": TICKETS_NAME,
+        "crosspost_on": crosspost.enabled(),
+        "crosspost_name": crosspost.NAME,
     }
 
 
@@ -4326,6 +4330,33 @@ def fold_thread(db, root, mega):
                (mega["id"], mega["board"], root["id"]))
     db.commit()
     return True
+
+
+@app.route("/admin/crosspost/<int:message_id>", methods=["POST"])
+@admin_required
+def crosspost_message(message_id):
+    """One click sends a post to the other board as a new topic there, under
+    the account the environment names. The topic's address is kept on the
+    post so it can't go twice."""
+    db = get_db()
+    msg = db.execute("SELECT * FROM messages WHERE id = ?", (message_id,)).fetchone()
+    if msg is None:
+        abort(404)
+    if not crosspost.enabled():
+        flash("Cross-posting isn't set up: the %s address and key aren't in the environment." % crosspost.NAME)
+    elif msg["crosspost_url"]:
+        flash("That one is already on %s." % crosspost.NAME)
+    else:
+        source = SITE_URL.rstrip("/") + url_for("message", message_id=message_id)
+        try:
+            where = crosspost.send(msg, source)
+        except Exception as e:
+            flash("Didn't go: %s" % e)
+        else:
+            db.execute("UPDATE messages SET crosspost_url = ? WHERE id = ?", (where, message_id))
+            db.commit()
+            flash("On %s." % crosspost.NAME, "success")
+    return redirect(url_for("message", message_id=message_id))
 
 
 @app.route("/admin/fold/<int:message_id>", methods=["POST"])
