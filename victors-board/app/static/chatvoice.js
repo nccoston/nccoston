@@ -103,16 +103,16 @@
       el.appendChild(document.createTextNode(" · "));
       el.appendChild(link("voice-leave", "Leave", leave));
     }
+    if (warn && (state === "talking" || state === "muted")) {
+      var wn = document.createElement("span");
+      wn.id = "voice-warn"; wn.textContent = " \u26A0 " + warn;
+      el.appendChild(wn);
+    }
     if (who.length) {
       var w = document.createElement("span");
       w.id = "voice-who";
       w.textContent = " 🎙 " + who.join(", ");
       el.appendChild(w);
-    }
-    if (warn && (state === "talking" || state === "muted")) {
-      var wn = document.createElement("span");
-      wn.id = "voice-warn"; wn.textContent = " \u26A0 " + warn;
-      el.appendChild(wn);
     }
     if (note && Date.now() < noteUntil) {
       var n = document.createElement("span");
@@ -285,7 +285,7 @@
         var ic = document.getElementById("voice-icon");
         if (ic) ic.classList.toggle("speaking", state === "talking" && now - lastSpoke < 700);
         var was = warn;
-        warn = (packets !== null && now - stillSince > 6000) ? "not getting through"
+        warn = (packets !== null && now - stillSince > 6000) ? "your mic isn't getting through"
              : (level !== null && now - lastSpoke > silentMs()) ? "your mic is silent"
              : null;
         if (warn !== was) draw();
@@ -293,8 +293,8 @@
     }, 1000);
     if (micTrack) {
       micTrack.onended = micGone;
-      micTrack.onmute = function () { if (state === "talking") { warn = "mic paused by the phone"; draw(); } };
-      micTrack.onunmute = function () { if (warn === "mic paused by the phone") { warn = null; draw(); } };
+      micTrack.onmute = function () { if (state === "talking") { warn = "your mic was paused by the phone"; draw(); } };
+      micTrack.onunmute = function () { if (warn === "your mic was paused by the phone") { warn = null; draw(); } };
     }
   }
   function stopWatching() {

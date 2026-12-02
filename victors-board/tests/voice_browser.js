@@ -151,13 +151,13 @@ const FAKE_RTC = `
   await ken.evaluate(() => { window.__stats.level = 0; });
   await tick(ken, 4500);
   ok(!(await ken.evaluate(() => document.getElementById("voice-icon").classList.contains("speaking"))), "the mic stays lit in silence");
-  await is(ken, "· 🎙 Live · Mute · Sound off · Leave 🎙 Ken, Rich ⚠ your mic is silent", "a silent mic was not called out");
+  await is(ken, "· 🎙 Live · Mute · Sound off · Leave ⚠ your mic is silent 🎙 Ken, Rich", "a silent mic was not called out");
   await ken.evaluate(() => { window.__stats.level = 0.5; });
   await tick(ken, 1600);
   await is(ken, "· 🎙 Live · Mute · Sound off · Leave 🎙 Ken, Rich", "the silence warning did not clear");
   clearInterval(packetsUp);
   await tick(ken, 8000);
-  await is(ken, "· 🎙 Live · Mute · Sound off · Leave 🎙 Ken, Rich ⚠ not getting through", "a dead connection was not called out");
+  await is(ken, "· 🎙 Live · Mute · Sound off · Leave ⚠ your mic isn't getting through 🎙 Ken, Rich", "a dead connection was not called out");
   const packetsUp2 = setInterval(() => ken.evaluate(() => { if (window.__stats) window.__stats.packets++; }).catch(() => {}), 400);
   await tick(ken, 1600);
   await is(ken, "· 🎙 Live · Mute · Sound off · Leave 🎙 Ken, Rich", "the connection warning did not clear");
