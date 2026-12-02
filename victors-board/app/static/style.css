@@ -221,6 +221,11 @@ table.admin-table td, table.admin-table th {
 }
 .manage-details summary::-webkit-details-marker { display: none; }
 .manage-details[open] summary { font-weight: bold; }
+/* the actions under a post; the admin ones fold behind one word */
+.post-actions { margin: 1em 0; }
+.admin-fold { display: inline; }
+.admin-fold[open] summary { margin-right: 6px; }
+.admin-fold .inline-form button { font-size: 12px; }
 
 .user-table { width: 100%; }
 .user-table tr:nth-child(even) td { background: var(--stripe); }
