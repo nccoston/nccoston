@@ -109,15 +109,14 @@ def to_markdown(body):
 
 
 def topic_body(msg, source_url):
-    """The Markdown Discourse gets: the body, the attached picture, and one
-    quiet line back to the original."""
+    """The Markdown Discourse gets: the body and the attached picture. No
+    line back to the original; the topic reads as BB90's own."""
     parts = [to_markdown(msg["body"] or "")]
     if msg["image_url"]:
         img = msg["image_url"]
         if img.startswith("/"):
             img = source_url.split("/message/")[0] + img
         parts.append("![](%s)" % img)
-    parts.append("*Posted first on [The Victors](%s).*" % source_url)
     return "\n\n".join(p for p in parts if p)
 
 

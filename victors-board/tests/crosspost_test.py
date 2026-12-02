@@ -87,7 +87,7 @@ if url != "https://example-board.test/posts.json" or headers.get("Api-Key") != "
 if payload.get("category") != 7 or payload.get("tags") != ["intel", "victors"] or payload["title"] != "The 1969 upset, 57 years on":
     fails.append("the payload is off: %r" % payload)
 raw = payload["raw"]
-if "**Nothing**" not in raw or "![](https://i.imgur.com/bo.jpg)" not in raw or "/message/%d" % mid not in raw:
+if "**Nothing**" not in raw or "![](https://i.imgur.com/bo.jpg)" not in raw or "/message/%d" % mid in raw or "Victors" in raw:
     fails.append("the body is off: %r" % raw)
 # a second send is refused
 r = c.post("/admin/crosspost/%d" % mid, follow_redirects=True)
