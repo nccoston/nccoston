@@ -26,7 +26,10 @@
   var pc = null, mic = null, micTrack = null;
   var pub = null;             // the mic's own connection to the relay
   var state = "off";          // off | in | talking | muted
-  var quiet = false;          // speaker off: still in the room, hearing nothing
+  // speaker off: still in the room, hearing nothing. Remembered on the
+  // device, so a tap on Sound off holds across visits until Sound on.
+  var quiet = false;
+  try { quiet = localStorage.getItem("voiceSound") === "off"; } catch (e) {}
   var joining = false;        // between the tap and the board's answer
   var auto = false;           // we joined on our own, to listen
   var optedOut = false;       // they tapped leave: stay out until they tap in
@@ -334,6 +337,7 @@
 
   function toggleSound() {
     quiet = !quiet;
+    try { localStorage.setItem("voiceSound", quiet ? "off" : "on"); } catch (e) {}
     var all = sounds.querySelectorAll("audio");
     for (var i = 0; i < all.length; i++) all[i].muted = quiet;
     draw();
