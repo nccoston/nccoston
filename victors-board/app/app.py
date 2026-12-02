@@ -1374,16 +1374,23 @@ def post(reply_to=None):
             image_size = request.form.get("image_size")
             if image_size not in ("small", "medium", "large"):
                 image_size = None   # full size, the default
+            # an admin's post can be pinned, kept to the chat-eligible, and
+            # sent to the other board as it goes up, not only after
+            admin = bool(user["is_admin"])
+            pin = admin and bool(request.form.get("pin"))
+            chat_only = (parent["chat_only"] if parent
+                         else int(admin and bool(request.form.get("chat_only"))))
+            send_over = admin and bool(request.form.get("crosspost")) and crosspost.enabled()
             cur = db.execute(
                 "INSERT INTO messages (thread_id, parent_id, subject, body,"
                 " image_url, author_name, user_id, created_at, ip_address,"
-                " board, image_size, alias, chat_only)"
-                " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                " board, image_size, alias, chat_only, pinned)"
+                " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 (parent["thread_id"] if parent else None,
                  parent["id"] if parent else None,
                  subject, body or None, image_url or None,
                  user["handle"], user["id"], now, client_ip(), board,
-                 image_size, alias, parent["chat_only"] if parent else 0))
+                 image_size, alias, chat_only, 1 if pin else 0))
             new_id = cur.lastrowid
             flash("Posted! Go Blue!", "goblue")
             if parent is None:
@@ -1409,6 +1416,17 @@ def post(reply_to=None):
                         "INSERT INTO games (message_id, team_a, team_b, created_at)"
                         " VALUES (?, ?, ?, ?)", (new_id, team_a, team_b, now))
             db.commit()
+            if send_over:
+                msg = db.execute("SELECT * FROM messages WHERE id = ?", (new_id,)).fetchone()
+                source = SITE_URL.rstrip("/") + url_for("message", message_id=new_id)
+                try:
+                    where = crosspost.send(msg, source)
+                except Exception as e:
+                    flash("Didn't go to %s: %s" % (crosspost.NAME, e))
+                else:
+                    db.execute("UPDATE messages SET crosspost_url = ? WHERE id = ?", (where, new_id))
+                    db.commit()
+                    flash("On %s." % crosspost.NAME, "success")
             return redirect(url_for("message", message_id=new_id))
     subject_prefill = ""
     if parent is not None:

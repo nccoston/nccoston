@@ -41,12 +41,30 @@
     {% set has_pic = request.form.get('image_url') %}
     {% set has_poll = request.form.get('poll_options') %}
     {% set has_game = request.form.get('team_a') or request.form.get('team_b') %}
+    {% set has_admin = request.form.get('pin') or request.form.get('chat_only') or request.form.get('crosspost') %}
     <p class="extras hint">
       <a href="#" class="extra-toggle" data-extra="picture">picture</a>
       {%- if not parent %} &middot; <a href="#" class="extra-toggle" data-extra="poll">poll</a>{% endif %}
       {%- if not parent and board == 'scores' %} &middot; <a href="#" class="extra-toggle" data-extra="game">pick 'em</a>{% endif %}
-      {%- if user and user['is_admin'] %} &middot; <a href="#" class="extra-toggle" data-extra="memo">voice memo</a>{% endif %}
+      {%- if user and user['is_admin'] %} &middot; <a href="#" class="extra-toggle" data-extra="memo">voice memo</a>
+      &middot; <a href="#" class="extra-toggle" data-extra="admin">admin</a>{% endif %}
     </p>
+    {% if user and user['is_admin'] %}
+    <div class="extra" data-extra="admin"{% if not has_admin %} hidden{% endif %}>
+      <p class="size-row">
+        <label class="size-opt"><input type="checkbox" name="pin" value="1"
+          {% if request.form.get('pin') %}checked{% endif %}> pin to the top</label>
+        {%- if not parent %}
+        <label class="size-opt"><input type="checkbox" name="chat_only" value="1"
+          {% if request.form.get('chat_only') %}checked{% endif %}> chat-eligible only</label>
+        {%- endif %}
+        {%- if crosspost_on %}
+        <label class="size-opt"><input type="checkbox" name="crosspost" value="1"
+          {% if request.form.get('crosspost') %}checked{% endif %}> send to {{ crosspost_name }}</label>
+        {%- endif %}
+      </p>
+    </div>
+    {% endif %}
     <div class="extra" data-extra="picture"{% if not has_pic %} hidden{% endif %}>
       <label>Image URL
         <input type="text" name="image_url" value="{{ request.form.get('image_url', '') }}">
