@@ -64,7 +64,15 @@ def client_ip():
 
 UPLOAD_DIR = DATA_DIR / "uploads"
 UPLOAD_DIR.mkdir(exist_ok=True)
-ALLOWED_IMAGE_EXT = {".jpg", ".jpeg", ".png", ".gif", ".webp"}
+ALLOWED_IMAGE_EXT = {".jpg", ".jpeg", ".png", ".gif", ".webp", ".heic", ".heif"}
+# iPhone photos arrive as HEIC, which no browser shows; Pillow reads them
+# through this plugin and the upload is saved as a JPEG like any photo
+try:
+    from pillow_heif import register_heif_opener
+    register_heif_opener()
+    HEIF_OK = True
+except ImportError:
+    HEIF_OK = False
 ALLOWED_VIDEO_EXT = {".mp4", ".mov", ".webm"}
 # Voice memos. Only .mp3 is accepted because the browser encodes to MP3
 # before it uploads — iPhones and Android phones record different formats
@@ -1183,7 +1191,7 @@ def _save_one_upload(f):
             return None
         return url_for("uploads", filename=name)
     if ext not in ALLOWED_IMAGE_EXT | ALLOWED_VIDEO_EXT:
-        flash("Uploads must be a picture (jpg, png, gif, webp) or a short "
+        flash("Uploads must be a picture (jpg, png, gif, webp, heic) or a short "
               "video clip (mp4, mov, webm).")
         return None
     name = secrets.token_hex(8) + ext
@@ -1223,7 +1231,7 @@ def _save_one_upload(f):
                 img.thumbnail((1600, 1600))
                 # EXIF rotation AFTER shrinking: transposing 1600px, not 8000px
                 img = ImageOps.exif_transpose(img)
-                if img.mode in ("RGBA", "LA", "P"):
+                if img.mode in ("RGBA", "LA", "P") and ext not in (".heic", ".heif"):
                     img.save(path)  # keep transparency in original format
                 else:
                     jpg_path = path.with_suffix(".jpg")
@@ -1232,6 +1240,11 @@ def _save_one_upload(f):
                         path.unlink()
                         path, name = jpg_path, jpg_path.name
         except Exception:
+            if ext in (".heic", ".heif"):
+                # a HEIC that didn't convert is a file nobody can see
+                path.unlink(missing_ok=True)
+                flash("That photo couldn't be read. Try saving it as a JPEG first.")
+                return None
             pass  # unreadable as an image? keep the file as uploaded
     return url_for("uploads", filename=name)
 
