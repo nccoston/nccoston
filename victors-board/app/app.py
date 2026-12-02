@@ -451,6 +451,21 @@ def poster(row):
                   f' tabindex="0" title="alias — tap to see who">{escape(alias)}</b>')
 
 
+@app.template_filter("poster_link")
+def poster_link(row):
+    """The byline name on a post's own page: the handle links to everything
+    that member wrote. An alias stays an alias, and the name a tap reveals
+    is the link."""
+    keys = row.keys() if hasattr(row, "keys") else ()
+    alias = row["alias"] if "alias" in keys else None
+    real = escape(row["author_name"])
+    href = escape(url_for("search", by=row["author_name"]))
+    if not alias:
+        return Markup(f'<a class="poster-link" href="{href}"><b class="poster" data-author="{real}">{real}</b></a>')
+    return Markup(f'<b class="poster alias" data-author="{real}" data-real="{real}"'
+                  f' tabindex="0" title="alias — tap to see who">{escape(alias)}</b>')
+
+
 @app.template_filter("isoz")
 def isoz(iso):
     """Stored naive-UTC timestamp -> an unambiguous value for <time datetime>."""
@@ -4036,15 +4051,22 @@ def edit(message_id):
 @app.route("/search")
 def search():
     q = request.args.get("q", "").strip()
+    by = request.args.get("by", "").strip()[:30]
     results = []
-    if q:
+    if by:
+        # everything one member wrote, newest first: the handle on a post
+        # links here. Alias posts count too; they're theirs.
+        results = get_db().execute(
+            "SELECT * FROM messages WHERE author_name = ? COLLATE NOCASE" + hidden() +
+            " ORDER BY created_at DESC, id DESC LIMIT 200", (by,)).fetchall()
+    elif q:
         like = f"%{q}%"
         results = get_db().execute(
             "SELECT * FROM messages WHERE (subject LIKE ? OR body LIKE ? "
             "OR author_name LIKE ? OR alias LIKE ?)" + hidden() +
             " ORDER BY created_at DESC LIMIT 200",
             (like, like, like, like)).fetchall()
-    return render_template("search.html", q=q, results=results)
+    return render_template("search.html", q=q, by=by, results=results)
 
 
 # --------------------------------------------------------------------- auth

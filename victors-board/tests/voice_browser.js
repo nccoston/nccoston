@@ -84,64 +84,64 @@ const FAKE_RTC = `
   // closed: members see nothing; the admin sees the word
   await is(ken, "(hidden)", "Ken sees voice while it's closed");
   await is(rich, "(hidden)", "Rich sees voice while it's closed");
-  await is(nikos, "· voice", "Nikos (admin) lacks the word");
+  await is(nikos, "· 🎧 Join voice", "Nikos (admin) lacks the word");
   await shot(ken, "voice-1-closed.png");
 
   // the admin opens it by coming in; now the word is there for everyone
   await nikos.click("#voice-join"); await tick(nikos);
-  await is(nikos, "· 🔊 talk · leave", "Nikos listening");
-  await is(ken, "· voice (1)", "Ken does not see voice open");
+  await is(nikos, "· 🎧 Listening · Talk · Sound off · Leave", "Nikos listening");
+  await is(ken, "· 🎧 Join voice (1)", "Ken does not see voice open");
   await shot(ken, "voice-2-open.png");
 
   // Rich talks. Ken is brought in on his own; his phone won't play until he touches the page, and says so
   await rich.click("#voice-join"); await tick(rich, 800);
   await rich.click("#voice-talk"); await tick(rich);
-  await is(rich, "· 🎙 mute · leave 🎙 Rich", "Rich talking");
+  await is(rich, "· 🎙 Live · Mute · Sound off · Leave 🎙 Rich", "Rich talking");
   await tick(ken, 3000);
-  await is(ken, "· 🔊 talk · leave 🎙 Rich tap anywhere to hear", "untouched Ken: not in, or not told to tap");
+  await is(ken, "· 🎧 Listening · Talk · Sound off · Leave 🎙 Rich tap anywhere to hear", "untouched Ken: not in, or not told to tap");
   let r = await rtc(ken);
   ok(r.remote.join() === "offer" && r.answers === 1 && r.tracks === 1 && (await sounds(ken)) === 1, "Ken's pull: " + JSON.stringify(r));
   ok((await ken.locator("#voice-sounds audio[data-blocked]").count()) === 1, "Ken's sound is not marked blocked");
   ok((await sounds(nikos)) === 1, "Nikos does not hear Rich");
-  await is(nikos, "· 🔊 talk · leave 🎙 Rich", "Nikos does not see Rich talking");
+  await is(nikos, "· 🎧 Listening · Talk · Sound off · Leave 🎙 Rich", "Nikos does not see Rich talking");
   await shot(ken, "voice-3-tap-to-hear.png");
 
   // Ken taps anywhere: the sound starts, the note goes
   await ken.click("#chat-messages"); await tick(ken, 300);
-  await is(ken, "· 🔊 talk · leave 🎙 Rich", "the tap did not clear the note");
+  await is(ken, "· 🎧 Listening · Talk · Sound off · Leave 🎙 Rich", "the tap did not clear the note");
   ok((await ken.locator("#voice-sounds audio[data-blocked]").count()) === 0, "Ken's sound is still marked blocked");
   await shot(ken, "voice-4-auto-listening.png");
 
   // the talking stops: a listener who came in on his own goes out on his own (window shortened for the test)
   await ken.evaluate(() => document.getElementById("voice").setAttribute("data-quiet", "1500"));
   await rich.click("#voice-mute"); await tick(ken, 7500);
-  await is(ken, "· voice (2)", "Ken did not go out when the talking stopped");
+  await is(ken, "· 🎧 Join voice (2)", "Ken did not go out when the talking stopped");
   const closedBefore = (await rtc(ken)).closed;
   await rich.click("#voice-talk"); await tick(ken, 3500);   // unmute
-  await is(ken, "· 🔊 talk · leave 🎙 Rich", "Ken did not come back when the talking resumed");
+  await is(ken, "· 🎧 Listening · Talk · Sound off · Leave 🎙 Rich", "Ken did not come back when the talking resumed");
 
   // leave means leave: Rich keeps talking, Ken stays out
   await ken.click("#voice-leave"); await tick(ken, 5500);
-  await is(ken, "· voice (2) 🎙 Rich", "Ken was pulled back in after leaving");
+  await is(ken, "· 🎧 Join voice (2) 🎙 Rich", "Ken was pulled back in after leaving");
   ok((await rtc(ken)).closed === closedBefore + 1, "Ken's connection was not closed on leave");
 
   // and the tap brings him back
   await ken.click("#voice-join"); await tick(ken);
-  await is(ken, "· 🔊 talk · leave 🎙 Rich", "Ken's tap did not bring him back");
+  await is(ken, "· 🎧 Listening · Talk · Sound off · Leave 🎙 Rich", "Ken's tap did not bring him back");
 
   // Ken's first try to talk fails in the browser: he's told, the mic is let go, he's still listening
   await ken.evaluate(() => { window.__failOffer = true; });
   await ken.click("#voice-talk"); await tick(ken, 2500);   // a poll passes: the note must survive it
-  await is(ken, "· 🔊 talk · leave 🎙 Rich couldn't go live: fake offer failure", "a failed talk was silent");
+  await is(ken, "· 🎧 Listening · Talk · Sound off · Leave 🎙 Rich couldn't go live: fake offer failure", "a failed talk was silent");
   ok((await ken.evaluate(() => window.__mic.stopped)) >= 1, "the mic was kept open after a failed talk");
   await tick(ken, 4200);
-  await is(ken, "· 🔊 talk · leave 🎙 Rich", "the failure note did not clear");
+  await is(ken, "· 🎧 Listening · Talk · Sound off · Leave 🎙 Rich", "the failure note did not clear");
 
   // Ken talks; Rich and Nikos pull him
   await ken.evaluate(() => { document.getElementById("voice").setAttribute("data-silent", "2500");
     window.__stats = { packets: 10, level: 0.4 }; });
   await ken.click("#voice-talk"); await tick(ken);
-  await is(ken, "· 🎙 mute · leave 🎙 Ken, Rich", "both talking");
+  await is(ken, "· 🎙 Live · Mute · Sound off · Leave 🎙 Ken, Rich", "both talking");
   ok((await ken.evaluate(() => window.__wake.requests)) >= 1, "the screen was not kept awake in voice");
 
   // knowing your mic works: it lights while you talk; a silent mic, or a dead connection, is called out
@@ -151,16 +151,16 @@ const FAKE_RTC = `
   await ken.evaluate(() => { window.__stats.level = 0; });
   await tick(ken, 4500);
   ok(!(await ken.evaluate(() => document.getElementById("voice-icon").classList.contains("speaking"))), "the mic stays lit in silence");
-  await is(ken, "· 🎙 mute · leave 🎙 Ken, Rich ⚠ your mic is silent", "a silent mic was not called out");
+  await is(ken, "· 🎙 Live · Mute · Sound off · Leave 🎙 Ken, Rich ⚠ your mic is silent", "a silent mic was not called out");
   await ken.evaluate(() => { window.__stats.level = 0.5; });
   await tick(ken, 1600);
-  await is(ken, "· 🎙 mute · leave 🎙 Ken, Rich", "the silence warning did not clear");
+  await is(ken, "· 🎙 Live · Mute · Sound off · Leave 🎙 Ken, Rich", "the silence warning did not clear");
   clearInterval(packetsUp);
   await tick(ken, 8000);
-  await is(ken, "· 🎙 mute · leave 🎙 Ken, Rich ⚠ not getting through", "a dead connection was not called out");
+  await is(ken, "· 🎙 Live · Mute · Sound off · Leave 🎙 Ken, Rich ⚠ not getting through", "a dead connection was not called out");
   const packetsUp2 = setInterval(() => ken.evaluate(() => { if (window.__stats) window.__stats.packets++; }).catch(() => {}), 400);
   await tick(ken, 1600);
-  await is(ken, "· 🎙 mute · leave 🎙 Ken, Rich", "the connection warning did not clear");
+  await is(ken, "· 🎙 Live · Mute · Sound off · Leave 🎙 Ken, Rich", "the connection warning did not clear");
   await tick(rich);
   ok((await sounds(rich)) === 1 && (await sounds(nikos)) === 2, "Ken was not pulled by the others");
   await shot(ken, "voice-5-talking.png");
@@ -181,14 +181,14 @@ const FAKE_RTC = `
   ok(r.closed === closedBeforeFail + 1 && r.remote.length > offersBeforeFail && (await sounds(ken)) === 1,
      "a failed listening connection was not rebuilt: " + JSON.stringify(r) + " sounds=" + await sounds(ken));
   ok(await ken.evaluate(() => window.__pcs.filter((x) => x.ontrack).pop().connectionState === "connected"), "the page is still on the failed connection");
-  await is(ken, "· 🎙 mute · leave 🎙 Ken, Rich", "Ken lost his place after the rebuild");
+  await is(ken, "· 🎙 Live · Mute · Sound off · Leave 🎙 Ken, Rich", "Ken lost his place after the rebuild");
 
   // mute: still in, silent, off the talking line
   await ken.click("#voice-mute"); await tick(ken);
-  await is(ken, "· 🔇 unmute · leave 🎙 Rich", "muted state");
+  await is(ken, "· 🔇 Muted · Unmute · Sound off · Leave 🎙 Rich", "muted state");
   ok(!(await ken.evaluate(() => window.__mic.enabled)), "mute did not disable the mic track");
   await ken.click("#voice-talk"); await tick(ken);
-  await is(ken, "· 🎙 mute · leave 🎙 Ken, Rich", "unmute");
+  await is(ken, "· 🎙 Live · Mute · Sound off · Leave 🎙 Ken, Rich", "unmute");
 
   // the page reports what it sees, for the admin's voice check
   await tick(ken, 5500);
@@ -200,49 +200,49 @@ const FAKE_RTC = `
 
   // leave and come straight back while someone talks: you hear them again (suede's "when I left it died")
   await ken.click("#voice-leave"); await ken.click("#voice-join"); await tick(ken, 3500);
-  await is(ken, "· 🔊 talk · leave 🎙 Rich", "Ken after leaving and rejoining at once");
+  await is(ken, "· 🎧 Listening · Talk · Sound off · Leave 🎙 Rich", "Ken after leaving and rejoining at once");
   ok((await sounds(ken)) === 1, "Ken does not hear Rich after rejoining");
   ok((await ken.evaluate(() => window.__rtc.remote.filter((t) => t === "offer").length)) >= 2, "Ken's rejoin did not negotiate a fresh pull");
   await ken.evaluate(() => { window.__stats = { packets: 100, level: 0.4 }; });
   await ken.click("#voice-talk"); await tick(ken);
-  await is(ken, "· 🎙 mute · leave 🎙 Ken, Rich", "Ken could not talk after rejoining");
+  await is(ken, "· 🎙 Live · Mute · Sound off · Leave 🎙 Ken, Rich", "Ken could not talk after rejoining");
   const packetsUp3 = setInterval(() => ken.evaluate(() => { if (window.__stats) window.__stats.packets++; }).catch(() => {}), 400);
 
   // the phone takes the mic away: Ken drops to listening and the room stops seeing him talk
   await ken.evaluate(() => { window.__mic.onended && window.__mic.onended(); });
   await tick(ken, 300);
-  ok(/^· 🔊 talk · leave 🎙 (Ken, )?Rich mic stopped — tap talk$/.test(await words(ken)), "a lost mic was not reported: " + await words(ken));
+  ok(/^· 🎧 Listening · Talk · Sound off · Leave 🎙 (Ken, )?Rich mic stopped — tap Talk$/.test(await words(ken)), "a lost mic was not reported: " + await words(ken));
   await tick(ken, 4500);
-  await is(ken, "· 🔊 talk · leave 🎙 Rich", "the room still lists Ken as talking after his mic went");
+  await is(ken, "· 🎧 Listening · Talk · Sound off · Leave 🎙 Rich", "the room still lists Ken as talking after his mic went");
   await ken.evaluate(() => { window.__stats = { packets: 100, level: 0.4 }; });
   await ken.click("#voice-talk"); await tick(ken);
-  await is(ken, "· 🎙 mute · leave 🎙 Ken, Rich", "Ken could not talk again after the mic came back");
+  await is(ken, "· 🎙 Live · Mute · Sound off · Leave 🎙 Ken, Rich", "Ken could not talk again after the mic came back");
 
   // Rich leaves: his sound element goes from the others, his name goes
   await rich.click("#voice-leave"); await tick(ken);
-  await is(rich, "· voice (2) 🎙 Ken", "Rich after leaving");
+  await is(rich, "· 🎧 Join voice (2) 🎙 Ken", "Rich after leaving");
   ok((await sounds(ken)) === 0 && (await sounds(nikos)) === 1, "Rich's sound element lingered");
 
   // the admin leaves: voice stays open. Rich, out, still sees the word; Nikos sees the way to close it
   await nikos.click("#voice-leave"); await tick(rich);
-  await is(rich, "· voice (1) 🎙 Ken", "Rich lost the word when the admin left");
-  await is(ken, "· 🎙 mute · leave 🎙 Ken", "Ken, still in, lost his words");
-  await is(nikos, "· voice (1) · close voice 🎙 Ken", "Nikos after leaving");
+  await is(rich, "· 🎧 Join voice (1) 🎙 Ken", "Rich lost the word when the admin left");
+  await is(ken, "· 🎙 Live · Mute · Sound off · Leave 🎙 Ken", "Ken, still in, lost his words");
+  await is(nikos, "· 🎧 Join voice (1) · close voice 🎙 Ken", "Nikos after leaving");
 
   // the admin closes voice: everyone is out, members lose the word
   nikos.once("dialog", (d) => d.accept());
   await nikos.click("#voice-close"); await tick(ken);
   await is(ken, "(hidden)", "Ken was not dropped by the close");
   await is(rich, "(hidden)", "Rich still sees voice after the close");
-  await is(nikos, "· voice", "Nikos after the close");
+  await is(nikos, "· 🎧 Join voice", "Nikos after the close");
 
   // and the clear does the same
   await nikos.click("#voice-join"); await tick(nikos);
-  await is(ken, "· voice (1)", "voice did not reopen");
+  await is(ken, "· 🎧 Join voice (1)", "voice did not reopen");
   nikos.once("dialog", (d) => d.accept());
   await nikos.click("#chat-clear"); await tick(ken);
   await is(ken, "(hidden)", "Ken still sees voice after the clear");
-  await is(nikos, "· voice", "Nikos after the clear");
+  await is(nikos, "· 🎧 Join voice", "Nikos after the clear");
   ok((await rtc(ken)).closed >= closedBefore + 2, "Ken's connections were not closed by the clear");
   ok((await ken.evaluate(() => window.__wake.releases)) >= 1, "the screen lock was not let go on the way out");
   clearInterval(packetsUp2); clearInterval(packetsUp3);
@@ -252,12 +252,12 @@ const FAKE_RTC = `
   await login(nikos2, "Nikos");
   await nikos2.evaluate(() => { window.__stats = { packets: 100, level: 0.4 }; });
   await nikos2.goto(BASE + "/chat?voice=talk"); await tick(nikos2, 4000);
-  await is(nikos2, "· 🎙 mute · leave 🎙 Nikos", "the admin's one-touch launch did not land talking");
+  await is(nikos2, "· 🎙 Live · Mute · Sound off · Leave 🎙 Nikos", "the admin's one-touch launch did not land talking");
   ok((await nikos2.evaluate(() => window.__wake.requests)) >= 1, "the launch did not keep the screen on");
   const ken2 = await page(390, 844);
   await login(ken2, "Ken");
   await ken2.goto(BASE + "/chat?voice=listen"); await tick(ken2, 4000);
-  ok(/^· 🔊 talk · leave 🎙 Nikos/.test(await words(ken2)), "a member's listen launch did not join: " + await words(ken2));
+  ok(/^· 🎧 Listening · Talk · Sound off · Leave 🎙 Nikos/.test(await words(ken2)), "a member's listen launch did not join: " + await words(ken2));
   ok((await sounds(ken2)) === 1, "the listen launch does not hear the talker");
   await nikos2.click("#voice-leave"); await nikos2.evaluate(() => fetch("/chat/voice/close", { method: "POST" })); await tick(ken2);
 

@@ -504,6 +504,12 @@ body.seal-bg::before {
 }
 #chat-online { cursor: pointer; }
 #voice-who { font-weight: bold; }
+#voice-state { font-weight: bold; }
+#voice-talk, #voice-mute, #voice-sound, #voice-leave, #voice-join {
+  display: inline-block; padding: 1px 8px; border: 1px solid var(--border);
+  border-radius: 10px; text-decoration: none; color: var(--text); background: var(--stripe);
+}
+#voice-leave { color: #c00; }
 #voice-icon.speaking { background: #FFCB05; border-radius: 4px; padding: 0 3px; }
 #voice-warn { color: #c00; font-weight: bold; }
 :root[data-theme="goblue"] #voice-warn { color: #ff9d9d; }
@@ -723,6 +729,8 @@ body.seal-bg::before {
   cursor: pointer;
 }
 .alias-real { font-style: normal; font-weight: normal; color: var(--hint); }
+.poster-link { color: inherit; text-decoration: none; }
+.poster-link:hover b { text-decoration: underline; }
 .alias-toggle { text-decoration: none; }
 /* the post form's folded extras: one quiet row of links under the message */
 .extras { margin: 8px 0 0; }

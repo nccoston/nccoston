@@ -9,7 +9,18 @@
     <button type="submit">Search</button>
   </form>
 
-  {% if q %}
+  {% if by %}
+    <p><b>{{ results | length }}</b> post(s) by <b>{{ by }}</b>, newest first
+      {% if results | length == 200 %}(showing the latest 200){% endif %}</p>
+    <ul class="thread-list">
+      {% for r in results %}
+      <li>
+        <a href="{{ url_for('message', message_id=r['id']) }}">{{ r['subject'] }}</a>
+        <span class="byline"><i><time datetime="{{ r['created_at'] | isoz }}">{{ r['created_at'] | boardtime }}</time></i></span>
+      </li>
+      {% endfor %}
+    </ul>
+  {% elif q %}
     <p><b>{{ results | length }}</b> result(s) for &ldquo;{{ q }}&rdquo;
       {% if results | length == 200 %}(showing first 200){% endif %}</p>
     <ul class="thread-list">

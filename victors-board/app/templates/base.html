@@ -182,7 +182,16 @@ document.addEventListener("click", function (e) {
   if (next && next.className === "alias-real") { next.remove(); return; }
   var who = document.createElement("span");
   who.className = "alias-real";
-  who.textContent = " · " + el.getAttribute("data-real");
+  who.appendChild(document.createTextNode(" · "));
+  if (el.closest(".message-box > .byline")) {
+    // on the post's own page the revealed name links to their posts
+    var a = document.createElement("a");
+    a.href = "/search?by=" + encodeURIComponent(el.getAttribute("data-real"));
+    a.textContent = el.getAttribute("data-real");
+    who.appendChild(a);
+  } else {
+    who.appendChild(document.createTextNode(el.getAttribute("data-real")));
+  }
   el.parentNode.insertBefore(who, el.nextSibling);
 });
 document.addEventListener("keydown", function (e) {

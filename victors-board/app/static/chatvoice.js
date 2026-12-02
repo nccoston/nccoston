@@ -23,6 +23,7 @@
   var pc = null, mic = null, micTrack = null;
   var pub = null;             // the mic's own connection to the relay
   var state = "off";          // off | in | talking | muted
+  var quiet = false;          // speaker off: still in the room, hearing nothing
   var joining = false;        // between the tap and the board's answer
   var auto = false;           // we joined on our own, to listen
   var optedOut = false;       // they tapped leave: stay out until they tap in
@@ -76,22 +77,31 @@
     el.hidden = false;
     el.appendChild(document.createTextNode(" · "));
     if (state === "off") {
-      el.appendChild(link("voice-join", v.count ? "voice (" + v.count + ")" : "voice", join));
+      el.appendChild(link("voice-join", v.count ? "🎧 Join voice (" + v.count + ")" : "🎧 Join voice", join));
       if (ADMIN && v.open) {
         el.appendChild(document.createTextNode(" \u00B7 "));
         el.appendChild(link("voice-close", "close voice", closeVoice));
       }
     } else {
+      // like a phone call: what you are, then what you can do. The status
+      // is a word; the buttons are verbs. The speaker is apart from the mic:
+      // sound off keeps you in the room hearing nothing, for a work call.
       var ic = document.createElement("span");
       ic.id = "voice-icon";
-      ic.textContent = state === "talking" ? "🎙" : state === "muted" ? "🔇" : "🔊";
+      ic.textContent = state === "talking" ? "🎙" : state === "muted" ? "🔇" : quiet ? "🔈" : "🎧";
       el.appendChild(ic);
-      el.appendChild(document.createTextNode(" "));
-      if (state === "in") el.appendChild(link("voice-talk", "talk", talk));
-      if (state === "talking") el.appendChild(link("voice-mute", "mute", mute));
-      if (state === "muted") el.appendChild(link("voice-talk", "unmute", unmute));
+      var st = document.createElement("span");
+      st.id = "voice-state";
+      st.textContent = " " + (state === "talking" ? "Live" : state === "muted" ? "Muted" : quiet ? "Sound off" : "Listening");
+      el.appendChild(st);
       el.appendChild(document.createTextNode(" · "));
-      el.appendChild(link("voice-leave", "leave", leave));
+      if (state === "in") el.appendChild(link("voice-talk", "Talk", talk));
+      if (state === "talking") el.appendChild(link("voice-mute", "Mute", mute));
+      if (state === "muted") el.appendChild(link("voice-talk", "Unmute", unmute));
+      el.appendChild(document.createTextNode(" · "));
+      el.appendChild(link("voice-sound", quiet ? "Sound on" : "Sound off", toggleSound));
+      el.appendChild(document.createTextNode(" · "));
+      el.appendChild(link("voice-leave", "Leave", leave));
     }
     if (who.length) {
       var w = document.createElement("span");
@@ -124,6 +134,7 @@
       var key = byMid[e.transceiver && e.transceiver.mid];
       var a = document.createElement("audio");
       a.autoplay = true;
+      a.muted = quiet;
       a.setAttribute("playsinline", "");
       a.srcObject = (e.streams && e.streams[0]) || new MediaStream([e.track]);
       // a phone pauses playing sounds when the mic opens, a call comes in,
@@ -299,7 +310,7 @@
     pub = null; mic = null; micTrack = null;
     state = "in";
     post("/chat/voice/talking", { on: "0" });
-    say("mic stopped \u2014 tap talk");
+    say("mic stopped \u2014 tap Talk");
   }
 
   // --- the screen stays on while you're in voice (a locked phone has no mic
@@ -318,6 +329,13 @@
     if (!document.hidden && state !== "off") { keepAwake(); resume(); }
   });
 
+  function toggleSound() {
+    quiet = !quiet;
+    var all = sounds.querySelectorAll("audio");
+    for (var i = 0; i < all.length; i++) all[i].muted = quiet;
+    draw();
+    say(quiet ? "sound off \u2014 you're still in the room" : "sound on");
+  }
   function mute() {
     if (state !== "talking" || !micTrack) return;
     micTrack.enabled = false; state = "muted"; draw();
