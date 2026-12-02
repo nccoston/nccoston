@@ -2612,7 +2612,8 @@ CHAT_PRESENCE = {}    # user_id -> (handle, monotonic time of last poll)
 @app.route("/chat")
 @chat_required
 def chat():
-    return render_template("chat.html", voice=voice_enabled())
+    return render_template("chat.html", voice=voice_enabled(),
+                           ice=ice_servers() if voice_enabled() else [])
 
 
 @app.route("/chat/messages")
@@ -2666,6 +2667,56 @@ VOICE_AWAY = 90        # seconds without a poll before a member is dropped
 
 def voice_enabled():
     return bool(VOICE_APP_ID and VOICE_TOKEN)
+
+
+# The relay for phones on cellular. Carriers block the direct path WebRTC
+# tries first, so a phone on 5G can hear but nothing leaves its mic. A
+# TURN server carries the sound instead. Cloudflare provides one on the
+# Realtime account: a TURN key, made in the dashboard, hands out short-
+# lived credentials, which the board fetches and passes to every page.
+# Unset, pages get the STUN server alone, as before.
+TURN_KEY_ID = os.environ.get("CF_TURN_KEY_ID")
+TURN_KEY_TOKEN = os.environ.get("CF_TURN_KEY_TOKEN")
+TURN_TTL = 24 * 3600          # how long a credential lives
+TURN_REFRESH = 6 * 3600       # how often the board fetches a fresh one
+STUN_ONLY = [{"urls": "stun:stun.cloudflare.com:3478"}]
+_turn = {"servers": None, "at": 0}
+_turn_lock = threading.Lock()
+
+
+def _fetch_turn():
+    """Fresh ICE servers from Cloudflare: STUN plus TURN with credentials."""
+    import requests
+    r = requests.post(
+        "https://rtc.live.cloudflare.com/v1/turn/keys/%s/credentials/generate-ice-servers" % TURN_KEY_ID,
+        json={"ttl": TURN_TTL}, timeout=10,
+        headers={"Authorization": "Bearer " + TURN_KEY_TOKEN})
+    r.raise_for_status()
+    servers = r.json().get("iceServers")
+    if not servers:
+        raise ValueError("no iceServers in the TURN answer")
+    return servers if isinstance(servers, list) else [servers]
+
+
+def ice_servers():
+    """What a page's connections use. With a TURN key: Cloudflare's servers,
+    refreshed every six hours and good for twenty-four, so a fetch that
+    fails leaves the last good set in place. Without: STUN only."""
+    if not (TURN_KEY_ID and TURN_KEY_TOKEN):
+        return STUN_ONLY
+    now = time.time()
+    if _turn["servers"] is None or now - _turn["at"] > TURN_REFRESH:
+        with _turn_lock:
+            if _turn["servers"] is None or now - _turn["at"] > TURN_REFRESH:
+                try:
+                    _turn["servers"] = _fetch_turn()
+                    _turn["at"] = now
+                except Exception as e:
+                    print("turn: %r" % (e,), flush=True)
+                    if _turn["servers"] is None:
+                        return STUN_ONLY
+                    _turn["at"] = now - TURN_REFRESH + 300   # try again in five minutes
+    return _turn["servers"]
 
 
 def _cf(path, body=None, method="POST"):

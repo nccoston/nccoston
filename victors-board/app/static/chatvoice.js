@@ -18,7 +18,10 @@
 (function () {
   var el = document.getElementById("voice");
   if (!el || !window.RTCPeerConnection) return;
-  var ICE = el.getAttribute("data-ice");
+  // the servers every connection uses: STUN alone, or STUN plus a TURN
+  // relay with credentials when the board has a key for one
+  var ICE = [];
+  try { ICE = JSON.parse(el.getAttribute("data-ice") || "[]"); } catch (e) { ICE = []; }
   var ADMIN = el.getAttribute("data-admin") === "1";
   var pc = null, mic = null, micTrack = null;
   var pub = null;             // the mic's own connection to the relay
@@ -123,7 +126,7 @@
 
   function connection() {
     if (pc) return pc;
-    pc = new RTCPeerConnection({ iceServers: ICE ? [{ urls: ICE }] : [] });
+    pc = new RTCPeerConnection({ iceServers: ICE });
     var mine = pc;
     // a listening connection that fails is rebuilt on the spot, with
     // everyone who is talking pulled onto a fresh relay session
@@ -228,7 +231,7 @@
       mic = stream; micTrack = stream.getAudioTracks()[0];
       resume();   // opening the mic can stop the room's sound on a phone
       if (pub) { try { pub.close(); } catch (e) {} }
-      var c = pub = new RTCPeerConnection({ iceServers: ICE ? [{ urls: ICE }] : [] });
+      var c = pub = new RTCPeerConnection({ iceServers: ICE });
       var tx = c.addTransceiver(micTrack, { direction: "sendonly" });
       // run the whole exchange in the queue, and find out if it failed:
       // the queue swallows errors so the room keeps working
