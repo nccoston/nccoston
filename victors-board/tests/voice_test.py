@@ -225,7 +225,11 @@ dead = {ken_sid}
 def flaky_cf(path, body=None, method="POST"):
     if path.endswith("/tracks/new") and path.split("/")[2] in dead:
         raise RuntimeError("404 session not found")
+    if path.endswith("/tracks/new") and path.split("/")[2] in dead_200:
+        calls.append((method, path, body))
+        return {"errorCode": "session_not_found", "errorDescription": "Session is not found"}
     return fake_cf(path, body, method)
+dead_200 = set()
 appmod._cf = flaky_cf
 rich_track = {"sid": peer("Rich")["pub"], "track": peer("Rich")["track"]}
 d = ken.post("/chat/voice/pull", data={"tracks": json.dumps([rich_track])}).get_json()
@@ -235,6 +239,11 @@ if peer("Ken")["sid"] == ken_sid:
     fails.append("the dead session was kept")
 if calls[-1][1] != "/sessions/%s/tracks/new" % peer("Ken")["sid"] or calls[-2][1] != "/sessions/new":
     fails.append("the fresh pull did not make a new session and pull onto it: %r" % calls[-3:])
+# the relay says no with a 200 and an error body (how it says a session is gone): the same fresh start
+dead.clear(); dead_200.add(peer("Ken")["sid"]); ken_sid = peer("Ken")["sid"]
+d = ken.post("/chat/voice/pull", data={"tracks": json.dumps([rich_track])}).get_json()
+if not (d.get("ok") and d.get("fresh") and d.get("type") == "offer") or peer("Ken")["sid"] == ken_sid:
+    fails.append("a 200 with an error body did not start the session over: %r" % d)
 # asked for fresh outright (the page's connection failed): a new session, everyone on it, no retry of the old one
 before = len(calls)
 d = ken.post("/chat/voice/pull", data={"tracks": "[]", "fresh": "1"}).get_json()

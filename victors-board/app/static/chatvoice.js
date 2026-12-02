@@ -31,13 +31,10 @@
   var quiet = false;
   try { quiet = localStorage.getItem("voiceSound") === "off"; } catch (e) {}
   var joining = false;        // between the tap and the board's answer
-  var auto = false;           // we joined on our own, to listen
-  var optedOut = false;       // they tapped leave: stay out until they tap in
   var note = null, noteUntil = 0;   // a few words beside the count, for a while
   var warn = null;            // a standing warning about your own mic
   var watcher = null;         // the timer that reads the mic connection's stats
   var lock = null;            // the screen wake lock while in voice
-  var quietSince = null;      // when the talking stopped, for auto-listeners
   var seen = {};              // "sid|track" -> true, tracks we've pulled
   var byMid = {};             // relay mid -> "sid|track"
   var audio = {};             // "sid|track" -> <audio>
@@ -198,7 +195,14 @@
           (d.tracks || []).forEach(function (t) { seen[t.sid + "|" + t.track] = true; });
         }
         (d.tracks || []).forEach(function (t) { if (t.mid != null) byMid[t.mid] = t.sid + "|" + t.track; });
-        if (!d.sdp || d.type !== "offer") { lastErr = "pull came back without an offer"; return; }
+        if (!d.sdp || d.type !== "offer") {
+          // nothing to answer: forget these tracks so the next poll asks
+          // again, and asks for a fresh session
+          lastErr = "pull came back without an offer";
+          lastPull = { ok: false, error: lastErr, fresh: !!d.fresh };
+          if (!d.fresh) want.forEach(function (t) { delete seen[t.sid + "|" + t.track]; });
+          return;
+        }
         return c.setRemoteDescription({ type: "offer", sdp: d.sdp })
           .then(function () { return c.createAnswer(); })
           .then(function (a) { return c.setLocalDescription(a); })
@@ -213,9 +217,9 @@
   }
 
   // --- the taps
-  function join(byItself) {
+  function join() {
     if (state !== "off") return;
-    state = "in"; joining = true; auto = !!byItself; optedOut = false; draw();
+    state = "in"; joining = true; draw();
     connection();
     keepAwake();
     queue(function () {
@@ -247,7 +251,7 @@
             if (!d.ok) { throw new Error(d.error || "the relay did not take the mic"); }
             return c.setRemoteDescription({ type: "answer", sdp: d.sdp });
           })
-          .then(function () { state = "talking"; auto = false; watchMic(c); draw(); resume(); })
+          .then(function () { state = "talking"; watchMic(c); draw(); resume(); })
           .catch(function (e) { failed = e; });
       }).then(function () {
         if (!failed) return;
@@ -362,7 +366,7 @@
     sounds.textContent = "";
     stopWatching(); letSleep();
     lastPull = null; lastErr = null;
-    state = "off"; auto = false; quietSince = null;
+    state = "off";
     if (noteUntil === Infinity) { note = null; noteUntil = 0; }
   }
   function closeVoice() {
@@ -370,10 +374,9 @@
     hangup(); draw();
     post("/chat/voice/close");
   }
-  function leave(byItself) {
+  function leave() {
     if (state === "off") return;
     hangup();
-    if (!byItself) optedOut = true;
     draw();
     leaving = post("/chat/voice/leave").catch(function () {});
   }
@@ -382,7 +385,7 @@
   setInterval(function () {
     if (state === "off") return;
     post("/chat/voice/status", { s: JSON.stringify({
-      state: state, auto: auto,
+      state: state,
       pc: pc ? pc.connectionState + "/" + pc.iceConnectionState : null,
       pub: pub ? pub.connectionState + "/" + pub.iceConnectionState : null,
       pulled: Object.keys(seen).length, sounds: sounds.children.length,
@@ -424,7 +427,6 @@
     if (lastEpoch !== null && v.epoch !== lastEpoch && state !== "off") hangup();   // admin cleared the room
     lastEpoch = v.epoch;
     if (state !== "off" && !v.me && !joining) hangup();   // the board no longer has us (timed out)
-    var talking = (v.talking || []).length > 0;
     if (state !== "off") {
       var live = {};
       (v.tracks || []).forEach(function (t) { live[t.sid + "|" + t.track] = true; });
@@ -433,16 +435,9 @@
       var dead = !!pc && (pc.connectionState === "failed" || pc.connectionState === "closed");
       var refused = !!(lastPull && !lastPull.ok && lastPull.error);
       pull(v.tracks || [], dead || refused);
-      // a listener who came in on their own goes out the same way, a minute after the talking stops
-      if (auto && state === "in") {
-        if (talking) quietSince = null;
-        else if (quietSince === null) quietSince = Date.now();
-        else if (Date.now() - quietSince > (parseInt(el.getAttribute("data-quiet"), 10) || 60000)) { leave(true); return; }
-      }
-    } else if (v.open && talking && !optedOut) {
-      join(true);   // someone is talking: listen, nothing to find or tap
-      return;
     }
+    // nobody is put into voice: the Join link says who's talking, and the
+    // tap is theirs (the room asked for this after a week of auto-listening)
     draw();
   };
   draw();

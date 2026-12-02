@@ -2726,7 +2726,12 @@ def _cf(path, body=None, method="POST"):
                          headers={"Authorization": "Bearer " + VOICE_TOKEN},
                          timeout=10)
     r.raise_for_status()
-    return r.json()
+    d = r.json()
+    # the relay says no in the body as often as in the status: a session
+    # it forgot, a track that is gone. Either way the call failed.
+    if isinstance(d, dict) and (d.get("errorCode") or d.get("errorDescription")):
+        raise RuntimeError("relay: %s" % (d.get("errorDescription") or d.get("errorCode")))
+    return d
 
 
 def voice_state(uid, now):
@@ -2862,6 +2867,8 @@ def voice_pull():
     if not fresh:
         try:
             d = _cf("/sessions/%s/tracks/new" % me["sid"], {"tracks": tracks})
+            if not (d.get("sessionDescription") or {}).get("sdp"):
+                d = None   # an answer with no offer in it is no answer
         except Exception:
             d = None   # the session may be gone from the relay: start over below
     if d is None:
@@ -2874,6 +2881,8 @@ def voice_pull():
         try:
             sid = _cf("/sessions/new")["sessionId"]
             d = _cf("/sessions/%s/tracks/new" % sid, {"tracks": tracks})
+            if not (d.get("sessionDescription") or {}).get("sdp"):
+                raise ValueError("no offer")
         except Exception:
             return {"ok": False, "error": "the voice relay is not answering"}
         with CHAT_LOCK:

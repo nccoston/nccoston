@@ -1,10 +1,11 @@
 // Live voice in a real browser, with stand-ins for the two things this
 // machine can't do: the relay (live_board.py with VOICE_FAKE=1 answers for
 // it) and WebRTC itself (a fake PeerConnection and mic below). What this
-// proves is the page's flow: the word only once an admin is in; talkers
-// reaching a touched page on their own; an untouched page offered the tap;
-// leave keeping you out; talk, a failed talk, mute, who's talking; the
-// admin leaving closing voice; the admin clear. Real sound is the live test.
+// proves is the page's flow: the word only once an admin is in; nobody
+// pulled in without tapping Join; a phone that won't play offered the tap;
+// a pull with no offer asked again; talk, a failed talk, mute, who's
+// talking; the admin leaving closing voice; the admin clear. Real sound is
+// the live test.
 const { chromium } = require("playwright-core");
 const BASE = process.env.BOARD || "http://127.0.0.1:5099";
 const FAKE_RTC = `
@@ -93,41 +94,54 @@ const FAKE_RTC = `
   await is(ken, "· 🎧 Join voice (1)", "Ken does not see voice open");
   await shot(ken, "voice-2-open.png");
 
-  // Rich talks. Ken is brought in on his own; his phone won't play until he touches the page, and says so
+  // Rich talks. Ken is not pulled in: the Join link says who's talking and waits for his tap
   await rich.click("#voice-join"); await tick(rich, 800);
   await rich.click("#voice-talk"); await tick(rich);
   await is(rich, "· 🎙 Live · Mute · Sound off · Leave 🎙 Rich", "Rich talking");
   await tick(ken, 3000);
-  await is(ken, "· 🎧 Listening · Talk · Sound off · Leave 🎙 Rich tap anywhere to hear", "untouched Ken: not in, or not told to tap");
-  let r = await rtc(ken);
-  ok(r.remote.join() === "offer" && r.answers === 1 && r.tracks === 1 && (await sounds(ken)) === 1, "Ken's pull: " + JSON.stringify(r));
-  ok((await ken.locator("#voice-sounds audio[data-blocked]").count()) === 1, "Ken's sound is not marked blocked");
+  await is(ken, "· 🎧 Join voice (2) 🎙 Rich", "Ken was put into voice without a tap");
+  ok((await sounds(ken)) === 0 && (await rtc(ken)).offers + (await rtc(ken)).answers === 0, "Ken's page negotiated without a tap");
   ok((await sounds(nikos)) === 1, "Nikos does not hear Rich");
   await is(nikos, "· 🎧 Listening · Talk · Sound off · Leave 🎙 Rich", "Nikos does not see Rich talking");
-  await shot(ken, "voice-3-tap-to-hear.png");
+  await shot(ken, "voice-3-join-offered.png");
 
-  // Ken taps anywhere: the sound starts, the note goes
-  await ken.click("#chat-messages"); await tick(ken, 300);
-  await is(ken, "· 🎧 Listening · Talk · Sound off · Leave 🎙 Rich", "the tap did not clear the note");
-  ok((await ken.locator("#voice-sounds audio[data-blocked]").count()) === 0, "Ken's sound is still marked blocked");
-  await shot(ken, "voice-4-auto-listening.png");
+  // Ken's phone won't play until the page is touched; a tap on Join is a touch, so a listener
+  // from ?voice=listen is the one who sees the note (below). Here Ken taps Join and hears Rich.
+  await ken.click("#voice-join"); await tick(ken);
+  await is(ken, "· 🎧 Listening · Talk · Sound off · Leave 🎙 Rich", "Ken's tap did not bring him in");
+  let r = await rtc(ken);
+  ok(r.remote.join() === "offer" && r.answers === 1 && r.tracks === 1 && (await sounds(ken)) === 1, "Ken's pull: " + JSON.stringify(r));
+  ok((await ken.locator("#voice-sounds audio[data-blocked]").count()) === 0, "Ken's sound is marked blocked after a tap");
+  await shot(ken, "voice-4-listening.png");
 
-  // the talking stops: a listener who came in on his own goes out on his own (window shortened for the test)
-  await ken.evaluate(() => document.getElementById("voice").setAttribute("data-quiet", "1500"));
-  await rich.click("#voice-mute"); await tick(ken, 7500);
-  await is(ken, "· 🎧 Join voice (2)", "Ken did not go out when the talking stopped");
+  // the talking stops: Ken stays in; he came in by hand and goes out by hand
+  await rich.click("#voice-mute"); await tick(ken, 3500);
+  await is(ken, "· 🎧 Listening · Talk · Sound off · Leave", "Ken went out when the talking stopped");
   const closedBefore = (await rtc(ken)).closed;
   await rich.click("#voice-talk"); await tick(ken, 3500);   // unmute
-  await is(ken, "· 🎧 Listening · Talk · Sound off · Leave 🎙 Rich", "Ken did not come back when the talking resumed");
+  await is(ken, "· 🎧 Listening · Talk · Sound off · Leave 🎙 Rich", "Ken lost Rich across a mute");
 
   // leave means leave: Rich keeps talking, Ken stays out
   await ken.click("#voice-leave"); await tick(ken, 5500);
   await is(ken, "· 🎧 Join voice (2) 🎙 Rich", "Ken was pulled back in after leaving");
   ok((await rtc(ken)).closed === closedBefore + 1, "Ken's connection was not closed on leave");
 
-  // and the tap brings him back
-  await ken.click("#voice-join"); await tick(ken);
+  // a pull that comes back with no offer (the relay forgot the session and said so
+  // politely): the page asks again, fresh, instead of sitting deaf
+  await ken.evaluate(() => {
+    window.__realFetch = window.fetch; window.__noOffer = 1;
+    window.fetch = function (u, o) {
+      if (String(u).indexOf("/chat/voice/pull") !== -1 && window.__noOffer) {
+        window.__noOffer--;
+        return Promise.resolve(new Response(JSON.stringify({ ok: true, fresh: false, tracks: [] }), { headers: { "Content-Type": "application/json" } }));
+      }
+      return window.__realFetch(u, o);
+    };
+  });
+  await ken.click("#voice-join"); await tick(ken, 5500);
   await is(ken, "· 🎧 Listening · Talk · Sound off · Leave 🎙 Rich", "Ken's tap did not bring him back");
+  ok((await sounds(ken)) === 1, "Ken sat deaf after a pull with no offer in it");
+  await ken.evaluate(() => { window.fetch = window.__realFetch; });
 
   // Ken's first try to talk fails in the browser: he's told, the mic is let go, he's still listening
   await ken.evaluate(() => { window.__failOffer = true; });
@@ -257,8 +271,10 @@ const FAKE_RTC = `
   const ken2 = await page(390, 844);
   await login(ken2, "Ken");
   await ken2.goto(BASE + "/chat?voice=listen"); await tick(ken2, 4000);
-  ok(/^· 🎧 Listening · Talk · Sound off · Leave 🎙 Nikos/.test(await words(ken2)), "a member's listen launch did not join: " + await words(ken2));
-  ok((await sounds(ken2)) === 1, "the listen launch does not hear the talker");
+  ok(/^· 🎧 Listening · Talk · Sound off · Leave 🎙 Nikos tap anywhere to hear$/.test(await words(ken2)), "a member's listen launch did not join, or an untouched phone was not told to tap: " + await words(ken2));
+  ok((await sounds(ken2)) === 1 && (await ken2.locator("#voice-sounds audio[data-blocked]").count()) === 1, "the listen launch does not hold the talker's sound, blocked until a tap");
+  await ken2.click("#chat-messages"); await tick(ken2, 300);
+  ok(/^· 🎧 Listening · Talk · Sound off · Leave 🎙 Nikos$/.test(await words(ken2)), "the tap did not clear the note: " + await words(ken2));
   await nikos2.click("#voice-leave"); await nikos2.evaluate(() => fetch("/chat/voice/close", { method: "POST" })); await tick(ken2);
 
   await b.close();
