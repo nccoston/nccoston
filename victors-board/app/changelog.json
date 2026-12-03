@@ -1,6 +1,10 @@
 [
  {
   "day": "2026-12-02",
+  "what": "A chat-eligible-only thread carries no lock for members"
+ },
+ {
+  "day": "2026-12-02",
   "what": "An admin's post form carries the admin switches"
  },
  {

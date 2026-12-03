@@ -3,7 +3,7 @@
 {% macro render_node(node) %}
 <li>
   {%- if node.get('pinned') %}&#128204; {% endif -%}
-  {%- if node.get('chat_only') %}&#128274; {% endif -%}
+  {%- if node.get('chat_only') and user and user['is_admin'] %}&#128274; {% endif -%}
   <a{% if node['id'] in read_ids %} class="read"{% endif %} href="{{ url_for('message', message_id=node['id']) }}">{{ node['subject'] }}</a>
   {%- if node.get('hof_at') %} &#127942;{% endif %}
   {%- if node.get('folded') is not none %} <span class="poll-tag">[{{ node['folded'] }} {{ 'reply' if node['folded'] == 1 else 'replies' }}]</span>{% endif %}

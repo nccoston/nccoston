@@ -58,11 +58,17 @@ if "&#128274;" not in h and "\U0001f512" not in h or "Come to the room" not in h
 h = c.get("/message/%d" % tid).get_data(as_text=True)
 if "Open to everyone" not in h or "artichoke" not in h:
     fails.append("the thread page lacks the open switch for the admin")
-# an eligible member replies; the reply inherits the mark
+# an eligible member sees the thread like any other: no lock, nothing to say it's special
 login("og")
 h = c.get("/").get_data(as_text=True)
 if "Come to the room" not in h or "A public thread" not in h:
     fails.append("an eligible member does not see the thread")
+if "&#128274;" in h or "\U0001f512" in h:
+    fails.append("an eligible member sees the lock on the front page")
+h = c.get("/message/%d" % tid).get_data(as_text=True)
+if "&#128274;" in h or "\U0001f512" in h or "artichoke" not in h:
+    fails.append("an eligible member sees the lock on the thread page")
+# and replies; the reply inherits the mark
 c.post("/post/%d" % tid, data={"subject": "Re: Come to the room", "body": "On my way"})
 with appmod.app.app_context():
     rid, flag = appmod.get_db().execute(

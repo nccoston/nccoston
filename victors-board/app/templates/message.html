@@ -21,7 +21,7 @@
 
 {% block content %}
 <div class="message-box">
-  <h2>{% if msg['chat_only'] %}&#128274; {% endif %}{{ msg['subject'] }}</h2>
+  <h2>{% if msg['chat_only'] and user and user['is_admin'] %}&#128274; {% endif %}{{ msg['subject'] }}</h2>
   <p class="byline">Posted on <time datetime="{{ msg['created_at'] | isoz }}">{{ msg['created_at'] | boardtime }}</time> by {{ msg | poster_link }}
     {% if msg['hof_at'] %}<a href="{{ url_for('hof') }}" title="Hall of Fame">&#127942;</a>{% endif %}
     {% if msg['edited_at'] %}<span class="legacy-tag">(edited {{ msg['edited_at'] | boardtime }})</span>{% endif %}
