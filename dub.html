@@ -167,6 +167,7 @@
   .legend-d { color: var(--amber); font-weight: 700; }
   .warn { color: var(--warn); font-size: 13px; margin-top: 10px; }
   a { color: var(--teal); }
+  .real { margin: 28px 0 0; color: var(--muted); font-size: 14px; max-width: 70ch; }
 
   @media (max-width: 760px) {
     .cue { grid-template-columns: 1fr; }
@@ -224,6 +225,8 @@
     </ul>
     <p>These are heuristics over spelling, not phoneme alignment. They're built to be roughly right and easy to read. The sync score is 55% timing and 45% lips. When you play a scene, the page also measures the synthetic voice's real durations. With <i>Fit to picture</i> on, the voice's rate is set per line to fill the window, and the rate needed is reported. A literal line that only fits at 1.4× is a line an actor can't deliver.</p>
   </details>
+
+  <p class="real">This scene is drawn in code and spoken by your browser. The real one, <i>The Last Boat</i>, is in production: two designed voices, eight lines in English and two Spanish versions, and a shared rain, dock and music stem. Listen to the <a href="lastboat/mixes/en.mp3">English</a>, the <a href="lastboat/mixes/es-literal.mp3">literal Spanish</a> and the <a href="lastboat/mixes/es-adapted.mp3">adapted Spanish</a>, or read the <a href="https://github.com/nccoston/nccoston/tree/master/lastboat">production notes</a>.</p>
 </main>
 
 <script>
