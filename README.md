@@ -7,12 +7,18 @@ I'm not a developer. I build these by directing a coding agent: I decide what ge
 
 ## Dub Room
 
-**[Open the scene](https://nccoston.github.io/nccoston/dub.html)** · [code](dub.html)
+**[Open the scene](https://nccoston.github.io/nccoston/dub.html)** · [code](dub.html) · [production notes](lastboat/)
 
 One scene, carried into Spanish twice: once as a literal translation, once as an adapted dub. Both are measured
 against the same picture for timing and lip closures. The picture's mouths follow the English performance, so when
 a line runs long you see the voice keep going after the lips stop. Every line carries the director's note on why
 it reads the way it does, including the ones where the literal translation already fit.
+
+The scene on the page is drawn in code and spoken by the browser. The real one, *The Last Boat*, is in production
+on ElevenLabs: two voices designed for the parts, all eight lines recorded in English and in both Spanish versions,
+and a rain, dock and music stem that sits under every language. The sound is done and
+[you can listen to it](lastboat/README.md#listen). The picture is not: I threw out two rounds of talking shots, and the
+production notes say what was wrong with each, what it cost, and what the Spanish measured once real voices read it.
 
 ## Show Prep
 

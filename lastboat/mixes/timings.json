@@ -1,0 +1,248 @@
+{
+ "en": [
+  {
+   "line": 1,
+   "english_start": 4.0,
+   "english_end": 7.24,
+   "start": 4.0,
+   "end": 7.24,
+   "late": 0.0,
+   "over": 0.0,
+   "length_vs_english": 1.0
+  },
+  {
+   "line": 2,
+   "english_start": 7.34,
+   "english_end": 9.28,
+   "start": 7.34,
+   "end": 9.28,
+   "late": 0.0,
+   "over": 0.0,
+   "length_vs_english": 1.0
+  },
+  {
+   "line": 3,
+   "english_start": 9.36,
+   "english_end": 13.23,
+   "start": 9.36,
+   "end": 13.23,
+   "late": 0.0,
+   "over": 0.0,
+   "length_vs_english": 1.0
+  },
+  {
+   "line": 4,
+   "english_start": 13.4,
+   "english_end": 14.355,
+   "start": 13.4,
+   "end": 14.355,
+   "late": 0.0,
+   "over": 0.0,
+   "length_vs_english": 1.0
+  },
+  {
+   "line": 5,
+   "english_start": 14.56,
+   "english_end": 17.947,
+   "start": 14.56,
+   "end": 17.947,
+   "late": 0.0,
+   "over": 0.0,
+   "length_vs_english": 1.0
+  },
+  {
+   "line": 6,
+   "english_start": 18.28,
+   "english_end": 20.612,
+   "start": 18.28,
+   "end": 20.612,
+   "late": 0.0,
+   "over": 0.0,
+   "length_vs_english": 1.0
+  },
+  {
+   "line": 7,
+   "english_start": 20.88,
+   "english_end": 22.6,
+   "start": 20.88,
+   "end": 22.6,
+   "late": 0.0,
+   "over": 0.0,
+   "length_vs_english": 1.0
+  },
+  {
+   "line": 8,
+   "english_start": 22.798,
+   "english_end": 24.4,
+   "start": 22.798,
+   "end": 24.4,
+   "late": 0.0,
+   "over": 0.0,
+   "length_vs_english": 1.0
+  }
+ ],
+ "es-literal": [
+  {
+   "line": 1,
+   "english_start": 4.0,
+   "english_end": 7.24,
+   "start": 4.0,
+   "end": 7.4,
+   "late": 0.0,
+   "over": 0.16,
+   "length_vs_english": 1.05
+  },
+  {
+   "line": 2,
+   "english_start": 7.34,
+   "english_end": 9.28,
+   "start": 7.52,
+   "end": 9.64,
+   "late": 0.18,
+   "over": 0.36,
+   "length_vs_english": 1.09
+  },
+  {
+   "line": 3,
+   "english_start": 9.36,
+   "english_end": 13.23,
+   "start": 9.76,
+   "end": 14.36,
+   "late": 0.4,
+   "over": 1.13,
+   "length_vs_english": 1.19
+  },
+  {
+   "line": 4,
+   "english_start": 13.4,
+   "english_end": 14.355,
+   "start": 14.48,
+   "end": 15.492,
+   "late": 1.08,
+   "over": 1.137,
+   "length_vs_english": 1.06
+  },
+  {
+   "line": 5,
+   "english_start": 14.56,
+   "english_end": 17.947,
+   "start": 15.612,
+   "end": 19.402,
+   "late": 1.052,
+   "over": 1.455,
+   "length_vs_english": 1.12
+  },
+  {
+   "line": 6,
+   "english_start": 18.28,
+   "english_end": 20.612,
+   "start": 19.522,
+   "end": 21.952,
+   "late": 1.242,
+   "over": 1.341,
+   "length_vs_english": 1.04
+  },
+  {
+   "line": 7,
+   "english_start": 20.88,
+   "english_end": 22.6,
+   "start": 22.072,
+   "end": 24.112,
+   "late": 1.192,
+   "over": 1.512,
+   "length_vs_english": 1.19
+  },
+  {
+   "line": 8,
+   "english_start": 22.798,
+   "english_end": 24.4,
+   "start": 24.232,
+   "end": 26.032,
+   "late": 1.434,
+   "over": 1.632,
+   "length_vs_english": 1.12
+  }
+ ],
+ "es-adapted": [
+  {
+   "line": 1,
+   "english_start": 4.0,
+   "english_end": 7.24,
+   "start": 4.0,
+   "end": 7.55,
+   "late": 0.0,
+   "over": 0.31,
+   "length_vs_english": 1.1
+  },
+  {
+   "line": 2,
+   "english_start": 7.34,
+   "english_end": 9.28,
+   "start": 7.67,
+   "end": 9.797,
+   "late": 0.33,
+   "over": 0.517,
+   "length_vs_english": 1.1
+  },
+  {
+   "line": 3,
+   "english_start": 9.36,
+   "english_end": 13.23,
+   "start": 9.917,
+   "end": 13.887,
+   "late": 0.557,
+   "over": 0.657,
+   "length_vs_english": 1.03
+  },
+  {
+   "line": 4,
+   "english_start": 13.4,
+   "english_end": 14.355,
+   "start": 14.007,
+   "end": 15.019,
+   "late": 0.607,
+   "over": 0.664,
+   "length_vs_english": 1.06
+  },
+  {
+   "line": 5,
+   "english_start": 14.56,
+   "english_end": 17.947,
+   "start": 15.139,
+   "end": 19.419,
+   "late": 0.579,
+   "over": 1.472,
+   "length_vs_english": 1.26
+  },
+  {
+   "line": 6,
+   "english_start": 18.28,
+   "english_end": 20.612,
+   "start": 19.539,
+   "end": 21.548,
+   "late": 1.259,
+   "over": 0.936,
+   "length_vs_english": 0.86
+  },
+  {
+   "line": 7,
+   "english_start": 20.88,
+   "english_end": 22.6,
+   "start": 21.668,
+   "end": 23.504,
+   "late": 0.788,
+   "over": 0.904,
+   "length_vs_english": 1.07
+  },
+  {
+   "line": 8,
+   "english_start": 22.798,
+   "english_end": 24.4,
+   "start": 23.624,
+   "end": 25.744,
+   "late": 0.826,
+   "over": 1.344,
+   "length_vs_english": 1.32
+  }
+ ]
+}
