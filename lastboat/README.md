@@ -1,12 +1,13 @@
 # The Last Boat
 
-The real scene for [Dub Room](https://nccoston.github.io/nccoston/dub.html). The page today plays a scene drawn in
-code and spoken by the browser. This is the one meant to replace it: generated picture, cast voices, and one
-performance carried into Spanish twice.
+The real scene for [Dub Room](https://nccoston.github.io/nccoston/dub.html): generated picture, cast voices, and
+one performance carried into Spanish twice. Dub Room plays it now.
 
-**Where it stands:** the sound is done and the picture is not. Both voices are cast, all eight lines are recorded in
-English and in two Spanish versions, and the rain, dock and music sit under every language. I threw out two rounds of
-talking shots. Everything was made on ElevenLabs by directing a coding agent.
+**Where it stands:** the sound is done and the picture is a working cut. Both voices are cast, all eight lines are
+recorded in English and in two Spanish versions, and the rain, dock and music sit under every language. The picture
+on the page is the best of what has been generated so far, and it is not good enough: I rejected two rounds of
+talking shots, and the reasons are below. It stays up until it is replaced. Everything was made on ElevenLabs by
+directing a coding agent.
 
 <img src="stills/wide.jpg" alt="A woman and a man facing each other on a rain-soaked dock at night, a fishing boat moored behind them" width="720">
 
@@ -70,7 +71,7 @@ behind. The adapted version wins back time on lines 3 and 6 and finishes closer.
 Adapted lines 1, 5 and 8 came out longer than the literal ones they were meant to beat. The syllable count said
 they would fit, and the voices said otherwise. Those three need rewriting before this goes on the page.
 
-## The picture: two rounds, both thrown out
+## The picture: two rounds, neither good enough
 
 <img src="stills/mara.jpg" alt="Mara in close-up, looking straight into the lens" width="355"> <img src="stills/teo.jpg" alt="Teo in close-up, looking straight into the lens" width="355">
 
@@ -97,7 +98,7 @@ What I take from it:
 
 ## What it cost
 
-About 62,000 ElevenLabs credits so far. Roughly two thirds of that went on picture I threw out.
+About 62,000 ElevenLabs credits so far. Roughly two thirds of that went on picture.
 
 | Step | Model | Credits |
 |---|---|---|
@@ -119,7 +120,7 @@ About 62,000 ElevenLabs credits so far. Roughly two thirds of that went on pictu
 4. A new take of line 1, checked on the lips and not only by ear.
 5. Direction that says what the character wants, not which way the head goes.
 6. Shots longer than their lines, so the cut has air.
-7. Then the Spanish rewrite, the measured timings, and the scene into Dub Room.
+7. Then the Spanish rewrite and new measurements.
 
 ## Files
 
@@ -128,8 +129,12 @@ About 62,000 ElevenLabs credits so far. Roughly two thirds of that went on pictu
 | `audio/en`, `audio/es-literal`, `audio/es-adapted` | The line recordings, `L1.mp3` to `L8.mp3` |
 | `stems/` | Rain, water, two creaks, two bells, music, as generated |
 | `mixes/` | The four mixes linked above, and `timings.json` with every line's measured start, end and overrun |
-| `stills/` | The wide and the two close-ups |
+| `picture.mp4` | The working cut on the page: Mara from the first cut, Teo from the Runway and Sync 3 round, the Runway wide |
+| `scene.json` | The manifest Dub Room loads: the lines, the director's notes, the shots, and where the sound and timings are |
+| `stills/` | The wide and the two close-ups the shots were made from |
 | `mix.py` | Builds the mixes and the timings from the recordings and stems: `python3 lastboat/mix.py` (needs ffmpeg) |
 | `IDS.md` | The ElevenLabs flow, voice and generation IDs, for picking the work back up |
 
-The rejected clips are not in the repo. They are still on the ElevenLabs flow, by the IDs in `IDS.md`.
+To replace the picture, cut new shots to the same timeline, save them over `picture.mp4`, and update the shot
+times in `scene.json` if the cuts move. The source clips and the rejected tests are on the ElevenLabs flow, by the
+IDs in `IDS.md`.
