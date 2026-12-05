@@ -37,6 +37,8 @@ structure honour *Indiana Jones and the Fate of Atlantis*. The story, characters
 **[The board](https://the-victors-board.onrender.com/)** · [the write-up](https://the-victors-board.onrender.com/story) · [code](https://github.com/nccoston/nccoston/tree/claude/boards2go-migration-m2tgaf/victors-board)
 
 A Michigan message board that had run continuously since 1995 lost its host and died. I rebuilt it in six days:
-Python, SQLite, plain HTML, $7 a month. I kept the 1998 look the members wanted and added photo uploads, polls,
-live scoreboards and two custom games. About 350 members use it. The write-up includes the incident log: the real
-production failures and what I did about each one.
+Python, SQLite, plain HTML, $7 a month. I kept the 1998 look the members wanted and kept building through the
+season: photo uploads, polls, live scoreboards, an arcade, a Hall of Fame, a chat room with live voice that works
+on phones, a members-only tier for the things that shouldn't leak, and an MCP server so any assistant can read the
+board. Over 500 members use it, four months in. The write-up includes the incident log: the real production
+failures and what I did about each one.
