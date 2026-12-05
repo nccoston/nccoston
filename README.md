@@ -25,12 +25,17 @@ model orders.
 
 ## Brij and the Long Wave
 
+**[Play it in the browser](https://nick-coston.com/brij/)** · [code](https://github.com/nccoston/brij)
+
 <img src="assets/brij/workshop.png" alt="Brij in his radio repair shop on the Santa Monica pier, 1936" width="480">
 
-An original 1930s pulp mystery adventure, written for the real SCUMM engine. It compiles to SCUMM v6 bytecode with
-ScummC and runs in stock ScummVM. Brij runs a radio repair shop on the Santa Monica pier in 1936. Both his parents
-are missing, and every night at ten past three his set picks up a signal that shouldn't exist. The look and
-structure honour *Indiana Jones and the Fate of Atlantis*. The story, characters and art are original.
+A complete point-and-click adventure, written for the real SCUMM engine. It compiles to SCUMM v6 bytecode with
+ScummC and runs in stock ScummVM, which is also how it plays in a browser tab. Brij runs a radio repair shop on the
+Santa Monica pier in 1936. Both his parents are missing, and every night at ten past three his set picks up a signal
+that shouldn't exist. Following it takes about an hour and goes from the pier to Merida, Sligo, Detroit, Singapore,
+Jaipur and a sea cave in New Zealand, by one of three routes: with a friend, by wits or by fists. The art began as
+paintings generated with Magnific, and the music and effects came from ElevenLabs. The look and structure honour
+*Indiana Jones and the Fate of Atlantis*. The story, characters and art are original.
 
 ## The Victors
 
