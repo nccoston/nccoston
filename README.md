@@ -3,7 +3,18 @@
 Thirteen years inside localization and dubbing pipelines, five putting generative models into them.
 I'm not a developer. I build these by directing a coding agent: I decide what gets made and how good it has to be.
 
-[nccoston.com](https://nccoston.com) · [LinkedIn](https://www.linkedin.com/in/nccoston) · [All four, on one page](https://nccoston.github.io/nccoston/)
+[nccoston.com](https://nccoston.com) · [LinkedIn](https://www.linkedin.com/in/nccoston) · [All five, on one page](https://nccoston.github.io/nccoston/)
+
+## Aroma
+
+**[Watch both cuts](https://nick-coston.com/aroma.html)**
+
+<img src="assets/aroma/poster.jpg" alt="Six scent pods on a bedside table under the Aroma logo" width="480">
+
+A 35-second ad for a bedside alarm that wakes you with a smell instead of a sound, made for ElevenCreative's
+The Search. The product doesn't exist: the jingle, the sound, the product and the picture were all generated. I made
+the English and the Spanish at the same time, with the same hook and different smells, so neither one is a dub of
+the other. It is a Chroma Awards nominee and got me invited to ElevenLabs' creative partner program.
 
 ## Dub Room
 
