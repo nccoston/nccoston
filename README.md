@@ -16,30 +16,6 @@ The Search. The product doesn't exist: the jingle, the sound, the product and th
 the English and the Spanish at the same time, with the same hook and different smells, so neither one is a dub of
 the other. It is a Chroma Awards nominee and got me invited to ElevenLabs' creative partner program.
 
-## Dub Room
-
-**[Open the scene](https://nccoston.github.io/nccoston/dub.html)** · [code](dub.html) · [production notes](lastboat/)
-
-One scene, carried into Spanish twice: once as a literal translation, once as an adapted dub. Both are measured
-against the same picture for timing and lip closures. The picture's mouths follow the English performance, so when
-a line runs long you see the voice keep going after the lips stop. Every line carries the director's note on why
-it reads the way it does, including the ones where the literal translation already fit.
-
-The scene on the page is drawn in code and spoken by the browser. The real one, *The Last Boat*, is in production
-on ElevenLabs: two voices designed for the parts, all eight lines recorded in English and in both Spanish versions,
-and a rain, dock and music stem that sits under every language. The sound is done and
-[you can listen to it](lastboat/README.md#listen). The picture is not: I threw out two rounds of talking shots, and the
-production notes say what was wrong with each, what it cost, and what the Spanish measured once real voices read it.
-
-## Show Prep
-
-**[How it works](https://nccoston.github.io/nccoston/showprep.html)** · [code](showprep/)
-
-Weekly prep for a team podcast, built by an agent the night after the game: a talk track, a deck and a graphic for
-every card. It started as the prep for Michigan Weekly, which I co-host on Blue By Ninety. An eval checks that every
-number traces to a source, including when a fact is missing, two sources disagree, or a fact tries to give the
-model orders.
-
 ## Brij and the Long Wave
 
 **[Play it in the browser](https://nick-coston.com/brij/)** · [code](https://github.com/nccoston/brij)
@@ -64,3 +40,27 @@ season: photo uploads, polls, live scoreboards, an arcade, a Hall of Fame, a cha
 on phones, a members-only tier for the things that shouldn't leak, and an MCP server so any assistant can read the
 board. Over 500 members use it, four months in. The write-up includes the incident log: the real production
 failures and what I did about each one.
+
+## Dub Room
+
+**[Open the scene](https://nccoston.github.io/nccoston/dub.html)** · [code](dub.html) · [production notes](lastboat/)
+
+One scene, carried into Spanish twice: once as a literal translation, once as an adapted dub. Both are measured
+against the same picture for timing and lip closures. The picture's mouths follow the English performance, so when
+a line runs long you see the voice keep going after the lips stop. Every line carries the director's note on why
+it reads the way it does, including the ones where the literal translation already fit.
+
+The scene on the page is drawn in code and spoken by the browser. The real one, *The Last Boat*, is in production
+on ElevenLabs: two voices designed for the parts, all eight lines recorded in English and in both Spanish versions,
+and a rain, dock and music stem that sits under every language. The sound is done and
+[you can listen to it](lastboat/README.md#listen). The picture is not: I threw out two rounds of talking shots, and the
+production notes say what was wrong with each, what it cost, and what the Spanish measured once real voices read it.
+
+## Show Prep
+
+**[How it works](https://nccoston.github.io/nccoston/showprep.html)** · [code](showprep/)
+
+Weekly prep for a team podcast, built by an agent the night after the game: a talk track, a deck and a graphic for
+every card. It started as the prep for Michigan Weekly, which I co-host on Blue By Ninety. An eval checks that every
+number traces to a source, including when a fact is missing, two sources disagree, or a fact tries to give the
+model orders.
