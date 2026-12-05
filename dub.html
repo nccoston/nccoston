@@ -8,8 +8,9 @@
 <!--
   Dub Room — a scene, its literal translation, and its adapted dub, measured against the picture.
 
-  Runs standalone: the demo scene is voiced with the browser's speech synthesis and drawn on a canvas.
-  To show real work, load a scene manifest:  dub.html?scene=path/to/scene.json
+  Opens on the real scene, lastboat/scene.json: recorded voices over the generated picture, with
+  every line's measured timing. dub.html?scene=demo is the first version, drawn on a canvas and spoken by
+  the browser. dub.html?scene=path/to/scene.json loads any other manifest (see lastboat/scene.json).
 
   {
     "title": "…", "logline": "…",
@@ -65,6 +66,7 @@
     box-shadow: 0 16px 50px rgba(0,0,0,.55), 0 0 0 1px var(--line);
     position: relative;
   }
+  .pic { position: relative; }
   #stage, #video { display: block; width: 100%; aspect-ratio: 16 / 9; }
   #video { display: none; background: #000; }
   .subtitle {
@@ -83,6 +85,8 @@
     padding: 4px 8px; border-radius: 4px; color: #ddd;
   }
   .badge b { color: var(--amber); font-weight: 600; }
+  .badge.sync { left: auto; right: 12px; border-color: var(--bad); background: rgba(60,14,10,.8); }
+  .badge.sync b { color: #ffb4ab; }
 
   /* ---------- timeline ---------- */
   .timeline { background: var(--panel); border-top: 1px solid var(--line); padding: 10px 12px 12px; }
@@ -102,7 +106,7 @@
     display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center;
     margin-top: 16px;
   }
-  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
   .seg button {
     background: var(--panel-2); color: var(--muted); border: 0; padding: 9px 14px;
     font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
@@ -159,6 +163,8 @@
     padding-top: 8px; font-style: italic;
   }
   .measured { color: var(--text); }
+  .flag { color: var(--bad); font-weight: 600; white-space: nowrap; }
+  [hidden] { display: none !important; }
 
   details { margin-top: 30px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; }
   details summary { cursor: pointer; font-weight: 600; }
@@ -186,10 +192,13 @@
   </header>
 
   <div class="stage-wrap">
+    <div class="pic">
     <canvas id="stage" width="1280" height="720"></canvas>
     <video id="video" playsinline muted></video>
     <div class="badge">Picture: <b>original</b> · Sound: <b id="badge-track">adapted</b></div>
+    <div class="badge sync" id="badge-sync" hidden></div>
     <div class="subtitle" id="subtitle"></div>
+    </div>
     <div class="timeline">
       <div class="lane"><label>Picture</label><div class="track" id="lane-pic"><div class="playhead" id="ph1"></div></div></div>
       <div class="lane"><label>Sound</label><div class="track" id="lane-snd"><div class="playhead" id="ph2"></div></div></div>
@@ -201,12 +210,13 @@
       <button data-track="original">Original · EN</button>
       <button data-track="literal">Literal · ES</button>
       <button data-track="adapted" class="on">Adapted · ES</button>
+      <button data-track="me" id="track-me" hidden title="Music and effects: the rain, dock and music every language shares">M&amp;E only</button>
     </div>
     <button class="btn primary" id="play">▶ Play scene</button>
     <button class="btn" id="stop" disabled>■ Stop</button>
-    <label class="ctl" title="Speed the voice up or down to fit each picture window, the way an actor would"><input type="checkbox" id="fit" checked> Fit to picture</label>
-    <label class="ctl">EN <select id="voice-en"></select></label>
-    <label class="ctl">ES <select id="voice-es"></select></label>
+    <label class="ctl tts" title="Speed the voice up or down to fit each picture window, the way an actor would"><input type="checkbox" id="fit" checked> Fit to picture</label>
+    <label class="ctl tts">EN <select id="voice-en"></select></label>
+    <label class="ctl tts">ES <select id="voice-es"></select></label>
     <div class="readout" id="readout">Drift <b>—</b></div>
   </div>
   <div class="warn" id="tts-warn" hidden></div>
@@ -223,10 +233,13 @@
       <li><b>Timing.</b> Syllables are converted to expected speaking time using average spontaneous rates: English about 6.2 syllables/sec, Spanish about 7.8 (Pellegrino, Coupé &amp; Marsico, 2011). Spanish counting applies synalepha, so vowels merge across word boundaries the way they do when spoken. A ratio of 1.00 means the line fills the window exactly.</li>
       <li><b>Lip closures.</b> Bilabials, where the lips visibly shut (<i>b, p, m</i>, and Spanish <i>v</i>), are placed along the line. <span class="legend-o">Blue</span> ticks are the picture's closures and <span class="legend-d">amber</span> ticks are the dub's. A tick scores when it has a partner within 12% of the line. Closures in the wrong place count against you, because a shut mouth on screen under an open vowel is the error audiences notice.</li>
     </ul>
-    <p>These are heuristics over spelling, not phoneme alignment. They're built to be roughly right and easy to read. The sync score is 55% timing and 45% lips. When you play a scene, the page also measures the synthetic voice's real durations. With <i>Fit to picture</i> on, the voice's rate is set per line to fill the window, and the rate needed is reported. A literal line that only fits at 1.4× is a line an actor can't deliver.</p>
+    <p>These are heuristics over spelling, not phoneme alignment. They're built to be roughly right and easy to read. The sync score is 55% timing and 45% lips.</p>
+    <p id="how-real" hidden>On this scene the lines are real recordings, so each one also shows what was measured: how long the voice took against the English, and how late the line ends once it has waited for the line before it. A Spanish line starts on its English cue unless the previous line is still speaking. Where the prediction and the real voice disagree, the real voice is right.</p>
+    <p id="how-demo" hidden>When you play this scene, the page also measures the synthetic voice's real durations. With <i>Fit to picture</i> on, the voice's rate is set per line to fill the window, and the rate needed is reported. A literal line that only fits at 1.4× is a line an actor can't deliver.</p>
   </details>
 
-  <p class="real">This scene is drawn in code and spoken by your browser. The real one, <i>The Last Boat</i>, is in production: two designed voices, eight lines in English and two Spanish versions, and a shared rain, dock and music stem. Listen to the <a href="lastboat/mixes/en.mp3">English</a>, the <a href="lastboat/mixes/es-literal.mp3">literal Spanish</a> and the <a href="lastboat/mixes/es-adapted.mp3">adapted Spanish</a>, or read the <a href="https://github.com/nccoston/nccoston/tree/master/lastboat">production notes</a>.</p>
+  <p class="real" id="foot-real" hidden>Everything here is generated. The voices were designed for the two parts and recorded with Eleven v4; the rain, dock and music are ElevenLabs SFX v3 and Music v2.5. The picture is the current cut: Creatify Aurora for Mara, Runway Gen-4 Turbo with Sync 3 lip sync for Teo, Runway for the wide, all from GPT Image 2.5 stills. It is not the final picture. The performances are stiff and Mara's first line misses on the lips, and the <a href="https://github.com/nccoston/nccoston/tree/master/lastboat">production notes</a> say what was tried, what was wrong with it and what it cost. The <a href="?scene=demo">first version of this page</a> drew the scene in code and spoke it with the browser's voices.</p>
+  <p class="real" id="foot-demo" hidden>This is the first version: the scene drawn in code and spoken by your browser. <a href="dub.html">The real scene</a> uses recorded voices and generated picture.</p>
 </main>
 
 <script>
@@ -279,7 +292,7 @@ const DEMO = {
   ],
 };
 const TRACKS = ["original", "literal", "adapted"];
-const TRACK_LABEL = { original: "Original · EN", literal: "Literal · ES", adapted: "Adapted · ES" };
+const TRACK_LABEL = { original: "Original · EN", literal: "Literal · ES", adapted: "Adapted · ES", me: "M&E only" };
 const langOf = t => t === "original" ? "en" : "es";
 
 /* ============================================================ metrics */
@@ -352,7 +365,8 @@ const state = {
 };
 const $ = id => document.getElementById(id);
 const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const sceneEnd = () => Math.max(...scene.cues.map(c => c.end)) + 1;
+let media = null;                                   // real scene: {audio, shots, tm, T, cur}; null = drawn demo
+const sceneEnd = () => media ? media.T : Math.max(...scene.cues.map(c => c.end)) + 1;
 
 /* ============================================================ render */
 function markLabials(text, lang) {
@@ -364,15 +378,21 @@ function stripHTML(m) {
   return m.oLab.map(x => `<i class="o" style="left:${(x * 100).toFixed(1)}%"></i>`).join("") +
          m.dLab.map(x => `<i class="d" style="left:${(x * 100).toFixed(1)}%"></i>`).join("");
 }
+function realLine(t, i) {                           // what the recording actually did
+  const m = media.tm[t][i];
+  if (t === "original") return `<div class="meters measured">recorded · ${(m.end - m.start).toFixed(2)}s spoken</div>`;
+  const c = scene.cues[i], longer = t === "adapted" && c.adapted !== c.literal && m.ratio > media.tm.literal[i].ratio + 0.03;
+  return `<div class="meters measured">real voice ${m.ratio.toFixed(2)}× the English · ${m.over > 0.05 ? `ends ${m.over.toFixed(2)}s late` : "ends on time"}${longer ? ` · <span class="flag">longer than the literal</span>` : ""}</div>`;
+}
 function renderCues() {
   $("cues").innerHTML = scene.cues.map((c, i) => {
     const cols = TRACKS.map(t => {
       const m = measure(c, t), key = `${t}:${i}`, got = state.measured[key];
       const meters = t === "original"
         ? `${m.syl} syl · ${(c.end - c.start).toFixed(1)}s window`
-        : `timing ${m.ratio.toFixed(2)}× · lips ${Math.round(m.lab * 100)}% · <span class="pill" style="background:${scoreColor(m.score)}">${Math.round(m.score * 100)}</span>
+        : `${media ? "predicted " : ""}timing ${m.ratio.toFixed(2)}× · lips ${Math.round(m.lab * 100)}% · <span class="pill" style="background:${scoreColor(m.score)}">${Math.round(m.score * 100)}</span>
            <div class="strip" title="blue: picture closures · amber: dub closures">${stripHTML(m)}</div>`;
-      const heard = got ? `<div class="meters measured">heard ${got.dur.toFixed(2)}s${got.rate !== 1 ? ` at ${got.rate.toFixed(2)}×${got.rate > 1.3 ? " — rushed" : ""}` : ""}${got.dur > (c.end - c.start) + 0.15 ? " — overran" : ""}</div>` : "";
+      const heard = media ? realLine(t, i) : got ? `<div class="meters measured">heard ${got.dur.toFixed(2)}s${got.rate !== 1 ? ` at ${got.rate.toFixed(2)}×${got.rate > 1.3 ? " — rushed" : ""}` : ""}${got.dur > (c.end - c.start) + 0.15 ? " — overran" : ""}</div>` : "";
       return `<div><div class="col-h">${TRACK_LABEL[t]}</div><div class="line">${markLabials(c[t], langOf(t))}</div><div class="meters">${meters}</div>${heard}</div>`;
     }).join("");
     return `<div class="cue" data-i="${i}">
@@ -385,14 +405,16 @@ function renderScores() {
     if (t === "original") {
       const total = scene.cues.reduce((a, c) => a + sylEN(c.original), 0);
       return `<div class="score ${state.track === t ? "active" : ""}"><h3>Original · EN</h3><div class="big">ref</div>
-        <div class="sub">${scene.cues.length} lines · ${total} syllables · the picture everything is measured against</div></div>`;
+        <div class="sub">${scene.cues.length} lines · ${total} syllables · the picture everything is measured against</div>
+        ${media ? `<div class="sub measured">Recorded in the two cast voices</div>` : ""}</div>`;
     }
     const ms = scene.cues.map(c => measure(c, t));
     const avg = k => ms.reduce((a, m) => a + m[k], 0) / ms.length;
     const s = avg("score"), bad = ms.filter(m => m.score < 0.6).length;
     return `<div class="score ${state.track === t ? "active" : ""}"><h3>${TRACK_LABEL[t]}</h3>
       <div class="big" style="color:${scoreColor(s)}">${Math.round(s * 100)}</div>
-      <div class="sub">timing ${Math.round(avg("iso") * 100)} · lips ${Math.round(avg("lab") * 100)} · ${bad ? `${bad} line${bad > 1 ? "s" : ""} out of sync` : "no lines out of sync"}</div></div>`;
+      <div class="sub">${media ? "predicted from the text: " : ""}timing ${Math.round(avg("iso") * 100)} · lips ${Math.round(avg("lab") * 100)} · ${bad ? `${bad} line${bad > 1 ? "s" : ""} out of sync` : "no lines out of sync"}</div>
+      ${media ? `<div class="sub measured">Real voices: ends ${media.tm[t][media.tm[t].length - 1].over.toFixed(2)}s behind the English · ${media.tm[t].filter(m => m.ratio > 1.005).length} of ${scene.cues.length} lines run longer</div>` : ""}</div>`;
   }).join("");
 }
 function renderTimeline() {
@@ -406,7 +428,8 @@ function renderTimeline() {
 }
 function drawSound() {
   const T = sceneEnd(), pct = x => (Math.min(x, T) / T * 100).toFixed(2) + "%";
-  $("lane-snd").innerHTML = state.heard.map(h => {
+  const blocks = media ? (media.tm[state.track] || []).map((m, i) => ({ i, start: m.start, end: m.end })) : state.heard;
+  $("lane-snd").innerHTML = blocks.map(h => {
     const cue = scene.cues[h.i], parts = [];
     const okEnd = Math.min(h.end, cue.end), s = Math.max(h.start, cue.start);
     if (h.start < cue.start) parts.push([h.start, Math.min(h.end, cue.start), true]);
@@ -424,7 +447,7 @@ function setPlayhead(t) {
 function renderAll() {
   $("logline").textContent = scene.logline || "";
   document.title = scene.title ? `Dub Room · ${scene.title}` : "Dub Room";
-  $("badge-track").textContent = state.track;
+  $("badge-track").textContent = state.track === "me" ? "M&E only" : state.track;
   document.querySelectorAll("#track-seg button").forEach(b => b.classList.toggle("on", b.dataset.track === state.track));
   renderCues(); renderScores(); renderTimeline();
 }
@@ -534,15 +557,62 @@ function drawStage(t) {
 /* ============================================================ clock + loop */
 const video = $("video");
 const usingVideo = () => !!scene.video;
-const now = () => usingVideo() ? video.currentTime : (performance.now() - state.t0) / 1000;
+const now = () => media ? media.cur.currentTime : usingVideo() ? video.currentTime : (performance.now() - state.t0) / 1000;
+function shotAt(t) {
+  let shot = media.shots[0];
+  for (const sh of media.shots) if (sh.at <= t) shot = sh;
+  return shot;
+}
+function drawStill(t) {                             // picture follows the English timing, whatever the sound does
+  const im = media.stills[shotAt(t).still];
+  g.fillStyle = "#000"; g.fillRect(0, 0, W, H);
+  if (im && im.complete && im.naturalWidth) {
+    const k = Math.max(W / im.naturalWidth, H / im.naturalHeight), w = im.naturalWidth * k, h = im.naturalHeight * k;
+    g.drawImage(im, (W - w) / 2, (H - h) / 2, w, h);
+  }
+}
+function mediaTick(t) {                             // subtitle, voice-against-picture badge and drift, from the measured timings
+  const tm = media.tm[state.track], sync = $("badge-sync");
+  const i = tm ? tm.findIndex(m => t >= m.start && t <= m.end) : -1;
+  state.speaking = i < 0 ? null : i;
+  if (i < 0) { $("subtitle").innerHTML = ""; sync.hidden = true; return; }
+  const cue = scene.cues[i], shot = shotAt(t);
+  $("subtitle").innerHTML = `<span class="who">${esc(cue.who)}</span>${esc(cue[state.track])}`;
+  const on = shot.cue != null ? scene.cues[shot.cue].who : null;
+  sync.hidden = shot.cue === i;
+  if (shot.cue !== i) sync.innerHTML = on ? `Voice <b>${esc(cue.who)}</b> · picture is on <b>${esc(on)}</b>` : `Voice <b>${esc(cue.who)}</b> · picture has moved on`;
+  const late = tm[i].late;
+  $("readout").innerHTML = `Drift <b style="color:${late > 0.3 ? "var(--bad)" : "var(--text)"}">${late > 0.05 ? "+" + late.toFixed(2) + "s" : "on picture"}</b>`;
+}
+function restReadout() {                            // what the selected track does overall, shown when nothing is playing
+  if (!media) { $("readout").innerHTML = "Drift <b>—</b>"; return; }
+  const tm = media.tm[state.track];
+  if (!tm) { $("readout").innerHTML = "No dialogue"; return; }
+  const over = tm[tm.length - 1].over;
+  $("readout").innerHTML = `Ends <b style="color:${over > 0.3 ? "var(--bad)" : "var(--text)"}">${over > 0.05 ? "+" + over.toFixed(2) + "s late" : "on picture"}</b>`;
+}
+function syncVideo(t) {                             // the soundtrack is the clock; the picture is held to it
+  const end = (video.duration || Infinity) - 0.05;
+  if (t >= end) {                                   // a late dub outlasts the picture: hold the last frame
+    if (!video.paused) video.pause();
+    if (Math.abs(video.currentTime - end) > 0.2) video.currentTime = end;
+    return;
+  }
+  if (Math.abs(video.currentTime - t) > 0.12) video.currentTime = t;
+  if (video.paused) video.play().catch(() => {});
+}
 function loop(ts) {
   const t = state.playing ? now() : 0;
-  if (!usingVideo()) drawStage(state.playing ? t : ts / 1000);
+  if (media && !usingVideo()) drawStill(t);
+  else if (!media && !usingVideo()) drawStage(state.playing ? t : ts / 1000);
   if (state.playing) {
     setPlayhead(t);
+    if (media && usingVideo()) syncVideo(t);
+    if (media) mediaTick(t);
     const live = scene.cues.findIndex(c => t >= c.start && t <= c.end);
     document.querySelectorAll(".cue").forEach((el, i) => el.classList.toggle("live", i === live || i === state.speaking));
     if (state.speaking == null && live < 0) $("subtitle").innerHTML = "";
+    if (media && state.stopAt != null && t >= state.stopAt) stop();
   }
   requestAnimationFrame(loop);
 }
@@ -607,6 +677,13 @@ async function playScene() {
   const track = state.track;
   const audioURL = scene.audio && scene.audio[track];
 
+  if (media) {                                      // recorded track: the audio is the clock
+    state.stopAt = null;
+    media.cur = media.audio[track];
+    media.cur.currentTime = 0;
+    media.cur.play().catch(() => finish());
+    return;
+  }
   if (usingVideo()) {
     video.currentTime = 0;
     if (audioURL) {
@@ -644,6 +721,10 @@ function finish() {
   $("subtitle").innerHTML = "";
   document.querySelectorAll(".cue").forEach(el => el.classList.remove("live"));
   if (usingVideo()) video.pause();
+  if (media) {
+    media.cur.pause(); state.stopAt = null; $("badge-sync").hidden = true; setPlayhead(0); restReadout();
+    if (usingVideo() && video.readyState) video.currentTime = 0;
+  }
 }
 function stop() {
   state.runId++;
@@ -653,6 +734,15 @@ function stop() {
 }
 async function playCue(i) {
   stop();
+  if (media) {                                      // play one line out of the selected mix
+    const m = (media.tm[state.track] || media.tm.original)[i];
+    media.cur = media.audio[state.track];
+    media.cur.currentTime = Math.max(0, m.start - 0.25);
+    state.stopAt = m.end + 0.35;
+    state.playing = true; $("play").disabled = true; $("stop").disabled = false;
+    media.cur.play().catch(() => finish());
+    return;
+  }
   const runId = state.runId;
   $("stop").disabled = false;
   await speak(i, state.track, runId);
@@ -662,7 +752,16 @@ async function playCue(i) {
 /* ============================================================ wiring */
 $("track-seg").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
-  stop(); state.track = b.dataset.track; state.heard = []; $("readout").innerHTML = "Drift <b>—</b>"; renderAll();
+  if (media && state.playing) {                     // switch language mid-scene and keep going from the same frame
+    const t = now(), next = media.audio[b.dataset.track];
+    media.cur.pause();
+    state.track = b.dataset.track; media.cur = next;
+    next.currentTime = Math.min(t, (next.duration || t) - 0.05);
+    next.play().catch(() => finish());
+    renderAll();
+    return;
+  }
+  stop(); state.track = b.dataset.track; state.heard = []; renderAll(); restReadout();
 });
 $("play").addEventListener("click", playScene);
 $("stop").addEventListener("click", stop);
@@ -673,26 +772,55 @@ for (const lang of ["en", "es"]) $("voice-" + lang).addEventListener("change", e
 $("cues").addEventListener("click", e => { const c = e.target.closest(".cue"); if (c) playCue(+c.dataset.i); });
 $("lane-pic").addEventListener("click", e => { const b = e.target.closest(".block"); if (b) playCue(+b.dataset.i); });
 
+async function loadScene(src) {
+  const base = new URL(src, location.href), abs = p => new URL(p, base).href;
+  const s = await (await fetch(base)).json();
+  if (!Array.isArray(s.cues) || !s.cues.length) throw new Error("no cues");
+  if (s.audio && s.timings) {                       // recorded voices with measured timings
+    const tj = await (await fetch(abs(s.timings.file))).json(), tm = {};
+    for (const t of TRACKS) tm[t] = tj[s.timings.tracks[t]].map(d => ({ start: d.start, end: d.end, late: d.late, over: d.over, ratio: d.length_vs_english }));
+    tj[s.timings.tracks.original].forEach((d, i) => { s.cues[i].start = d.english_start; s.cues[i].end = d.english_end; });
+    const m = { audio: {}, stills: {}, shots: s.shots && s.shots.length ? s.shots : [{ at: 0 }], tm };
+    for (const k in s.audio) {
+      const a = m.audio[k] = new Audio(abs(s.audio[k]));
+      a.preload = "auto";
+      a.addEventListener("ended", () => { if (media && media.cur === a && state.playing) finish(); });
+    }
+    for (const k in s.stills || {}) { m.stills[k] = new Image(); m.stills[k].src = abs(s.stills[k]); }
+    if (s.video) {
+      video.src = abs(s.video); video.preload = "auto";
+      if (s.poster) video.poster = abs(s.poster);
+      video.style.display = "block"; cv.style.display = "none";
+    }
+    m.T = Math.max(s.length || 0, ...TRACKS.map(t => tm[t][tm[t].length - 1].end + 1.2));
+    m.cur = m.audio[state.track];
+    media = m;
+  } else if (s.video) {
+    video.src = abs(s.video);
+    video.style.display = "block"; cv.style.display = "none";
+    if (s.audio) for (const k in s.audio) s.audio[k] = abs(s.audio[k]);
+  }
+  scene = s;
+}
 async function init() {
-  const src = new URLSearchParams(location.search).get("scene");
+  const q = new URLSearchParams(location.search).get("scene");
+  const src = q === "demo" ? null : q || "lastboat/scene.json";
   if (src) {
-    try {
-      const s = await (await fetch(src)).json();
-      if (!Array.isArray(s.cues) || !s.cues.length) throw new Error("no cues");
-      scene = s;
-      if (s.video) {
-        video.src = new URL(s.video, new URL(src, location.href)).href;
-        video.style.display = "block"; cv.style.display = "none";
-        if (s.audio) for (const k in s.audio) s.audio[k] = new URL(s.audio[k], new URL(src, location.href)).href;
-      }
-    } catch (err) {
+    try { await loadScene(src); }
+    catch (err) {
+      media = null; scene = DEMO;
       $("tts-warn").hidden = false;
-      $("tts-warn").textContent = `Couldn't load scene “${src}” (${err.message}). Showing the demo scene.`;
+      $("tts-warn").textContent = `Couldn't load scene “${src}” (${err.message}). Showing the drawn demo.`;
     }
   }
-  if (hasTTS) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+  document.querySelectorAll(".tts").forEach(el => { el.hidden = !!media; });
+  $("track-me").hidden = !(media && media.audio.me);
+  $("how-real").hidden = $("foot-real").hidden = !media;
+  $("how-demo").hidden = $("foot-demo").hidden = !!media || scene !== DEMO;
+  if (media) { /* recorded: no speech synthesis needed */ }
+  else if (hasTTS) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
   else { $("tts-warn").hidden = false; $("tts-warn").textContent = "This browser has no speech synthesis. Every measurement below still holds, but playback is silent."; $("play").disabled = true; }
-  renderAll();
+  renderAll(); restReadout();
   requestAnimationFrame(loop);
 }
 init();

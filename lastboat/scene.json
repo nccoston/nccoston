@@ -1,0 +1,95 @@
+{
+  "title": "The Last Boat",
+  "logline": "One scene, carried into Spanish twice: once as a literal translation, once as an adapted dub. Same two voices, same rain. The picture stays on the English timing, so when a Spanish line runs long you hear it carry on over the next shot.",
+  "length": 25.52,
+  "video": "picture.mp4",
+  "poster": "stills/poster.jpg",
+  "shots": [
+    { "at": 0.0 },
+    { "at": 4.0, "cue": 0 },
+    { "at": 7.24, "cue": 1 },
+    { "at": 9.36, "cue": 2 },
+    { "at": 13.4, "cue": 3 },
+    { "at": 14.56, "cue": 4 },
+    { "at": 18.28, "cue": 5 },
+    { "at": 20.88, "cue": 6 },
+    { "at": 22.68, "cue": 7 },
+    { "at": 24.48 }
+  ],
+  "audio": {
+    "original": "mixes/en.mp3",
+    "literal": "mixes/es-literal.mp3",
+    "adapted": "mixes/es-adapted.mp3",
+    "me": "mixes/me.mp3"
+  },
+  "timings": {
+    "file": "mixes/timings.json",
+    "tracks": {
+      "original": "en",
+      "literal": "es-literal",
+      "adapted": "es-adapted"
+    }
+  },
+  "cast": {
+    "MARA": "left",
+    "TEO": "right"
+  },
+  "cues": [
+    {
+      "who": "MARA",
+      "original": "You came back. I told you not to.",
+      "literal": "Volviste. Te dije que no lo hicieras.",
+      "adapted": "Has vuelto. Te pedí que no lo hicieras.",
+      "note": "“Pedí” puts a p on the frame where Mara closes on “came back.” The literal closes on its first syllable, before her mouth does. The real voice takes longer over it than the literal, so this one goes back for a shorter line."
+    },
+    {
+      "who": "TEO",
+      "original": "You told me a lot of things.",
+      "literal": "Me dijiste muchas cosas.",
+      "adapted": "Tú me dijiste muchas cosas.",
+      "note": "A near miss, and I'm leaving it visible. “Tú” was meant to fix the timing, and the closure still lands a beat after “me.” That's fine on a two-shot. On a close-up I'd re-cut it."
+    },
+    {
+      "who": "MARA",
+      "original": "The boat leaves at midnight. Be on it, or be gone.",
+      "literal": "El barco sale a medianoche. Súbete a él, o desaparece.",
+      "adapted": "El barco sale a medianoche. Sube, o márchate.",
+      "note": "The literal needs about 20% more time than the picture gives it. “Sube, o márchate” keeps a closure under each “be,” and lands the open vowel under “gone.” This is the line where the adapted version wins its time back."
+    },
+    {
+      "who": "TEO",
+      "original": "And if I don't?",
+      "literal": "¿Y si no lo hago?",
+      "adapted": "¿Y si no lo hago?",
+      "note": "The literal already fits, so it stays. Adaptation means making the line fit. It doesn't mean rewriting for its own sake."
+    },
+    {
+      "who": "MARA",
+      "original": "Then I was wrong about you. Again.",
+      "literal": "Entonces me equivoqué contigo. Otra vez.",
+      "adapted": "Entonces me equivoqué. Por ti. Otra vez.",
+      "note": "“Contigo” has no closure where “about” has one. “Por ti” puts the p under the b, and the line reads as sharper Spanish. It also adds two stops, and the voice takes its time over both. Better lips, worse timing. Not settled."
+    },
+    {
+      "who": "TEO",
+      "original": "Maybe. But you're still here.",
+      "literal": "Tal vez. Pero sigues aquí.",
+      "adapted": "Puede. Pero sigues aquí.",
+      "note": "The two versions score the same on paper. I took “Puede” because it shuts the lips on frame one, under “Maybe.” That's a call a meter can't make. The real voice also says it faster than the English."
+    },
+    {
+      "who": "MARA",
+      "original": "Get in the boat, Teo.",
+      "literal": "Súbete al barco, Teo.",
+      "adapted": "Métete en el barco, Teo.",
+      "note": "Close call on the numbers. “Métete” moves “barco” toward “boat.” It also sounds like an order, which this line is."
+    },
+    {
+      "who": "TEO",
+      "original": "Only if you come with me.",
+      "literal": "Solo si vienes conmigo.",
+      "adapted": "Solo si vienes tú conmigo.",
+      "note": "“Tú” goes back in. Spanish drops the pronoun when there's no emphasis to carry, and here there is. On paper it fills the window. With the real voice it overfills it, so this one needs another pass."
+    }
+  ]
+}
