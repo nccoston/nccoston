@@ -1,0 +1,911 @@
+{
+  "show": {
+    "name": "Michigan Weekly",
+    "team": "Michigan",
+    "hosts": [
+      {
+        "name": "Nick",
+        "role": "lead"
+      },
+      {
+        "name": "Trev",
+        "role": "cohost"
+      }
+    ],
+    "colors": {
+      "ink": "#00274C",
+      "accent": "#FFCB05"
+    }
+  },
+  "episode": {
+    "title": "Indiana 13, Michigan 6 (OT) / Michigan at Rutgers",
+    "meta": "Michigan Weekly. Nick (lead) and Trev (co-host). Records Tuesday night or Wednesday morning. Target 48-55 minutes. Postgame vs. Indiana, Oct. 24, Michigan Stadium. Preview at Rutgers, Oct. 31, Piscataway.",
+    "intro": "Postgame on the overtime loss to Indiana, then an opinion segment the hosts can drop, then Rutgers, then picks. 13 cards. The unit grades on cards 2, 3, 5 and 6 are proposals, not verdicts: change them on air if you disagree. Card 7 is the heart of the episode. Every number traces to the source list. 13 items are on the confirm list, the Rutgers line and kickoff first. Nick: each argument has a statistical case and an emotional case written in. Trev carries the emotional side this week.",
+    "spine": "The defense held the defending national champions to 212 yards and we still lost, because this offense hasn't scored a touchdown in more than 60 minutes, and Rutgers, last in the country in turnover margin, is where that has to end.",
+    "cohost_job": "Trev is the emotional case all episode: the fan who watched the defense hold Indiana to 212 yards and lose. Nick brings the numbers; Trev makes him answer to the scoreboard.",
+    "before_you_record": "Recheck the Fox Sports line (Michigan -14.5, total 47.5) and get kickoff time and TV. Check Lonergan's status. Pull Nick's Indiana-week picks, including the first-drive personnel call, for the read-back on card 8. Do not say the overtime fourth-down distance until it is settled."
+  },
+  "parts": [
+    {
+      "title": "Part 1. Indiana 13, Michigan 6 (OT)",
+      "cards": [
+        {
+          "n": 1,
+          "title": "Thirteen points, and how Indiana got them",
+          "minutes": 3,
+          "deck": {
+            "title": "Indiana 13, Michigan 6 (OT)",
+            "stat": "13-6",
+            "stat_label": "Indiana, in overtime, at Michigan Stadium",
+            "points": [
+              "Michigan 4-3, 1-3 in the Big Ten",
+              "Both Indiana field goals came off Michigan turnovers",
+              "Only touchdown: Hoover, 4 yards, second snap of overtime"
+            ]
+          },
+          "blocks": [
+            {
+              "lead": "**Indiana 13, Michigan 6**, in overtime, at Michigan Stadium. Michigan is **4-3**, and **1-3** in the Big Ten. The whole scoring summary fits on one graphic."
+            },
+            {
+              "table": {
+                "head": [
+                  "Team",
+                  "Score",
+                  "How it got there"
+                ],
+                "rows": [
+                  [
+                    "Indiana",
+                    "22-yard field goal",
+                    "Carr's late pitch on a speed option, fumbled. Indiana ball at the Michigan 28. Seven plays, 24 yards."
+                  ],
+                  [
+                    "Indiana",
+                    "34-yard field goal",
+                    "Carr's pass for Buchanan, in triple coverage, tipped and intercepted."
+                  ],
+                  [
+                    "Michigan",
+                    "Field goal",
+                    "Berry's interception, returned 37 yards to the Indiana 13. Four plays, two yards."
+                  ],
+                  [
+                    "Michigan",
+                    "Field goal, tying",
+                    "Through with two seconds left in regulation."
+                  ],
+                  [
+                    "Indiana",
+                    "Touchdown, overtime",
+                    "From the 25: Hoover to Schott for 21, then Hoover runs it in from 4. Two plays."
+                  ]
+                ]
+              }
+            },
+            {
+              "p": "Order note: the fact pack gives Indiana's order and says the tying kick came at the end of regulation. It does not say when Berry's interception came. Don't say \"first\" or \"then\" about Michigan's kicks until the box score is checked (confirm list)."
+            },
+            {
+              "say": "Indiana never scored on a drive that started in its own territory. Both of its field goals started with a Michigan turnover."
+            },
+            {
+              "cohost": "Trev lands the other half: the only touchdown of the game was Hoover's **4-yard** run on the second snap of overtime."
+            },
+            {
+              "handoff": "If the only touchdown came in overtime, start with the unit that made it that way."
+            }
+          ]
+        },
+        {
+          "n": 2,
+          "title": "Defense: 212 yards to the champs",
+          "minutes": 4,
+          "grade": "A",
+          "deck": {
+            "title": "Defense",
+            "stat": "212",
+            "stat_label": "total yards allowed to the defending national champions",
+            "points": [
+              "127 rushing yards through four quarters",
+              "Hoover 8-of-18, 81 yards in regulation",
+              "Berry pick, 37 yards to the Indiana 13",
+              "Bracy 13 tackles"
+            ]
+          },
+          "blocks": [
+            {
+              "lead": "Michigan held the defending national champions to **212 total yards** and **127 rushing yards** through four quarters, with **no touchdown in regulation**. Hoover was **8-of-18 for 81 yards** in regulation. He threw his **first interception of the season**, and Zeke Berry returned it **37 yards** to the Indiana **13**. Chris Bracy had **13 tackles**. Smith Snowden opened the fourth quarter with a sack."
+            },
+            {
+              "p": "Callback: last week's Card 12 said Hoover had **zero** interceptions and **six** different Michigan players had one. Saturday Hoover threw his first, and Berry caught it."
+            },
+            {
+              "p": "Statistical case: SportsDataverse, through week 8, has this defense **3rd of 138** in EPA per play allowed and **2nd** in yards per play allowed, at **4.21**."
+            },
+            {
+              "say": "Indiana needed two Michigan turnovers and an overtime possession to score 13 points."
+            },
+            {
+              "cohost": "Trev, emotional case: Bracy made **13 tackles** and walked off losing. Ask Nick if this is the best defense either of you has watched lose at home."
+            },
+            {
+              "handoff": "The defense did its job. The other side of the ball is harder to talk about."
+            }
+          ]
+        },
+        {
+          "n": 3,
+          "title": "Offense: 1.4 a carry",
+          "minutes": 4,
+          "grade": "F",
+          "deck": {
+            "title": "Offense",
+            "stat": "1.4",
+            "stat_label": "yards a carry, 42 carries for 57 yards",
+            "points": [
+              "224 total yards",
+              "No touchdown in more than 60 minutes of game time",
+              "Whittingham: \"There's no way around it.\""
+            ]
+          },
+          "blocks": [
+            {
+              "lead": "Michigan's offense: **224 total yards**. **42 carries for 57 yards**, **1.4 a carry**. And Michigan has now gone **more than 60 minutes** of game time without a touchdown."
+            },
+            {
+              "p": "Whittingham on Sunday: \"We've got to be better than that on offense. There's no way around it.\""
+            },
+            {
+              "say": "**42** carries. **57** yards. That's a full afternoon of handing it off to stand still."
+            },
+            {
+              "cohost": "Trev counterpoint: **224** yards is more than the **212** Indiana had. Was the offense the worst unit on the field, or just the one that turned it over?"
+            },
+            {
+              "handoff": "And the one drive where it all worked ended at the 1."
+            }
+          ]
+        },
+        {
+          "n": 4,
+          "title": "Third-and-goal at the 1",
+          "minutes": 4,
+          "deck": {
+            "title": "Third-and-goal at the 1",
+            "stat": "-13",
+            "stat_label": "yards, play-action sack on third-and-goal at the 1",
+            "points": [
+              "61 yards, eight minutes, then the sack and a missed kick",
+              "Ball at the Indiana 13: four plays, two yards, field goal",
+              "Whittingham: \"That was not a good football call.\""
+            ]
+          },
+          "blocks": [
+            {
+              "lead": "The second half opens with a **61-yard**, **eight-minute** drive to third-and-goal at the **1**. Offensive coordinator Jason Beck calls play-action. Osunsanmi sacks Carr for **minus-13**. The short field goal misses. No points."
+            },
+            {
+              "lead": "Then Berry's interception hands Michigan the ball at the Indiana **13**. Four plays, **two yards**, field goal. In overtime, Michigan got one first down per On3, and the fourth-down throw to Moa fell incomplete. The distance on that fourth down is in dispute (confirm list), so leave it out."
+            },
+            {
+              "p": "Whittingham, on the goal-line call: \"That was not a good football call.\""
+            },
+            {
+              "say": "Michigan had it at the 1, at the 13 and in overtime. It came away with three points."
+            },
+            {
+              "cohost": "Trev, emotional case: the head coach said it before any of us could. Then ask Nick whether one bad call is the problem or the symptom."
+            },
+            {
+              "handoff": "The quarterback who took that sack was making his first start."
+            }
+          ]
+        },
+        {
+          "n": 5,
+          "title": "Carr's first start",
+          "minutes": 3,
+          "grade": "D",
+          "deck": {
+            "title": "Carr, first start",
+            "stat": "20-of-32",
+            "stat_label": "167 yards, an interception, a lost fumble",
+            "points": [
+              "Fumbled pitch: Indiana ball at the Michigan 28, field goal",
+              "Tipped pick in triple coverage: field goal",
+              "Indiana never scored from its own territory"
+            ]
+          },
+          "blocks": [
+            {
+              "lead": "Carr, first start: **20-of-32 for 167 yards**, **an interception** and **a lost fumble**. Those two plays were all of Indiana's scoring in regulation."
+            },
+            {
+              "bullets": [
+                "Late pitch on a speed option, fumbled. Indiana ball at the Michigan **28**. Seven plays, **24** yards, a **22-yard** field goal.",
+                "Pass for Buchanan into triple coverage, tipped and intercepted. A **34-yard** field goal."
+              ]
+            },
+            {
+              "p": "Statistical case: Indiana never scored on a drive that started in its own territory. Emotional case: a first start, against the defending champions, behind a run game at **1.4** a carry."
+            },
+            {
+              "say": "Indiana didn't score in regulation unless Carr gave it the ball first."
+            },
+            {
+              "cohost": "Trev pushes back on the grade: a D for a guy with **20** completions in his first start? Make Nick defend it."
+            },
+            {
+              "handoff": "The turnovers gave Indiana its field goals. The kicking game left points out there too, then forced overtime."
+            }
+          ]
+        },
+        {
+          "n": 6,
+          "title": "Special teams: taketh and giveth",
+          "minutes": 3,
+          "grade": "D",
+          "deck": {
+            "title": "Special teams",
+            "stat": "2",
+            "stat_label": "muffed punts this season",
+            "points": [
+              "Butkowski: missed a 53-yarder and the short kick after the sack",
+              "Made 29 and 26, including the tying kick",
+              "Iowa: one-point loss, kickoff coverage broke down"
+            ]
+          },
+          "blocks": [
+            {
+              "lead": "Kicker Butkowski had missed **once** all year before Saturday. Saturday he missed a **53-yarder** before halftime and the short kick after the goal-line sack. He made field goals of **29** and **26**, and one of them was the tying kick with **two seconds** left."
+            },
+            {
+              "p": "The season: **two** muffed punts, in the opener and against Minnesota. Minnesota turned mishandled punts and coverage into **three** points. Against Iowa, in a **one-point** loss, kickoff coverage broke down."
+            },
+            {
+              "p": "Callback: Episode 2 said the models were grading a special-teams unit Michigan replaced."
+            },
+            {
+              "say": "He missed the 53 and the chip shot, then made the one with two seconds left. That's this kicking game: it takes points away, then hands you overtime."
+            },
+            {
+              "cohost": "Trev lands it: Iowa was a **one-point** loss. Special teams is the shortest explanation for 4-3."
+            },
+            {
+              "handoff": "Which brings us back to a sentence we said in Episode 2."
+            }
+          ]
+        },
+        {
+          "n": 7,
+          "title": "Better team, worse record",
+          "minutes": 5,
+          "heart": "Heart of the episode",
+          "deck": {
+            "title": "Better team, worse record",
+            "stat": "26th",
+            "stat_label": "net opponent-adjusted EPA per play, of 138. Record: 4-3.",
+            "points": [
+              "Defense: 3rd in EPA per play allowed",
+              "Offense: 104th in EPA per play",
+              "Turnover margin: 108th",
+              "Under 20 points in 5 of 7 games"
+            ]
+          },
+          "blocks": [
+            {
+              "lead": "Episode 2, we said \"better team, worse record.\" Here's the statistical case, from SportsDataverse through week 8, ranks out of **138**."
+            },
+            {
+              "table": {
+                "head": [
+                  "SportsDataverse, of 138",
+                  "Michigan offense",
+                  "Michigan defense"
+                ],
+                "rows": [
+                  [
+                    "EPA per play",
+                    "-0.01 (104th)",
+                    "-0.17 allowed (3rd)"
+                  ],
+                  [
+                    "Success rate",
+                    "43.6% (67th)",
+                    "37.9% allowed (8th)"
+                  ],
+                  [
+                    "Yards per play",
+                    "5.05 (115th)",
+                    "4.21 allowed (2nd)"
+                  ],
+                  [
+                    "Explosive play rate",
+                    "6.0% (113th)",
+                    "4.7% allowed (5th)"
+                  ]
+                ]
+              }
+            },
+            {
+              "p": "Net, opponent-adjusted EPA per play: **+0.21**, **26th**. Turnover margin as SportsDataverse counts it: **-0.57** a game, **108th**. And the scoreboard: under **20** points in **5 of 7** games, **15.4** a game against Power Four teams, more than **21** only once, against UTEP."
+            },
+            {
+              "p": "Whittingham after the game: \"If that's the number 6 team in the country, then we're a pretty good football team, even though we're sitting here at 4-3.\""
+            },
+            {
+              "say": "A defense that's 3rd in the country, an offense that's 104th, and a turnover margin that's 108th. That's how the 26th-best team by the numbers is 4-3."
+            },
+            {
+              "cohost": "Trev, the emotional case: \"pretty good football team\" at 4-3 is the line fans hate most this week. Say why, then let Nick answer with the 26th."
+            },
+            {
+              "handoff": "We said it in Episode 2. Time to grade everything else we said."
+            }
+          ]
+        },
+        {
+          "n": 8,
+          "title": "Grading ourselves",
+          "minutes": 3,
+          "deck": {
+            "title": "The tracker",
+            "stat": "2-4-1",
+            "stat_label": "Michigan Weekly vs. the number this season",
+            "points": [
+              "August: two losses budgeted, three taken, none budgeted",
+              "Leipold floor: 174 second-half rushing yards vs. Penn State",
+              "Said 4.5 a carry vs. Indiana. It was 1.4."
+            ]
+          },
+          "blocks": [
+            {
+              "lead": "The show grades itself on air. Here's the public record, read straight. Grades are proposals; the hosts make the call."
+            },
+            {
+              "table": {
+                "head": [
+                  "Call",
+                  "When",
+                  "What happened",
+                  "Proposed grade"
+                ],
+                "rows": [
+                  [
+                    "Two losses budgeted: at Oregon, at Ohio State",
+                    "August",
+                    "Three losses, none of them budgeted",
+                    "Miss"
+                  ],
+                  [
+                    "\"Better team, worse record\"",
+                    "Episode 2",
+                    "26th in net adjusted EPA, 4-3",
+                    "Hit"
+                  ],
+                  [
+                    "Models grading a special-teams unit Michigan replaced",
+                    "Episode 2",
+                    "Two muffed punts, Iowa coverage breakdown",
+                    "Hosts' call"
+                  ],
+                  [
+                    "The Leipold floor: run it, raise the floor",
+                    "Week 2",
+                    "174 rushing yards in the second half vs. Penn State",
+                    "Hit"
+                  ],
+                  [
+                    "4.5 yards a carry between the tackles",
+                    "Indiana week",
+                    "1.4 a carry on all 42 carries",
+                    "Miss"
+                  ],
+                  [
+                    "Michigan +7.5",
+                    "Indiana week",
+                    "Covered by a half point at most books",
+                    "Hit (confirm)"
+                  ],
+                  [
+                    "Nick's first-drive personnel: 11 personnel or Rhino",
+                    "Indiana week",
+                    "Nick reads it from his rewatch",
+                    "Nick's call"
+                  ]
+                ]
+              }
+            },
+            {
+              "p": "Against the number this year: **2-4-1**, **-35.0** points total. WMU -26.5, OU +11.5, UTEP 0, Iowa -5.5, Minnesota -11.5, PSU -3.5, Indiana +0.5."
+            },
+            {
+              "say": "We were right about the team and wrong about the run game. We said 4.5 a carry. It was 1.4."
+            },
+            {
+              "cohost": "Trev grades Nick's **4.5** call out loud. No partial credit."
+            },
+            {
+              "handoff": "That's us graded. The next part is about who gets graded at Michigan, and it's your call whether it airs."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Talk segment (optional, no graphic): Whittingham, Beck and the money",
+      "blocks": [
+        {
+          "p": "Opinion segment with no graphic. Nick and Trev decide whether it airs. The buyout figures are on the confirm list."
+        },
+        {
+          "lead": "Whittingham took it on himself: \"Everything falls on my shoulders. So whatever happens in the course of a game is on me.\" On his offensive coordinator, Jason Beck: \"I'm not going to say he's struggling.\""
+        },
+        {
+          "bullets": [
+            "Firing Whittingham: about **$23-25 million** by our estimate, **75%** of the remaining base on his **$41 million** deal.",
+            "If he leaves before **Feb. 1, 2027**, he owes Michigan **$5 million**. He keeps his signing bonus only if he stays past **Jan. 31**.",
+            "December signing day, the early-January portal window and NIL money all land in the same winter.",
+            "The **2027** class was ranked **12th** nationally last week, and Michigan flipped a **2027** receiver from Toledo.",
+            "The defense, under Whittingham hire Jay Hill, ranks **fourth** in the country (which ranking is on the confirm list)."
+          ]
+        },
+        {
+          "p": "Statistical case for patience: the defense is **3rd** in EPA per play allowed and **2nd** in yards per play allowed, and the class is **12th**. Emotional case against: three losses, none of them on the August list, and no touchdown in more than 60 minutes."
+        },
+        {
+          "cohost": "Trev takes the fan's side: the coach says it's all on him, and also says his coordinator isn't struggling. Ask Nick which of those he believes."
+        },
+        {
+          "handoff": "Whatever you think about the money, the coach across the field Saturday is in the same conversation."
+        }
+      ],
+      "cards": []
+    },
+    {
+      "title": "Part 2. At Rutgers",
+      "cards": [
+        {
+          "n": 9,
+          "title": "Rutgers at 2-5",
+          "minutes": 3,
+          "deck": {
+            "title": "Rutgers, 2-5",
+            "stat": "32-44",
+            "stat_label": "Greg Schiano since returning in 2020",
+            "points": [
+              "1-3 in the Big Ten, 1-5 vs. FBS",
+              "Opened 37-21 loss at home to UMass as a 29.5-point favorite",
+              "More than $40 million in buyouts on one field"
+            ]
+          },
+          "blocks": [
+            {
+              "lead": "Rutgers is **2-5**, **1-3** in the Big Ten, **1-5** against FBS teams."
+            },
+            {
+              "table": {
+                "head": [
+                  "Opponent",
+                  "Result"
+                ],
+                "rows": [
+                  [
+                    "UMass (home)",
+                    "L 21-37"
+                  ],
+                  [
+                    "at Boston College",
+                    "L 21-28"
+                  ],
+                  [
+                    "USC",
+                    "L 35-42"
+                  ],
+                  [
+                    "Howard",
+                    "W 58-7"
+                  ],
+                  [
+                    "Indiana",
+                    "L 15-47"
+                  ],
+                  [
+                    "at Maryland",
+                    "W 37-30"
+                  ],
+                  [
+                    "at No. 24 Northwestern",
+                    "L 14-42"
+                  ]
+                ]
+              }
+            },
+            {
+              "p": "Greg Schiano is **32-44** since coming back in **2020**. He went **5-7** last year and opened this one losing **37-21** at home to UMass as a **29.5-point** favorite. Firing him after the season would cost about **$18.5 million**."
+            },
+            {
+              "say": "Between Schiano and Whittingham, more than **$40 million** in buyouts will be standing on the same field."
+            },
+            {
+              "cohost": "Trev lands the buyout line, deadpan. Then the turn: Rutgers loses a lot, but not quietly."
+            },
+            {
+              "handoff": "Their offense can hurt you, if they have a quarterback."
+            }
+          ]
+        },
+        {
+          "n": 10,
+          "title": "Rutgers offense: big plays, unknown QB",
+          "minutes": 3,
+          "deck": {
+            "title": "Rutgers offense",
+            "stat": "10th",
+            "stat_label": "explosive play rate, of 138 (9.7%)",
+            "points": [
+              "Raymond: 150 yards on 18 carries at Northwestern",
+              "Duff: 196 yards, three TDs in the opener",
+              "Lonergan hurt; backups 9-of-27, 100 yards, two picks",
+              "Michigan D: 5th at stopping explosives"
+            ]
+          },
+          "blocks": [
+            {
+              "lead": "SportsDataverse has Rutgers **10th of 138** in explosive play rate, at **9.7%**. Otherwise it's the middle of the pack: **54th** in EPA per play, **64th** in yards per play at **5.77**."
+            },
+            {
+              "bullets": [
+                "Antwan Raymond: **150 yards on 18 carries** at Northwestern.",
+                "KJ Duff: **196 yards** and **three touchdowns** in the opener.",
+                "Starting QB Dylan Lonergan was hurt on the third play at Northwestern. The backups went **9-of-27 for 100 yards** with **two interceptions**. No injury detail yet (confirm list)."
+              ]
+            },
+            {
+              "p": "The matchup: Rutgers is **10th** in explosive plays. Michigan's defense is **5th** at preventing them, **4.7%** allowed."
+            },
+            {
+              "say": "The best thing Rutgers does is the big play, and the big play is the one thing this Michigan defense doesn't give you."
+            },
+            {
+              "cohost": "Trev asks the question nobody can answer yet: who's the quarterback? If it's the backups, they were **9-of-27** last week."
+            },
+            {
+              "handoff": "Now the side of the ball that should make this a get-right week for Michigan's offense."
+            }
+          ]
+        },
+        {
+          "n": 11,
+          "title": "If not now: the Rutgers defense",
+          "minutes": 4,
+          "deck": {
+            "title": "Rutgers defense",
+            "stat": "37.6",
+            "stat_label": "points allowed per game vs. FBS teams",
+            "points": [
+              "At least 28 allowed in every FBS game",
+              "Northwestern: 285 rushing yards, 9-of-13 on third down",
+              "Indiana: 593 yards",
+              "Turnover margin: 138th of 138"
+            ]
+          },
+          "blocks": [
+            {
+              "lead": "Rutgers allows **37.6 points a game** against FBS teams and at least **28** in every FBS game. Northwestern ran for **285 yards** and went **9-of-13** on third down. Indiana put up **593 yards**."
+            },
+            {
+              "table": {
+                "head": [
+                  "SportsDataverse, of 138",
+                  "Rutgers defense",
+                  "Michigan offense"
+                ],
+                "rows": [
+                  [
+                    "Yards per play",
+                    "7.27 allowed (135th)",
+                    "5.05 (115th)"
+                  ],
+                  [
+                    "EPA per play",
+                    "0.21 allowed (127th)",
+                    "-0.01 (104th)"
+                  ],
+                  [
+                    "Success rate",
+                    "48.5% allowed (120th)",
+                    "43.6% (67th)"
+                  ],
+                  [
+                    "Explosive play rate",
+                    "9.8% allowed (127th)",
+                    "6.0% (113th)"
+                  ]
+                ]
+              }
+            },
+            {
+              "p": "Turnover margin: Rutgers is **-1.67** a game, **138th of 138**. Michigan is **-0.57**, **108th**. Rutgers overall: **-0.20** net adjusted EPA per play, **110th**."
+            },
+            {
+              "say": "Rutgers is dead last in the country in turnover margin. Michigan is 108th. On Saturday, somebody has to win that stat."
+            },
+            {
+              "cohost": "Trev, emotional case: if Michigan can't score a touchdown against the defense that gave up **593** yards to Indiana, what is next week's episode about?"
+            },
+            {
+              "handoff": "Here's what the number says."
+            }
+          ]
+        },
+        {
+          "n": 12,
+          "title": "The number, the series, what's left",
+          "minutes": 3,
+          "deck": {
+            "title": "Michigan at Rutgers",
+            "stat": "-14.5",
+            "stat_label": "Michigan, total 47.5, implied 31-17 (Fox Sports, Oct. 25)",
+            "points": [
+              "Michigan 9-1 all-time vs. Rutgers",
+              "Only loss: 26-24 in Piscataway, 2014",
+              "Left: at Rutgers, MSU, at Oregon, UCLA, at Ohio State"
+            ]
+          },
+          "blocks": [
+            {
+              "lead": "Fox Sports, **Oct. 25**: Michigan **-14.5**, total **47.5**. That implies **31-17**. Kickoff time and TV aren't confirmed yet."
+            },
+            {
+              "p": "The tension: the number says Michigan scores **31**. Michigan has scored more than **21** once all year, against UTEP."
+            },
+            {
+              "p": "Series: Michigan is **9-1** all-time. The only loss was the first meeting, **26-24** in Piscataway in **2014**. The last meeting was **31-7** in Ann Arbor in **2023**. No games in **2024** or **2025**."
+            },
+            {
+              "p": "What's left: at Rutgers, Michigan State, at Oregon, UCLA, at Ohio State. Bowl eligibility needs **two** wins in those **five**. Eight wins needs **four of five**. Michigan hasn't missed eight wins in a full season since **2014**."
+            },
+            {
+              "say": "The last time Michigan missed eight wins in a full season was 2014. That's also the only year it lost to Rutgers."
+            },
+            {
+              "cohost": "Trev: Oregon and Ohio State are both on the road. Do the four-of-five math out loud and say which game you're giving away."
+            },
+            {
+              "handoff": "Picks."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Part 3. Picks",
+      "cards": [
+        {
+          "n": 13,
+          "title": "Picks, for next week's read-back",
+          "minutes": 4,
+          "deck": {
+            "title": "Picks",
+            "stat": "200",
+            "stat_label": "Michigan rushing yards: the one-number pick on the table",
+            "points": [
+              "Line: Michigan -14.5, total 47.5",
+              "Or: a Michigan touchdown before halftime",
+              "Tracker coming in: 2-4-1, -35.0"
+            ]
+          },
+          "blocks": [
+            {
+              "lead": "The line is Michigan **-14.5**, total **47.5** (recheck before recording). Picks go on the tracker and get read back first thing next week."
+            },
+            {
+              "bullets": [
+                "Nick: side and total. [Nick fills in]",
+                "Trev: side and total. [Trev fills in]",
+                "One-number picks on the table: **200** rushing yards (Northwestern ran for **285** on Rutgers), or a Michigan touchdown before halftime.",
+                "Tracker coming in: **2-4-1** against the number, **-35.0** total."
+              ]
+            },
+            {
+              "say": "One number: a Michigan touchdown before halftime. After more than 60 minutes without one, that's a real pick."
+            },
+            {
+              "cohost": "Trev takes **200** rushing yards. Michigan ran for **57** on Saturday; the case is that Rutgers gave up **285** on the ground to Northwestern."
+            },
+            {
+              "handoff": "That's the show. Next week starts with these picks, read back and graded."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "cohost_brief": {
+    "job": "Be the emotional case all episode: the fan who watched the defense hold the defending national champions to 212 yards and lose 13-6. Nick brings the numbers; make him answer to the scoreboard.",
+    "numbers": [
+      "212: total yards Michigan allowed Indiana",
+      "42 carries for 57 yards, 1.4 a carry",
+      "More than 60 minutes of game time without a Michigan touchdown",
+      "Carr, first start: 20-of-32, 167 yards, an interception, a lost fumble",
+      "SportsDataverse: Michigan defense 3rd, offense 104th in EPA per play, of 138",
+      "Rutgers allows 37.6 points a game vs. FBS and is 138th of 138 in turnover margin",
+      "Michigan -14.5, total 47.5, implied 31-17 (recheck)",
+      "Michigan 9-1 all-time vs. Rutgers; the only loss was 26-24 in Piscataway in 2014"
+    ],
+    "pushback": [
+      [
+        "Nick: this team is better than 4-3. It's 26th in net adjusted EPA.",
+        "Michigan has scored more than 21 once all year, against UTEP. Under 20 in 5 of 7. The scoreboard is the stat fans count."
+      ],
+      [
+        "It's the quarterback. Carr's two turnovers were Indiana's only points in regulation.",
+        "First start, behind 1.4 a carry, and the best-looking drive ended on a play-action call the head coach himself said \"was not a good football call.\""
+      ],
+      [
+        "It's Beck. Change the play-caller.",
+        "Whittingham: \"I'm not going to say he's struggling.\" And: \"Everything falls on my shoulders.\" He isn't handing anyone over."
+      ],
+      [
+        "Then the problem is Whittingham.",
+        "About $23-25 million by our estimate to fire him, the signing day, portal and NIL calendar all in the same winter, a 2027 class ranked 12th last week, and a defense 3rd in EPA per play allowed."
+      ],
+      [
+        "Rutgers is a get-right game. Lay the 14.5.",
+        "Rutgers is 10th in explosive plays and Raymond ran for 150 on 18 carries at Northwestern. And the number assumes Michigan scores 31."
+      ]
+    ],
+    "one_number": "200 Michigan rushing yards. Northwestern ran for 285 on Rutgers; Michigan ran for 57 on Saturday. If it hits, the run game is back. If it doesn't, that's next week's episode."
+  },
+  "timing": "Target 48-55 minutes. Part 1, postgame cards 1-8: 29 min (3, 4, 4, 4, 3, 3, 5, 3). Talk segment: 6 min, optional. Part 2, Rutgers cards 9-12: 13 min (3, 3, 4, 3). Part 3, picks card 13: 4 min. Total about 52 with the talk segment, about 46 without; if it's dropped, let cards 7 and 13 run long. If it runs long, cut in this order: the talk segment's recruiting and calendar bullets, then card 6 down to the Butkowski paragraph, then the success-rate and explosive rows on the card 7 and card 11 tables. Never cut card 7.",
+  "confirm": [
+    {
+      "item": "Rutgers line",
+      "detail": "Michigan -14.5, total 47.5, implied 31-17, from Fox Sports on Oct. 25. Lines move; reread before recording and say the outlet and date on air."
+    },
+    {
+      "item": "Kickoff time and TV for Michigan at Rutgers",
+      "detail": "Not confirmed when the facts were gathered. Fill in before recording."
+    },
+    {
+      "item": "Dylan Lonergan's status",
+      "detail": "Hurt on the third play at Northwestern, no injury detail yet. Card 10 depends on who starts; the backups went 9-of-27 for 100 yards with two interceptions."
+    },
+    {
+      "item": "Overtime fourth down: two sources disagree",
+      "detail": "On3 says Michigan got one first down, then Moa dropped a pass on 4th-and-5. Mitten Football says it was 4th-and-9, incomplete to Moa. The script says neither distance. Settle it from the play-by-play before saying it."
+    },
+    {
+      "item": "Penn State closing line vs. the show's ATS split",
+      "detail": "CBS had Penn State -6.5 as the close. But the show's split (0-4-1 as a favorite, 2-0 as an underdog) only adds up if Michigan was the favorite against Penn State, since the two underdog covers are OU and Indiana. One of these is wrong. The script uses only the 2-4-1 overall record."
+    },
+    {
+      "item": "Indiana closing line",
+      "detail": "VegasInsider: most books closed Indiana -7.5, so Michigan +7.5 covered by a half point; a book at -7 would be a push. Confirm which number the show's pick was graded against before calling it a hit on card 8."
+    },
+    {
+      "item": "Nick's Indiana-week picks for read-back",
+      "detail": "The fact pack has only the first-drive personnel call (11 personnel or Rhino, from Nick's rewatch) and no result. Nick reads his own picks back from the tracker; nothing is invented here."
+    },
+    {
+      "item": "Whittingham buyout figures",
+      "detail": "$23-25 million is the show's estimate (75% of the remaining base on a $41 million deal), backed by one outlet. Confirm the $5 million owed if he leaves before Feb. 1, 2027, and the signing-bonus condition past Jan. 31."
+    },
+    {
+      "item": "SportsDataverse figures (cards 2, 7, 10, 11)",
+      "detail": "Single source for every EPA, success rate, yards per play, explosive rate, net EPA and turnover-margin number and rank. The file is labeled through week 8 but was read 2026-12-06; confirm the figures match the week-8 snapshot. Rutgers counts 6 games (7 played), Michigan 7. Say the figures as given, no extra decimals."
+    },
+    {
+      "item": "\"Defense ranks fourth in the country\"",
+      "detail": "Show-sourced figure with no metric named. SportsDataverse has the defense 3rd in EPA per play allowed and 2nd in yards per play allowed. Say which ranking the fourth comes from, or drop it."
+    },
+    {
+      "item": "4.5 yards a carry call vs. the 1.4",
+      "detail": "The show's call was between the tackles; the 1.4 is all 42 carries. If a between-the-tackles split exists, use it on card 8."
+    },
+    {
+      "item": "Scoring order",
+      "detail": "The fact pack gives Indiana's order and says the tying kick came with two seconds left, but not when Berry's interception and Michigan's first field goal came, or which of the 29 and 26 was the tying kick. Check the box score."
+    },
+    {
+      "item": "Source links",
+      "detail": "Source URLs are publication home pages, and per-fact source matches are a best fit, not verified claim by claim. Relink the specific articles, especially the five Whittingham quotes, before publishing."
+    }
+  ],
+  "sources": [
+    {
+      "title": "On3: Michigan falls to Indiana in overtime",
+      "url": "https://www.on3.com/"
+    },
+    {
+      "title": "Yahoo Sports: Indiana survives against Michigan 13-6",
+      "url": "https://sports.yahoo.com/"
+    },
+    {
+      "title": "ClickOnDetroit: Michigan falls to No. 6 Indiana in overtime",
+      "url": "https://www.clickondetroit.com/"
+    },
+    {
+      "title": "Mitten Football: Michigan's flailing offense main culprit",
+      "url": "https://mittenfootball.com/"
+    },
+    {
+      "title": "Yahoo Sports: Whittingham on the goal-line call",
+      "url": "https://sports.yahoo.com/"
+    },
+    {
+      "title": "On3: Whittingham after the loss",
+      "url": "https://www.on3.com/"
+    },
+    {
+      "title": "Yahoo Sports: Whittingham still grossed out by the offense (Oct. 25)",
+      "url": "https://sports.yahoo.com/"
+    },
+    {
+      "title": "gbmwolverine: Whittingham after Indiana",
+      "url": "https://www.gbmwolverine.com/"
+    },
+    {
+      "title": "Michigan Daily: special teams errors at Minnesota",
+      "url": "https://www.michigandaily.com/"
+    },
+    {
+      "title": "Maize n Brew: Whittingham contract and buyout",
+      "url": "https://www.maizenbrew.com/"
+    },
+    {
+      "title": "Yahoo Sports: Michigan flips 2027 WR from Toledo",
+      "url": "https://sports.yahoo.com/"
+    },
+    {
+      "title": "Covers: Rutgers 2026 results",
+      "url": "https://www.covers.com/"
+    },
+    {
+      "title": "Yahoo Sports: Northwestern crushes Rutgers",
+      "url": "https://sports.yahoo.com/"
+    },
+    {
+      "title": "CBS Sports: Rutgers at Northwestern box score",
+      "url": "https://www.cbssports.com/"
+    },
+    {
+      "title": "CBS Sports: Penn State vs. Michigan odds",
+      "url": "https://www.cbssports.com/"
+    },
+    {
+      "title": "TSN: Indiana 47, Rutgers 15",
+      "url": "https://www.tsn.ca/"
+    },
+    {
+      "title": "Fox Sports: Schiano contract and buyout",
+      "url": "https://www.foxsports.com/"
+    },
+    {
+      "title": "Fox Sports: Michigan at Rutgers odds",
+      "url": "https://www.foxsports.com/"
+    },
+    {
+      "title": "VegasInsider: Indiana vs. Michigan odds",
+      "url": "https://www.vegasinsider.com/"
+    },
+    {
+      "title": "Rutgers: opponent history vs. Michigan",
+      "url": "https://scarletknights.com/"
+    },
+    {
+      "title": "Michigan Weekly: the show's own earlier episodes and notes",
+      "url": ""
+    },
+    {
+      "title": "SportsDataverse: ESPN college football team summaries, 2026, weekly (CC BY 4.0)",
+      "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/cfb_team_summaries_weekly"
+    },
+    {
+      "title": "SportsDataverse: cfb_team_summaries_weekly_2026.parquet (read 2026-12-06)",
+      "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/cfb_team_summaries_weekly/cfb_team_summaries_weekly_2026.parquet"
+    }
+  ]
+}
