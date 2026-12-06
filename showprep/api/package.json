@@ -2,9 +2,16 @@
   "name": "showprep-api",
   "private": true,
   "type": "module",
-  "description": "Generates a Show Prep episode file from a fact pack with the Claude API, and evaluates the generator.",
+  "description": "Generates a Blue Room episode file from a fact pack with the Claude API, and evaluates the generator.",
   "dependencies": {
     "@anthropic-ai/sdk": "^1.5.0",
+    "hyparquet": "^1.34.1",
     "zod": "^4.6.7"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22.15"
   }
 }

@@ -56,7 +56,7 @@ and the picture. The sound is done. The picture is a working cut and not good en
 [production notes](lastboat/) say what was wrong with each round, what it cost, and what the Spanish measured once
 real voices read it.
 
-## Show Prep
+## Blue Room
 
 **[How it works](https://nccoston.github.io/nccoston/showprep.html)** · [code](showprep/)
 
