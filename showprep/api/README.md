@@ -1,8 +1,13 @@
 # Blue Room on the Claude API
 
-`generate.mjs` builds an episode file from a fact pack in one Claude API call, using structured outputs, so the
-response always matches the episode schema. The system prompt is `../PIPELINE.md`, read at run time, so the
-instructions live in one place. `evals/` measures whether the generator keeps its promises.
+This folder is the part of Blue Room that runs on the Claude API, and the checks around it.
+
+`teamstats.mjs` adds season numbers for both teams to a fact pack. `generate.mjs` builds an episode file from that
+pack in one Claude API call, using structured outputs, so the response always matches the episode schema. The
+system prompt is `../PIPELINE.md`, read at run time, so the instructions live in one place. `checks.mjs` grades the
+episode against the pack, and `evals/` measures whether the generator keeps its promises.
+
+Only `generate.mjs` and the eval runner cost money. The team numbers, the graders and `npm test` are free.
 
 | File | What it does |
 |---|---|

@@ -60,7 +60,11 @@ real voices read it.
 
 **[How it works](https://nccoston.github.io/nccoston/showprep.html)** · [code](showprep/)
 
-Weekly prep for a team podcast, built by an agent the night after the game: a talk track, a deck and a graphic for
-every card. It started as the prep for Michigan Weekly, which I co-host on Blue By Ninety. An eval checks that every
-number traces to a source, including when a fact is missing, two sources disagree, or a fact tries to give the
-model orders.
+Blue Room is the weekly prep for a team podcast. An agent builds it the night after the game: a talk track, a deck
+and a graphic for every card, written from a pack of sourced facts. I started it as the prep for Michigan Weekly,
+which I co-host on Blue By Ninety, and I called it Show Prep until December 2026. The folder and the page address
+still carry that name.
+
+Season numbers and national ranks for both teams come from SportsDataverse and go into the fact pack with one
+command. An eval checks that every number in an episode traces to a source, including when a fact is missing, two
+sources disagree, or a fact tries to give the model orders.
