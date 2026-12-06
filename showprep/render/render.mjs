@@ -1,4 +1,4 @@
-// Show prep renderer.
+// Blue Room renderer.
 // Turns one episode file (JSON, see ../SCHEMA.md) into the three things a host actually uses:
 //   talk-track.pdf   the lead host's script plus the co-host brief, timing, confirm list and sources
 //   deck.html        one self-contained page of cards, no JavaScript, opens in iMessage and Quick Look
