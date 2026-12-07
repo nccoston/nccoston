@@ -1,0 +1,52 @@
+{
+ "sites": [
+  {
+   "name": "MGoBlog",
+   "url": "https://www.mgoblog.com",
+   "handles": [
+    {"label": "Bluesky", "url": "https://bsky.app/profile/mgoblog.com"},
+    {"label": "X", "url": "https://x.com/mgoblog"}
+   ]
+  },
+  {
+   "name": "UMHoops",
+   "url": "https://umhoops.com",
+   "handles": [
+    {"label": "X", "url": "https://x.com/umhoops"}
+   ]
+  },
+  {
+   "name": "Blue by Ninety",
+   "url": "https://bluebyninety.com",
+   "handles": [
+    {"label": "X", "url": "https://x.com/bluebyninety"}
+   ]
+  },
+  {
+   "name": "Michigan Insider",
+   "who": "247Sports",
+   "url": "https://247sports.com/college/michigan/",
+   "handles": [
+    {"label": "X", "url": "https://x.com/247Sports"}
+   ]
+  },
+  {
+   "name": "The Fort",
+   "who": "On3",
+   "url": "https://www.on3.com/teams/michigan-wolverines/",
+   "handles": [
+    {"label": "X", "url": "https://x.com/On3sports"}
+   ]
+  },
+  {
+   "name": "CollegeFootballData",
+   "who": "Bill Radjewski",
+   "new": true,
+   "url": "https://collegefootballdata.com/",
+   "handles": [
+    {"label": "Bluesky", "url": "https://bsky.app/profile/collegefootballdata.com"},
+    {"label": "X", "url": "https://x.com/cfb_data"}
+   ]
+  }
+ ]
+}

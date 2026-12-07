@@ -153,10 +153,7 @@ DEFAULT_SETTINGS = {
         "<b>Ceremonial Moderator</b> - the wino<br>"
         "<b>Honorary Moderators</b> - BigLake, Blue Man</p>"
     ),
-    "links_html": (
-        '<a href="https://www.mgoblog.com">MGoBlog</a> || '
-        '<a href="https://umhoops.com">UMHoops</a>'
-    ),
+    "links_html": '<a href="/links">Links</a>',
 }
 
 
@@ -424,6 +421,7 @@ def chat_lore():
 # ---------------------------------------------------------- template helpers
 
 import postmarkup
+import links as linkpage
 from postmarkup import render_post, resolve_gif_pages
 import crosspost
 
@@ -3166,6 +3164,25 @@ def chat_clear():
     return {"ok": True}
 
 
+@app.route("/links")
+def links_page():
+    """The must-know list, each site called for what it says right now.
+    The fetching happens in the background; the page never waits."""
+    data = json.loads(linkpage.LINKS_FILE.read_text())
+    linkpage.ensure_fresh()
+    sites = [dict(s, meta=linkpage.picture(s)) for s in data["sites"]]
+    sites.sort(key=lambda s: not s.get("new"))   # the new one leads
+    return render_template("links.html", sites=sites)
+
+
+@app.route("/links/logo/<path:filename>")
+def links_logo(filename):
+    """A site's logo, as the board saved it from the site itself."""
+    r = send_from_directory(linkpage.LOGO_DIR, filename)
+    r.headers["Cache-Control"] = "public, max-age=86400"
+    return r
+
+
 @app.route("/story")
 def story():
     """The rescue case study — fully unlisted, no links anywhere.
@@ -5068,6 +5085,27 @@ try:
     intro_fold_once()
 except Exception as e:   # never keep the board from booting over this
     print("intro_fold_once failed: %r" % (e,), flush=True)
+
+
+def links_once():
+    """The header's outside links (MGoBlog, UMHoops, BB90) become the one
+    word Links, pointing at the page. Once; the admin can change it after."""
+    db = sqlite3.connect(DB_PATH)
+    try:
+        if db.execute("SELECT 1 FROM settings WHERE key = 'links_page_done'").fetchone():
+            return
+        db.execute("INSERT OR REPLACE INTO settings (key, value) VALUES ('links_html', ?)",
+                   (DEFAULT_SETTINGS["links_html"],))
+        db.execute("INSERT OR REPLACE INTO settings (key, value) VALUES ('links_page_done', ?)", (now_utc_iso(),))
+        db.commit()
+    finally:
+        db.close()
+
+
+try:
+    links_once()
+except Exception as e:
+    print("links_once failed: %r" % (e,), flush=True)
 # one line in the log at every boot, so the disk can be read from outside
 try:
     print("disk_mb", json.dumps(disk_report()), flush=True)

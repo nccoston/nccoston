@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Links - {{ site_title }}</title>
+<link rel="icon" href="{{ url_for('static', filename='umich.png') }}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@600&display=swap">
+<script>try{if(localStorage.getItem('theme')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+<style>
+:root {
+  --blue: #00274C; --maize: #FFCB05;
+  --ink: #1c2733; --paper: #f7f6f2; --card: #ffffff; --soft: #5b6b7b; --rule: #e1e4e8;
+  --name: #00274C; --accent: #00274C; --logo-bg: #ffffff;
+}
+:root[data-theme="dark"] {
+  --ink: #e8e6e1; --paper: #0f141a; --card: #171e27; --soft: #97a4b2; --rule: #273140;
+  --name: #FFCB05; --accent: #7fb2e5; --logo-bg: #f3f4f6;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --ink: #e8e6e1; --paper: #0f141a; --card: #171e27; --soft: #97a4b2; --rule: #273140;
+  --name: #FFCB05; --accent: #7fb2e5; --logo-bg: #f3f4f6; } }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: Georgia, 'Times New Roman', serif; background: var(--paper); color: var(--ink); line-height: 1.55; }
+a { color: inherit; }
+
+.hero { background: var(--blue); color: #fff; padding: 40px 16px 34px; text-align: center; }
+.hero img { height: 48px; }
+.hero h1 { font: 600 clamp(44px, 7vw, 72px)/1 'Oswald', 'Arial Narrow', Verdana, sans-serif; color: var(--maize); margin: 14px 0 0; letter-spacing: 4px; text-transform: uppercase; }
+
+.wrap { max-width: 980px; margin: 0 auto; padding: 28px 16px 40px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px; }
+.site { display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; transition: transform .15s, box-shadow .15s; }
+.site:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(0,0,0,.08); }
+.site.new { border-color: var(--maize); box-shadow: 0 0 0 3px rgba(255,203,5,.25); }
+.logo { position: relative; display: flex; align-items: center; justify-content: center; height: 150px; background: var(--logo-bg); border-bottom: 1px solid var(--rule); text-decoration: none; }
+.logo img { max-height: 96px; max-width: 72%; object-fit: contain; }
+.logo .mono { font: 600 64px 'Oswald', Verdana, sans-serif; color: var(--blue); }
+.badge { position: absolute; top: 10px; left: 10px; font: 10px Verdana, sans-serif; letter-spacing: 2px; text-transform: uppercase; background: var(--maize); color: var(--blue); padding: 5px 9px; border-radius: 999px; }
+.body { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+.head h2 { font-size: 24px; line-height: 1.1; color: var(--name); }
+.head h2 a { text-decoration: none; }
+.head small { display: block; font: 11px Verdana, sans-serif; color: var(--soft); margin-top: 3px; }
+.says { font: 13px/1.5 Verdana, sans-serif; color: var(--soft); }
+.latest { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--rule); font: 12px/1.45 Verdana, sans-serif; text-decoration: none; }
+.latest i { font-style: normal; letter-spacing: 2px; text-transform: uppercase; font-size: 10px; color: var(--soft); }
+.latest b { display: block; font-weight: normal; color: var(--ink); margin-top: 3px; }
+.latest b span { color: var(--soft); }
+.handles { display: flex; flex-wrap: wrap; gap: 8px; }
+.handles a { font: 11px Verdana, sans-serif; letter-spacing: .5px; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--rule); color: var(--soft); text-decoration: none; }
+.handles a:hover { border-color: var(--accent); color: var(--accent); }
+.handles a.go { background: var(--blue); border-color: var(--blue); color: var(--maize); }
+.foot { text-align: center; font: 12px Verdana, sans-serif; color: var(--soft); padding: 10px 16px 40px; }
+.foot a { color: var(--accent); }
+@media (max-width: 420px) { .hero { padding: 30px 16px 26px; } .logo { height: 120px; } .logo img { max-height: 76px; } }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <img src="{{ url_for('static', filename='umich.png') }}" alt="Block M">
+  <h1>Links</h1>
+</div>
+
+<div class="wrap">
+<div class="grid">
+{% for s in sites %}
+{% set m = s.meta %}
+<article class="site{% if s.new %} new{% endif %}">
+  <a class="logo" href="{{ s.url }}" aria-label="{{ s.name }}">
+    {% if m.logo %}<img src="{{ url_for('links_logo', filename=m.logo) }}" alt="{{ s.name }}">
+    {% else %}<span class="mono">{{ s.name[:1] }}</span>{% endif %}
+    {% if s.new %}<span class="badge">New on the list</span>{% endif %}
+  </a>
+  <div class="body">
+    <div class="head">
+      <h2><a href="{{ s.url }}">{{ s.name }}</a></h2>
+      {% if s.who %}<small>{{ s.who }}</small>{% endif %}
+    </div>
+    {% if s.says or m.description %}<p class="says">{{ s.says or m.description }}</p>{% endif %}
+    <div class="handles">
+      <a class="go" href="{{ s.url }}">{{ s.url | replace('https://', '') | replace('http://', '') | replace('www.', '') | trim('/') }}</a>
+      {% for h in s.handles %}<a href="{{ h.url }}">{{ h.label }}</a>{% endfor %}
+    </div>
+    {% if m.latest %}
+    <a class="latest" href="{{ m.latest.url or s.url }}">
+      <i>Latest</i><b>{{ m.latest.title }}{% if m.latest.when %} <span>&middot; {{ m.latest.when }}</span>{% endif %}</b>
+    </a>
+    {% endif %}
+  </div>
+</article>
+{% endfor %}
+</div>
+</div>
+
+<div class="foot">
+  <a href="{{ url_for('index', board_name='main') }}">&lsaquo; back to The Victors</a>
+</div>
+</body>
+</html>
