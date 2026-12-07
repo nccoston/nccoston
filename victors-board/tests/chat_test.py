@@ -73,6 +73,12 @@ if not tag or r1.headers.get("Cache-Control") != "no-store":
 r2 = ken.get("/chat/messages?since=%d" % d["messages"][-1]["id"], headers={"If-None-Match": tag})
 if r2.status_code != 304 or r2.data:
     fails.append("an unchanged room was sent again: %d %r" % (r2.status_code, r2.data[:60]))
+# the proxy in front marks the tag weak when it compresses the answer: still a match
+for form in ("W/" + tag, 'W/"x", ' + tag, tag.strip('"')):
+    if ken.get("/chat/messages?since=%d" % d["messages"][-1]["id"], headers={"If-None-Match": form}).status_code != 304:
+        fails.append("the tag in the form %r was not recognised" % form)
+if ken.get("/chat/messages?since=%d" % d["messages"][-1]["id"], headers={"If-None-Match": '"nope"'}).status_code != 200:
+    fails.append("a wrong tag got a 304")
 # someone arrives: the names change, so the picture is sent
 client("Nikos").get("/chat/messages?since=0")
 r3 = ken.get("/chat/messages?since=%d" % d["messages"][-1]["id"], headers={"If-None-Match": tag})

@@ -2662,9 +2662,14 @@ def chat_messages():
     payload = {"messages": msgs, "online": len(names), "names": names,
                "epoch": epoch, "polls": polls, "voice": voice}
     body = json.dumps(payload, sort_keys=True, separators=(",", ":"))
-    tag = '"%s"' % hashlib.sha1(body.encode()).hexdigest()[:16]
-    headers = {"ETag": tag, "Cache-Control": "no-store"}
-    if request.headers.get("If-None-Match") == tag:
+    raw = hashlib.sha1(body.encode()).hexdigest()[:16]
+    headers = {"ETag": '"%s"' % raw, "Cache-Control": "no-store"}
+    # the proxies in front compress the answer and mark the tag weak on the
+    # way out (W/"..."), so the tab sends back a different spelling of the
+    # same tag; compare the tag itself, not its wrapping
+    sent = {t.strip().removeprefix("W/").strip('"')
+            for t in request.headers.get("If-None-Match", "").split(",")}
+    if raw in sent:
         return "", 304, headers
     return app.response_class(body, mimetype="application/json", headers=headers)
 

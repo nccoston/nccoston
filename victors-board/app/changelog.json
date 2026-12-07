@@ -1,6 +1,10 @@
 [
  {
   "day": "2026-12-07",
+  "what": "Chat: the poll's tag matches in its weak form too"
+ },
+ {
+  "day": "2026-12-07",
   "what": "Chat: a quiet room answers the poll with a 304 and no body"
  },
  {
