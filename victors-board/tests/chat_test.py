@@ -4,7 +4,7 @@ send, read, presence, the admin clear. Run from anywhere:
 
     python3 victors-board/tests/chat_test.py
 """
-import os, sys, tempfile
+import os, sys, time, tempfile
 from pathlib import Path
 
 os.environ["DATA_DIR"] = tempfile.mkdtemp(prefix="chat_")
@@ -95,9 +95,45 @@ r5 = ken.get("/chat/messages?since=%d" % last_id)
 r6 = ken.get("/chat/messages?since=%d" % last_id, headers={"If-None-Match": r5.headers.get("ETag")})
 if r6.status_code != 304:
     fails.append("the room did not settle back to 304 after a message")
+# a tweet link unfolds: the board asks X once, the answer rides along under "embeds"
+asked = []
+appmod.OEMBED = lambda url: (asked.append(url) or '<blockquote class="twitter-tweet"><p>Sources: search firm hired.</p>&mdash; Pete Thamel <a href="%s">Dec 7</a></blockquote>' % url)
+time.sleep(1.1)   # everyone's one-a-second
+client("Nikos").post("/chat/send", data={"text": "big if true https://x.com/PeteThamel/status/2129588049143021900?s=46"})
+time.sleep(0.3)
+d = ken.get("/chat/messages?since=0").get_json()
+tid = [m["id"] for m in d["messages"] if "PeteThamel" in m["text"]][0]
+if str(tid) not in d.get("embeds", {}) or "twitter-tweet" not in d["embeds"][str(tid)]:
+    fails.append("the tweet did not unfold: %r" % d.get("embeds"))
+if asked != ["https://x.com/PeteThamel/status/2129588049143021900"]:   # the bare address, no tracking tail
+    fails.append("X was asked wrongly: %r" % asked)
+# the same tweet again, by another member: answered from memory, X not asked twice
+time.sleep(1.1)
+rich.post("/chat/send", data={"text": "see https://twitter.com/PeteThamel/status/2129588049143021900"})
+time.sleep(0.3)
+d = ken.get("/chat/messages?since=0").get_json()
+if len(asked) != 1 or len(d["embeds"]) != 2:
+    fails.append("a repeated tweet was fetched again, or not unfolded: %d asked, %r" % (len(asked), list(d["embeds"])))
+# a link that is not a tweet, and a tweet X won't give: nothing hangs on the message
+appmod.OEMBED = lambda url: (asked.append(url) or None)
+time.sleep(1.1)
+client("Nikos").post("/chat/send", data={"text": "https://x.com/home and https://x.com/someone/status/1"})
+time.sleep(0.3)
+d = ken.get("/chat/messages?since=0").get_json()
+if len(d["embeds"]) != 2 or asked[-1] != "https://x.com/someone/status/1":
+    fails.append("a refused tweet left a mark, or the home link was asked: %r" % asked)
+# the clear takes the embeds with it
+nikos_admin = client("Nikos")
+with appmod.app.app_context():
+    appmod.get_db().execute("UPDATE users SET is_admin = 1 WHERE handle = 'Nikos'"); appmod.get_db().commit()
+nikos_admin.post("/chat/clear")
+if ken.get("/chat/messages?since=0").get_json()["embeds"]:
+    fails.append("the clear left embeds behind")
+appmod.OEMBED = None
 # the heartbeat still happened on a 304: Ken is still in the room's count
 if "Ken" not in rich.get("/chat/messages?since=%d" % last_id).get_json()["names"]:
     fails.append("a 304 dropped the asker's presence")
+time.sleep(1.1); ken.post("/chat/send", data={"text": "one"})
 if ken.post("/chat/send", data={"text": "too fast"}).get_json().get("error") != "slow down":
     fails.append("the one-a-second limit is gone")
 if appmod.app.test_client().get("/chat").status_code == 200:

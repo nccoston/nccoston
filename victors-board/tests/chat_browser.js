@@ -132,6 +132,20 @@ const BASE = process.env.BOARD || "http://127.0.0.1:5099";
   ok(Math.abs(rb.height - mb.height) < 2 && rb.top === mb.top, "desktop: the roster and the box are not side by side");
   await desk.screenshot({ path: "chat-5-desktop.png" });
 
+  // --- a picture link shows the picture; a tweet link unfolds into the tweet (Mreddy's ask)
+  await say(phone, "look " + BASE + "/static/umich.png");
+  await desk.waitForTimeout(2500);
+  const pic = desk.locator(".chat-msg .chat-pic img").last();
+  ok((await pic.count()) === 1 && (await pic.evaluate((i) => i.naturalWidth)) > 0, "desktop: the picture did not show");
+  ok((await desk.locator(".chat-msg").last().innerText()).indexOf("umich.png") !== -1, "the link text went missing with the picture");
+  await say(desk, "big if true https://x.com/PeteThamel/status/2129588049143021900");
+  await phone.waitForTimeout(3000);
+  const em = phone.locator(".chat-msg .chat-embed").last();
+  ok((await em.count()) === 1 && /Pete Thamel/.test(await em.innerText()) && (await em.locator("blockquote").count()) === 1,
+     "phone: the tweet did not unfold: " + (await em.count()));
+  ok(await atBottom(phone), "phone: the unfolded tweet did not keep the room at the bottom");
+  await phone.screenshot({ path: "chat-7-phone-unfold.png" });
+
   await b.close();
   console.log(problems.length ? "PROBLEMS:\n  " + problems.join("\n  ") : "ALL PASS");
   process.exit(problems.length ? 1 : 0);

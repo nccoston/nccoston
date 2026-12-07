@@ -13,6 +13,9 @@ if os.environ.get("VOICE_FAKE"):      # voice on, with a pretend relay (see belo
     os.environ.setdefault("CF_REALTIME_TOKEN", "fake-token")
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "app"))
 import app as appmod
+# a stand-in for X's embed service: the quote the real one would send, without the script
+appmod.OEMBED = lambda url: ('<blockquote class="twitter-tweet"><p lang="en" dir="ltr">Michigan has hired a search firm.'
+                             ' Sources.</p>&mdash; Pete Thamel (@PeteThamel) <a href="%s">December 7, 2026</a></blockquote>' % url)
 from werkzeug.security import generate_password_hash
 
 if os.environ.get("VOICE_FAKE"):

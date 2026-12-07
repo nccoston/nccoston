@@ -2624,6 +2624,46 @@ CHAT_NEXT_ID = [1]
 CHAT_EPOCH = [1]      # bumped when an admin clears the room; clients wipe on change
 CHAT_LAST_SEND = {}   # user_id -> monotonic time of last message (rate limit)
 CHAT_PRESENCE = {}    # user_id -> (handle, monotonic time of last poll)
+# A tweet link in the room unfolds into the tweet. The board asks X's
+# embed service for the tweet's HTML once (cached by tweet), in the
+# background, and the answer rides along on the poll under "embeds" the
+# way poll votes do, since the message is already on screen by then.
+# Pictures unfold on the page itself; nothing to fetch.
+CHAT_EMBEDS = {}      # message id -> embed html
+TWEET_CACHE = {}      # tweet id -> embed html (or None: asked, no answer)
+TWEET_RE = re.compile(r"https?://(?:www\.|mobile\.)?(?:x\.com|twitter\.com)/[A-Za-z0-9_]+/status/(\d+)")
+OEMBED = None         # tests put a stand-in for the embed call here: f(url) -> html or None
+
+
+def _oembed(url):
+    """The tweet's embed HTML from X, without its script tag."""
+    if OEMBED is not None:
+        return OEMBED(url)
+    import requests
+    r = requests.get("https://publish.twitter.com/oembed",
+                     params={"url": url, "omit_script": "1", "dnt": "1", "hide_thread": "1"},
+                     timeout=6, headers={"User-Agent": "TheVictorsBoard/1.0"})
+    if r.status_code != 200:
+        return None
+    html = r.json().get("html") or ""
+    return html.strip() or None
+
+
+def _unfold_tweet(msg_id, url, tweet_id):
+    """Background: fetch the embed and hang it on the message."""
+    try:
+        if tweet_id not in TWEET_CACHE:
+            TWEET_CACHE[tweet_id] = _oembed(url)
+            while len(TWEET_CACHE) > 500:
+                TWEET_CACHE.pop(next(iter(TWEET_CACHE)))
+        html = TWEET_CACHE[tweet_id]
+    except Exception as e:
+        print("oembed: %r" % (e,), flush=True)
+        html = None
+    if html:
+        with CHAT_LOCK:
+            if any(m["id"] == msg_id for m in CHAT_MESSAGES):
+                CHAT_EMBEDS[msg_id] = html
 
 @app.route("/chat")
 @chat_required
@@ -2650,6 +2690,10 @@ def chat_messages():
         # message the client already drew, so "since" can't carry it
         polls = {str(m["id"]): [[h, i] for h, i in m["votes"].items()]
                  for m in CHAT_MESSAGES if "poll" in m}
+        live_ids = {m["id"] for m in CHAT_MESSAGES}
+        for gone in [i for i in CHAT_EMBEDS if i not in live_ids]:
+            del CHAT_EMBEDS[gone]
+        embeds = {str(i): h for i, h in CHAT_EMBEDS.items()}
         epoch = CHAT_EPOCH[0]
         voice = voice_state(user["id"], now)
     # Every open tab asks every two seconds, and most of the time nothing
@@ -2658,7 +2702,7 @@ def chat_messages():
     # picture again. The heartbeat above still happened. This was the
     # largest line on the host's bandwidth meter.
     payload = {"messages": msgs, "online": len(names), "names": names,
-               "epoch": epoch, "polls": polls, "voice": voice}
+               "epoch": epoch, "polls": polls, "voice": voice, "embeds": embeds}
     body = json.dumps(payload, sort_keys=True, separators=(",", ":"))
     raw = hashlib.sha1(body.encode()).hexdigest()[:16]
     headers = {"ETag": '"%s"' % raw, "Cache-Control": "no-store"}
@@ -3119,6 +3163,9 @@ def chat_send():
             msg["votes"] = {}   # handle -> option index, in voting order
         CHAT_MESSAGES.append(msg)
         CHAT_NEXT_ID[0] += 1
+    tweet = TWEET_RE.search(text) if not poll else None
+    if tweet:
+        threading.Thread(target=_unfold_tweet, args=(msg["id"], tweet.group(0), tweet.group(1)), daemon=True).start()
     return {"ok": True}
 
 
@@ -3158,6 +3205,7 @@ def chat_clear():
         })
         CHAT_NEXT_ID[0] += 1
         CHAT_EPOCH[0] += 1
+        CHAT_EMBEDS.clear()
         VOICE_PEERS.clear()    # the voice room empties with the text room
         VOICE_OPEN["on"] = False
         VOICE_EPOCH[0] += 1

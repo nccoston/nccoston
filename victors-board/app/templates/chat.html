@@ -32,6 +32,8 @@
   var lastId = 0;
   var epoch = null;
   var URL_RE = /(https?:\/\/[^\s<>"]+)/g;
+  // a link to a picture shows the picture: by its ending, or X's picture host
+  var IMG_RE = /\.(?:jpe?g|png|gif|webp)(?:\?[^\s]*)?$|^https?:\/\/pbs\.twimg\.com\/media\//i;
   var myHandle = {{ user['handle'] | tojson }};
   var baseTitle = document.title;
   var unseen = 0;
@@ -99,6 +101,7 @@
 
   function renderText(target, text) {
     var parts = text.split(URL_RE);
+    var pictures = [];
     for (var i = 0; i < parts.length; i++) {
       if (/^https?:\/\//.test(parts[i])) {
         var a = document.createElement("a");
@@ -107,11 +110,27 @@
         a.rel = "nofollow";
         a.target = "_blank";
         target.appendChild(a);
+        if (IMG_RE.test(parts[i])) pictures.push(parts[i]);
       } else if (parts[i]) {
         target.appendChild(document.createTextNode(parts[i]));
       }
     }
+    return pictures;
   }
+  // the pictures a line linked, under the line
+  function showPictures(div, pictures) {
+    pictures.forEach(function (src) {
+      var link = document.createElement("a");
+      link.href = src; link.target = "_blank"; link.rel = "nofollow"; link.className = "chat-pic";
+      var img = document.createElement("img");
+      img.src = src; img.alt = ""; img.loading = "lazy";
+      img.addEventListener("load", function () { if (stickBefore) toBottom(); });
+      img.addEventListener("error", function () { link.remove(); });
+      link.appendChild(img);
+      div.appendChild(link);
+    });
+  }
+  var stickBefore = true;   // whether the reader was at the bottom when the last draw began
 
   function addMessage(m) {
     var div = document.createElement("div");
@@ -123,6 +142,7 @@
     }
     if (m.poll) { addPoll(m); return; }
     div.className = "chat-msg";
+    div.setAttribute("data-id", m.id);
     if (m.handle !== myHandle &&
         m.text.toLowerCase().indexOf(myHandle.toLowerCase()) !== -1) {
       div.className += " chat-mention";
@@ -132,13 +152,14 @@
     handle.setAttribute("data-handle", m.handle);
     handle.textContent = m.handle + ": ";
     var text = document.createElement("span");
-    renderText(text, m.text);
+    var pictures = renderText(text, m.text);
     var time = document.createElement("span");
     time.className = "chat-time";
     time.textContent = " " + m.time;
     div.appendChild(handle);
     div.appendChild(text);
     div.appendChild(time);
+    showPictures(div, pictures);
     box.appendChild(div);
     while (box.children.length > 250) box.removeChild(box.firstChild);
   }
@@ -186,6 +207,39 @@
     });
     box.appendChild(div);
     polls[m.id] = rows;
+  }
+  // a tweet link unfolds into the tweet once the board has its HTML; X's
+  // script, loaded once, turns the quote into the full card with pictures.
+  // Behind a work firewall the script never comes and the quote stands.
+  var twitterAsked = false;
+  function drawEmbeds(all) {
+    var added = [];
+    Object.keys(all || {}).forEach(function (id) {
+      var msg = box.querySelector('.chat-msg[data-id="' + id + '"]');
+      if (!msg || msg.querySelector(".chat-embed")) return;
+      var em = document.createElement("div");
+      em.className = "chat-embed";
+      em.innerHTML = all[id];
+      msg.appendChild(em);
+      added.push(em);
+    });
+    if (!added.length) return;
+    if (stickBefore) toBottom();
+    if (!twitterAsked) {
+      twitterAsked = true;
+      var s = document.createElement("script");
+      s.src = "https://platform.twitter.com/widgets.js"; s.async = true; s.charset = "utf-8";
+      document.head.appendChild(s);
+    }
+    if (window.twttr && twttr.widgets) {
+      added.forEach(function (em) { twttr.widgets.load(em); });
+    } else if (window.twttr && twttr.ready) {
+      twttr.ready(function () { added.forEach(function (em) { twttr.widgets.load(em); }); });
+    }
+    if (window.twttr && twttr.events && !window.__twttrBound) {
+      window.__twttrBound = true;
+      twttr.events.bind("rendered", function () { if (nearBottom()) toBottom(); });
+    }
   }
   function drawVotes(all) {
     Object.keys(all).forEach(function (id) {
@@ -236,6 +290,7 @@
         if (epoch !== null && d.epoch !== epoch) { box.textContent = ""; }
         epoch = d.epoch;
         var stick = nearBottom();
+        stickBefore = stick;
         var drew = 0, others = 0;
         (d.messages || []).forEach(function (m) {
           if (m.id <= lastId) return;   // already drawn (belt to the flag's suspenders)
@@ -249,6 +304,7 @@
           }
         });
         drawVotes(d.polls || {});
+        drawEmbeds(d.embeds || {});
         if (window.chatVoice) window.chatVoice(d.voice);
         if (drew && stick) {
           toBottom();
