@@ -2624,6 +2624,13 @@ CHAT_NEXT_ID = [1]
 CHAT_EPOCH = [1]      # bumped when an admin clears the room; clients wipe on change
 CHAT_LAST_SEND = {}   # user_id -> monotonic time of last message (rate limit)
 CHAT_PRESENCE = {}    # user_id -> (handle, monotonic time of last poll)
+# How long after a tab's last ask its member still counts as in the room.
+# A browser lets a tab nobody is looking at run its timer once a minute,
+# so at thirty seconds every such tab blinked out of the roster and back
+# in, twice a minute, and with seventy of them the roster was different
+# on nearly every ask: every answer was a full one. Ninety seconds holds
+# a once-a-minute tab steady.
+CHAT_HERE = 90
 # A tweet link in the room unfolds into the tweet's words, in plain text:
 # what it says, who said it, when. The board asks X's embed service once
 # per tweet, in the background, takes the words out of the answer, and
@@ -2700,9 +2707,9 @@ def chat_messages():
     now = time.monotonic()
     with CHAT_LOCK:
         CHAT_PRESENCE[user["id"]] = (user["handle"], now)
-        for uid in [u for u, (_, t) in CHAT_PRESENCE.items() if now - t > 120]:
+        for uid in [u for u, (_, t) in CHAT_PRESENCE.items() if now - t > 2 * CHAT_HERE]:
             del CHAT_PRESENCE[uid]
-        names = sorted((h for h, t in CHAT_PRESENCE.values() if now - t < 30),
+        names = sorted((h for h, t in CHAT_PRESENCE.values() if now - t < CHAT_HERE),
                        key=str.lower)
         msgs = [{k: v for k, v in m.items() if k not in ("at", "votes")}
                 for m in CHAT_MESSAGES if m["id"] > since]

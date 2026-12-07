@@ -196,6 +196,18 @@ def fetch_site(site):
         if status != 200 or not html:
             print("links: %s answered %s" % (site["name"], status), flush=True)
             fallback_logo()
+            if site.get("feed"):
+                try:
+                    fs, fx, _ = _get(site["feed"])
+                    latest = _latest(fx) if fs == 200 and fx else None
+                    if latest and latest["title"]:
+                        latest["when"] = _nice_when(latest["when"])
+                        meta["latest"] = latest
+                        meta["ok"] = True
+                    else:
+                        print("links: %s feed answered %s" % (site["name"], fs), flush=True)
+                except Exception as e:
+                    print("links: %s feed: %r" % (site["name"], e), flush=True)
             return meta
         head = _Head()
         head.feed(html[:200000])

@@ -156,6 +156,17 @@ client("Ghost").get("/chat/messages?since=0")   # a new face
 r4 = ken.get("/chat/messages?since=0&have=%s" % r["slow"]).get_json()
 if "Ghost" not in r4.get("names", []) or r4["slow"] == r["slow"]:
     fails.append("a new face did not bring the roster: %r" % sorted(r4))
+# a tab out of sight asks once a minute: its member stays in the room, steady, and the roster's tag with it
+with appmod.CHAT_LOCK:
+    uid, (handle, t) = next((u, v) for u, v in appmod.CHAT_PRESENCE.items() if v[0] == "Ghost")
+    appmod.CHAT_PRESENCE[uid] = (handle, t - 65)
+r5 = ken.get("/chat/messages?since=0").get_json()
+if "Ghost" not in r5["names"]:
+    fails.append("a member whose tab asked a minute ago dropped out of the room")
+with appmod.CHAT_LOCK:
+    appmod.CHAT_PRESENCE[uid] = (handle, t - 100)
+if "Ghost" in ken.get("/chat/messages?since=0").get_json()["names"]:
+    fails.append("a member gone a hundred seconds is still in the room")
 # the heartbeat still happened on a 304: Ken is still in the room's count
 if "Ken" not in rich.get("/chat/messages?since=%d" % last_id).get_json()["names"]:
     fails.append("a 304 dropped the asker's presence")
