@@ -28,7 +28,7 @@ PAGE = {
       <item><title>older</title><link>x</link></item></channel></rss>''',
     "https://umhoops.com": '''<html><head><title>UM Hoops</title><meta property="og:description" content="Michigan basketball coverage.">
       <link rel="alternate" type="application/atom+xml" href="https://umhoops.com/feed/atom/"></head></html>''',
-    "https://umhoops.com/feed/atom/": '''<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>Five takeaways from the Duke game</title>
+    "https://umhoops.com/feed/": '''<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>Five takeaways from the Duke game</title>
       <link href="https://umhoops.com/duke"/><updated>2026-12-05T20:00:00Z</updated></entry></feed>''',
     "https://collegefootballdata.com/": '''<html><head><title>CollegeFootballData.com</title>
       <meta name="description" content="Free and open college football data since 2018."></head></html>''',
@@ -49,6 +49,8 @@ def fake(url):
 def fake_bytes(url):
     calls.append(url)
     if url.endswith("/touch-180.png") or (url.endswith("/favicon.ico") and "umhoops" not in url):
+        return 200, PNG, "image/png"
+    if "google.com/s2/favicons" in url and "umhoops" not in url:
         return 200, PNG, "image/png"
     return 404, b"", "text/html"
 
@@ -95,13 +97,23 @@ if "https://www.mgoblog.com/touch-180.png" not in calls or "https://www.mgoblog.
 r = c.get("/links/logo/mgoblog.png")
 if r.status_code != 200 or r.data != PNG or "max-age=86400" not in r.headers.get("Cache-Control", ""):
     fails.append("the saved logo is not served: %d" % r.status_code)
-# a site with no icon falls back to /favicon.ico; a site whose icon 404s shows its initial
+# a site with no icon falls back to /favicon.ico
 if "https://collegefootballdata.com/favicon.ico" not in calls:
     fails.append("no favicon.ico fallback")
 if "/links/logo/collegefootballdata" not in h:
     fails.append("the favicon.ico fallback was not saved")
+# a site whose own icon 404s, and a site that refuses the page altogether, get their
+# mark from the favicon service; only when that fails too does the initial show
+if "https://www.google.com/s2/favicons?sz=128&domain=umhoops.com" not in calls \
+        or "https://www.google.com/s2/favicons?sz=128&domain=bluebyninety.com" not in calls:
+    fails.append("the favicon service was not asked for the sites that gave no icon: %r" % [u for u in calls if "google" in u])
+if "/links/logo/blue-by-ninety.png" not in h:
+    fails.append("the site that refused its page has no logo from the favicon service")
 if 'class="mono">U</span>' not in h:
-    fails.append("a site with no logo does not show its initial")
+    fails.append("a site with no logo anywhere does not show its initial")
+# the board asks like a browser, and names its explicit feed
+if "Mozilla/5.0" not in links.UA or "https://umhoops.com/feed/" not in calls:
+    fails.append("browser UA or the named feed is missing")
 # the site that is down keeps its card, name and handles alone
 if "Blue by Ninety" not in h or "x.com/bluebyninety" not in h:
     fails.append("the site that is down lost its card")

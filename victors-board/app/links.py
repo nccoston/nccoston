@@ -27,7 +27,14 @@ from urllib.parse import urljoin
 
 LINKS_FILE = Path(__file__).resolve().parent / "links.json"
 LOGO_DIR = Path(os.environ.get("DATA_DIR", str(Path(__file__).resolve().parent / "data"))) / "links"
-UA = "TheVictorsBoard/1.0 python-requests"
+# The big sites turn away anything that doesn't look like a browser, so
+# the board asks the way a browser does.
+UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko)"
+      " Chrome/131.0.0.0 Safari/537.36")
+# Where a site won't hand its page (or its icon) to a server at all, its
+# icon still comes from Google's favicon service, which holds the mark
+# every browser tab shows for it.
+FAVICONS = "https://www.google.com/s2/favicons?sz=128&domain=%s"
 TTL = 30 * 60          # seconds a fetched picture of a site is good for
 TIMEOUT = 8
 FETCH = None           # test hook: fetch(url) -> (status, text, final_url)
@@ -52,7 +59,8 @@ def _get(url):
     if FETCH is not None:
         return FETCH(url)
     import requests
-    r = requests.get(url, headers={"User-Agent": UA, "Accept": "text/html,application/xml,*/*"},
+    r = requests.get(url, headers={"User-Agent": UA, "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+                                   "Accept-Language": "en-US,en;q=0.9"},
                      timeout=TIMEOUT, allow_redirects=True)
     return r.status_code, r.text, r.url
 
@@ -172,9 +180,22 @@ def logo_file(site):
 def fetch_site(site):
     """What one site says about itself right now. Never raises."""
     meta = {"title": "", "description": "", "logo": logo_file(site), "latest": None, "ok": False}
+    host = re.sub(r"^www\.", "", site["url"].split("//", 1)[-1].split("/", 1)[0])
+
+    def fallback_logo():
+        if not meta["logo"]:
+            meta["logo"] = _save_logo(site, site.get("logo") or FAVICONS % host)
+
     try:
-        status, html, final = _get(site["url"])
+        try:
+            status, html, final = _get(site["url"])
+        except Exception as e:
+            print("links: %s: %r" % (site["name"], e), flush=True)
+            fallback_logo()
+            return meta
         if status != 200 or not html:
+            print("links: %s answered %s" % (site["name"], status), flush=True)
+            fallback_logo()
             return meta
         head = _Head()
         head.feed(html[:200000])
@@ -186,6 +207,7 @@ def fetch_site(site):
         saved = _save_logo(site, logo_url)
         if saved:
             meta["logo"] = saved
+        fallback_logo()
         feed_url = site.get("feed") or (urljoin(final, head.feed_url) if head.feed_url else None)
         if feed_url:
             try:
@@ -195,10 +217,12 @@ def fetch_site(site):
                     if latest and latest["title"]:
                         latest["when"] = _nice_when(latest["when"])
                         meta["latest"] = latest
-            except Exception:
-                pass
-    except Exception:
-        pass
+                else:
+                    print("links: %s feed answered %s" % (site["name"], fs), flush=True)
+            except Exception as e:
+                print("links: %s feed: %r" % (site["name"], e), flush=True)
+    except Exception as e:
+        print("links: %s: %r" % (site["name"], e), flush=True)
     return meta
 
 
