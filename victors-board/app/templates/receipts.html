@@ -103,9 +103,9 @@ h2 { font: 12px Verdana, sans-serif; letter-spacing: 3px; text-transform: upperc
   <img src="{{ url_for('static', filename='umich.png') }}" alt="Block M">
   <h1>The Receipts</h1>
   <p>Every red flag of the Whittingham season, in order, with the post where
-     this board called it at the time.</p>
+     this board called it at the time. He was fired on December 6.</p>
   <div class="nums">
-    <div><b>{{ record }}</b><span>record</span><i>through {{ games[-1].opp }}</i></div>
+    <div><b>{{ record }}</b><span>record</span><i>final</i></div>
     <div><b>{{ total }}</b><span>receipts</span><i>{{ before|length }} more from the winter</i></div>
     <div><b id="fired">{{ fired }}</b><span>fire kyles</span><i>{% if first_when %}the first on {{ first_when }}{% else %}counted live{% endif %}</i></div>
   </div>
@@ -189,6 +189,7 @@ h2 { font: 12px Verdana, sans-serif; letter-spacing: 3px; text-transform: upperc
   <p><b>The Rich Rod call</b> was 8:36 PM on opening night. Body language, one minute later.</p>
   <p><b>The first Fire Whitt</b> was 9:50 PM, third quarter of game one. suede made it a daily on Oct 3.</p>
   <p><b>The east/west call</b> was game two. It was never fixed.</p>
+  <p><b>The firing</b> was Sunday, December 6, 9:39 AM, per Thamel. The board posted it on November 28 at 10:09 PM, after the 45&ndash;0. Eight days.</p>
   <p>Nobody here needed hindsight. Martin Luther had 95. We have {{ total }}.</p>
 </div>
 
