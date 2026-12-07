@@ -420,6 +420,8 @@
     }
   }
 
+  // the chat page asks: a tab in voice keeps its two-second poll even out of sight
+  window.chatVoiceIn = function () { return state !== "off"; };
   window.chatVoice = function (v) {
     if (!v) return;
     lastVoice = v;

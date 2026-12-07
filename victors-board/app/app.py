@@ -2624,13 +2624,14 @@ CHAT_NEXT_ID = [1]
 CHAT_EPOCH = [1]      # bumped when an admin clears the room; clients wipe on change
 CHAT_LAST_SEND = {}   # user_id -> monotonic time of last message (rate limit)
 CHAT_PRESENCE = {}    # user_id -> (handle, monotonic time of last poll)
-# A tweet link in the room unfolds into the tweet. The board asks X's
-# embed service for the tweet's HTML once (cached by tweet), in the
-# background, and the answer rides along on the poll under "embeds" the
-# way poll votes do, since the message is already on screen by then.
+# A tweet link in the room unfolds into the tweet's words, in plain text:
+# what it says, who said it, when. The board asks X's embed service once
+# per tweet, in the background, takes the words out of the answer, and
+# they ride along on the poll under "embeds" the way poll votes do, since
+# the message is already on screen by then. No card, no script from X.
 # Pictures unfold on the page itself; nothing to fetch.
-CHAT_EMBEDS = {}      # message id -> embed html
-TWEET_CACHE = {}      # tweet id -> embed html (or None: asked, no answer)
+CHAT_EMBEDS = {}      # message id -> the tweet in plain text
+TWEET_CACHE = {}      # tweet id -> plain text (or None: asked, no answer)
 TWEET_RE = re.compile(r"https?://(?:www\.|mobile\.)?(?:x\.com|twitter\.com)/[A-Za-z0-9_]+/status/(\d+)")
 OEMBED = None         # tests put a stand-in for the embed call here: f(url) -> html or None
 
@@ -2649,11 +2650,30 @@ def _oembed(url):
     return html.strip() or None
 
 
+def _tweet_plain(html):
+    """X's embed HTML as plain text: 'the words — Name (@handle), date'."""
+    if not html:
+        return None
+    from html import unescape as _un
+    m = re.search(r"<p[^>]*>(.*?)</p>(.*)", html, re.S)
+    if not m:
+        return None
+    strip = lambda s: re.sub(r"[ \t]+", " ", _un(re.sub(r"<[^>]+>", "", re.sub(r"<br\s*/?>", "\n", s)))).strip()
+    words = strip(m.group(1))
+    tail = m.group(2)
+    when = re.search(r"<a[^>]*>([^<]*)</a>\s*</blockquote>", tail)
+    by = strip(re.sub(r"<a[^>]*>.*?</a>", "", tail, flags=re.S)).lstrip("—-– ").strip()
+    out = words
+    if by:
+        out += "\n— " + by + (", " + _un(when.group(1)).strip() if when and when.group(1).strip() else "")
+    return out[:1200] or None
+
+
 def _unfold_tweet(msg_id, url, tweet_id):
-    """Background: fetch the embed and hang it on the message."""
+    """Background: fetch the tweet's words and hang them on the message."""
     try:
         if tweet_id not in TWEET_CACHE:
-            TWEET_CACHE[tweet_id] = _oembed(url)
+            TWEET_CACHE[tweet_id] = _tweet_plain(_oembed(url))
             while len(TWEET_CACHE) > 500:
                 TWEET_CACHE.pop(next(iter(TWEET_CACHE)))
         html = TWEET_CACHE[tweet_id]
@@ -2701,8 +2721,16 @@ def chat_messages():
     # sends the tag back gets a 304 with no body instead of the whole
     # picture again. The heartbeat above still happened. This was the
     # largest line on the host's bandwidth meter.
-    payload = {"messages": msgs, "online": len(names), "names": names,
-               "epoch": epoch, "polls": polls, "voice": voice, "embeds": embeds}
+    # In a busy room something is new on nearly every ask, so the 304 below
+    # rarely applies; what made each answer heavy was the roster, sent again
+    # with every new line. The slow-moving part (who's here, votes, voice,
+    # unfolded tweets) carries a tag of its own: a tab that says which one
+    # it holds ("have=") gets it again only when it has changed.
+    slow = {"names": names, "polls": polls, "voice": voice, "embeds": embeds}
+    slow_tag = hashlib.sha1(json.dumps(slow, sort_keys=True, separators=(",", ":")).encode()).hexdigest()[:12]
+    payload = {"messages": msgs, "online": len(names), "epoch": epoch, "slow": slow_tag}
+    if request.args.get("have") != slow_tag:
+        payload.update(slow)
     body = json.dumps(payload, sort_keys=True, separators=(",", ":"))
     raw = hashlib.sha1(body.encode()).hexdigest()[:16]
     headers = {"ETag": '"%s"' % raw, "Cache-Control": "no-store"}

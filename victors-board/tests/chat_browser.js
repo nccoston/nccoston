@@ -141,10 +141,35 @@ const BASE = process.env.BOARD || "http://127.0.0.1:5099";
   await say(desk, "big if true https://x.com/PeteThamel/status/2129588049143021900");
   await phone.waitForTimeout(3000);
   const em = phone.locator(".chat-msg .chat-embed").last();
-  ok((await em.count()) === 1 && /Pete Thamel/.test(await em.innerText()) && (await em.locator("blockquote").count()) === 1,
-     "phone: the tweet did not unfold: " + (await em.count()));
+  ok((await em.count()) === 1 && /Michigan has hired a search firm\. Sources\.\s+— Pete Thamel \(@PeteThamel\), December 7, 2026/.test(await em.innerText()),
+     "phone: the tweet did not unfold into its words: " + ((await em.count()) ? await em.innerText() : "none"));
+  ok((await em.locator("blockquote, iframe").count()) === 0, "phone: the tweet is not plain text");
   ok(await atBottom(phone), "phone: the unfolded tweet did not keep the room at the bottom");
   await phone.screenshot({ path: "chat-7-phone-unfold.png" });
+
+  // --- the roster rides along once, then only when it changes; the page keeps showing it
+  const asks = [];
+  desk.on("response", async (r) => { if (r.url().includes("/chat/messages") && r.status() === 200) {
+    try { asks.push({ have: r.url().includes("have="), names: "names" in (await r.json()) }); } catch (e) {} } });
+  await say(phone, "one more line"); await desk.waitForTimeout(2600);
+  const lean = asks.filter((a) => a.have && !a.names).length;
+  ok(lean >= 1 && asks.every((a) => a.have), "desktop: answers still carry the roster every time: " + JSON.stringify(asks));
+  ok((await desk.locator("#chat-roster-names div").count()) === 2 && /2 in the room/.test(await desk.innerText("#chat-online")),
+     "desktop: the roster emptied when the lean answer came");
+  ok((await desk.locator(".chat-msg").last().innerText()).indexOf("one more line") !== -1, "desktop: the new line did not draw");
+
+  // --- a tab out of sight asks a quarter as often, and catches up the moment it's looked at
+  let polls = 0;
+  phone.on("request", (r) => { if (r.url().includes("/chat/messages")) polls++; });
+  await phone.evaluate(() => { Object.defineProperty(document, "hidden", { configurable: true, get: () => true });
+    document.dispatchEvent(new Event("visibilitychange")); });
+  polls = 0; await phone.waitForTimeout(9000);
+  ok(polls >= 1 && polls <= 2, "phone: a hidden tab asked " + polls + " times in nine seconds");
+  await say(desk, "while you were away");
+  await phone.evaluate(() => { Object.defineProperty(document, "hidden", { configurable: true, get: () => false });
+    document.dispatchEvent(new Event("visibilitychange")); });
+  await phone.waitForTimeout(700);
+  ok((await phone.locator(".chat-msg").last().innerText()).indexOf("while you were away") !== -1, "phone: coming back did not catch up at once");
 
   await b.close();
   console.log(problems.length ? "PROBLEMS:\n  " + problems.join("\n  ") : "ALL PASS");

@@ -208,38 +208,20 @@
     box.appendChild(div);
     polls[m.id] = rows;
   }
-  // a tweet link unfolds into the tweet once the board has its HTML; X's
-  // script, loaded once, turns the quote into the full card with pictures.
-  // Behind a work firewall the script never comes and the quote stands.
-  var twitterAsked = false;
+  // a tweet link unfolds into the tweet's words, in plain text, once the
+  // board has them: what it says, who said it, when
   function drawEmbeds(all) {
-    var added = [];
+    var added = 0;
     Object.keys(all || {}).forEach(function (id) {
       var msg = box.querySelector('.chat-msg[data-id="' + id + '"]');
       if (!msg || msg.querySelector(".chat-embed")) return;
       var em = document.createElement("div");
       em.className = "chat-embed";
-      em.innerHTML = all[id];
+      renderText(em, all[id]);
       msg.appendChild(em);
-      added.push(em);
+      added++;
     });
-    if (!added.length) return;
-    if (stickBefore) toBottom();
-    if (!twitterAsked) {
-      twitterAsked = true;
-      var s = document.createElement("script");
-      s.src = "https://platform.twitter.com/widgets.js"; s.async = true; s.charset = "utf-8";
-      document.head.appendChild(s);
-    }
-    if (window.twttr && twttr.widgets) {
-      added.forEach(function (em) { twttr.widgets.load(em); });
-    } else if (window.twttr && twttr.ready) {
-      twttr.ready(function () { added.forEach(function (em) { twttr.widgets.load(em); }); });
-    }
-    if (window.twttr && twttr.events && !window.__twttrBound) {
-      window.__twttrBound = true;
-      twttr.events.bind("rendered", function () { if (nearBottom()) toBottom(); });
-    }
+    if (added && stickBefore) toBottom();
   }
   function drawVotes(all) {
     Object.keys(all).forEach(function (id) {
@@ -270,10 +252,12 @@
 
   var polling = false;
   var tag = null, lastPicture = null;   // the last answer's tag, and its voice picture
+  var slowTag = null, slowPart = null;  // the roster, votes, voice and tweets we hold, and their tag
   function poll() {
     if (polling) return;   // overlapping polls double-drew messages
     polling = true;
-    fetch("/chat/messages?since=" + lastId, { cache: "no-store", headers: tag ? { "If-None-Match": tag } : {} })
+    fetch("/chat/messages?since=" + lastId + (slowTag ? "&have=" + slowTag : ""),
+          { cache: "no-store", headers: tag ? { "If-None-Match": tag } : {} })
       .then(function (r) {
         if (r.status === 304) {
           // nothing new: the voice side still gets its tick, so a dead
@@ -286,6 +270,13 @@
       })
       .then(function (d) {
         if (!d) return;
+        // the slow part comes only when it changed; otherwise use what we hold
+        if (d.names !== undefined) {
+          slowPart = { names: d.names, polls: d.polls, voice: d.voice, embeds: d.embeds };
+          slowTag = d.slow;
+        } else if (slowPart) {
+          d.names = slowPart.names; d.polls = slowPart.polls; d.voice = slowPart.voice; d.embeds = slowPart.embeds;
+        }
         lastPicture = d.voice;
         if (epoch !== null && d.epoch !== epoch) { box.textContent = ""; }
         epoch = d.epoch;
@@ -357,7 +348,14 @@
   (vv || window).addEventListener("resize", fit);
   window.addEventListener("orientationchange", function () { setTimeout(fit, 300); });
   poll();
-  setInterval(poll, 2000);
+  var beat = 0;
+  setInterval(function () {
+    beat++;
+    var inVoice = window.chatVoiceIn && window.chatVoiceIn();
+    if (document.hidden && !inVoice && beat % 4) return;   // every eight seconds while out of sight
+    poll();
+  }, 2000);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) poll(); });
 })();
 </script>
 {% if voice %}<script src="{{ url_for('static', filename='chatvoice.js') }}"></script>{% endif %}

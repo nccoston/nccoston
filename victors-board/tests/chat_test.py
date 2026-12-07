@@ -19,7 +19,7 @@ with appmod.app.app_context():
     appmod.set_setting("chat_min_posts", "0")   # the room, not the gate, is under test
     appmod.set_setting("chat_min_days", "0")
     db = appmod.get_db()
-    for h in ("Ken", "Rich", "Nikos"):
+    for h in ("Ken", "Rich", "Nikos", "Ghost"):
         db.execute("INSERT INTO users (handle, password_hash, created_at) VALUES (?, ?, ?)",
                    (h, generate_password_hash("pw"), appmod.now_utc_iso()))
     db.commit()
@@ -103,8 +103,16 @@ client("Nikos").post("/chat/send", data={"text": "big if true https://x.com/Pete
 time.sleep(0.3)
 d = ken.get("/chat/messages?since=0").get_json()
 tid = [m["id"] for m in d["messages"] if "PeteThamel" in m["text"]][0]
-if str(tid) not in d.get("embeds", {}) or "twitter-tweet" not in d["embeds"][str(tid)]:
-    fails.append("the tweet did not unfold: %r" % d.get("embeds"))
+if d.get("embeds", {}).get(str(tid)) != "Sources: search firm hired.\n\u2014 Pete Thamel, Dec 7":
+    fails.append("the tweet did not unfold into plain text: %r" % d.get("embeds"))
+# X's real shape, with a link, a line break and entities: words, author, date, no tags
+plain = appmod._tweet_plain('<blockquote class="twitter-tweet"><p lang="en" dir="ltr">Sources: Michigan &amp; DeBoer are talking.<br>More: '
+                            '<a href="https://t.co/abc">https://t.co/abc</a></p>&mdash; Pete Thamel (@PeteThamel) '
+                            '<a href="https://twitter.com/PeteThamel/status/1?ref_src=twsrc%5Etfw">December 7, 2026</a></blockquote>')
+if plain != "Sources: Michigan & DeBoer are talking.\nMore: https://t.co/abc\n\u2014 Pete Thamel (@PeteThamel), December 7, 2026":
+    fails.append("the tweet's words came out wrong: %r" % plain)
+if appmod._tweet_plain(None) is not None or appmod._tweet_plain("<div>nothing</div>") is not None:
+    fails.append("no tweet should give nothing")
 if asked != ["https://x.com/PeteThamel/status/2129588049143021900"]:   # the bare address, no tracking tail
     fails.append("X was asked wrongly: %r" % asked)
 # the same tweet again, by another member: answered from memory, X not asked twice
@@ -130,6 +138,24 @@ nikos_admin.post("/chat/clear")
 if ken.get("/chat/messages?since=0").get_json()["embeds"]:
     fails.append("the clear left embeds behind")
 appmod.OEMBED = None
+# the slow part (roster, votes, voice, tweets) is sent once and then only when it changes
+r = ken.get("/chat/messages?since=0").get_json()
+if "names" not in r or not r.get("slow"):
+    fails.append("a first ask did not carry the roster and its tag: %r" % sorted(r))
+r2 = ken.get("/chat/messages?since=0&have=%s" % r["slow"]).get_json()
+if "names" in r2 or "polls" in r2 or "voice" in r2 or "embeds" in r2 or r2["online"] != r["online"] or r2["slow"] != r["slow"]:
+    fails.append("an unchanged roster was sent again: %r" % sorted(r2))
+if not r2["messages"]:
+    fails.append("the lean answer lost the messages")
+time.sleep(1.1)
+rich.post("/chat/send", data={"text": "a new line, same room"})
+r3 = ken.get("/chat/messages?since=%d&have=%s" % (r2["messages"][-1]["id"], r["slow"])).get_json()
+if "names" in r3 or [m["text"] for m in r3["messages"]] != ["a new line, same room"]:
+    fails.append("a new line dragged the roster along: %r" % sorted(r3))
+client("Ghost").get("/chat/messages?since=0")   # a new face
+r4 = ken.get("/chat/messages?since=0&have=%s" % r["slow"]).get_json()
+if "Ghost" not in r4.get("names", []) or r4["slow"] == r["slow"]:
+    fails.append("a new face did not bring the roster: %r" % sorted(r4))
 # the heartbeat still happened on a 304: Ken is still in the room's count
 if "Ken" not in rich.get("/chat/messages?since=%d" % last_id).get_json()["names"]:
     fails.append("a 304 dropped the asker's presence")
