@@ -19,7 +19,7 @@ with appmod.app.app_context():
     appmod.set_setting("chat_min_posts", "0")   # the room, not the gate, is under test
     appmod.set_setting("chat_min_days", "0")
     db = appmod.get_db()
-    for h in ("Ken", "Rich"):
+    for h in ("Ken", "Rich", "Nikos"):
         db.execute("INSERT INTO users (handle, password_hash, created_at) VALUES (?, ?, ?)",
                    (h, generate_password_hash("pw"), appmod.now_utc_iso()))
     db.commit()
@@ -65,6 +65,33 @@ if sorted(d["names"]) != ["Ken", "Rich"] or d["online"] != 2:
     fails.append("presence is off: %r" % d)
 if ken.get("/chat/messages?since=%d" % d["messages"][-1]["id"]).get_json()["messages"]:
     fails.append("since= did not filter")
+# nothing new: a tab that sends the answer's tag back gets a 304 with no body
+r1 = ken.get("/chat/messages?since=%d" % d["messages"][-1]["id"])
+tag = r1.headers.get("ETag")
+if not tag or r1.headers.get("Cache-Control") != "no-store":
+    fails.append("the poll answer carries no tag: %r" % dict(r1.headers))
+r2 = ken.get("/chat/messages?since=%d" % d["messages"][-1]["id"], headers={"If-None-Match": tag})
+if r2.status_code != 304 or r2.data:
+    fails.append("an unchanged room was sent again: %d %r" % (r2.status_code, r2.data[:60]))
+# someone arrives: the names change, so the picture is sent
+client("Nikos").get("/chat/messages?since=0")
+r3 = ken.get("/chat/messages?since=%d" % d["messages"][-1]["id"], headers={"If-None-Match": tag})
+if r3.status_code != 200 or r3.headers.get("ETag") == tag or "Nikos" not in r3.get_json()["names"]:
+    fails.append("a new face in the room did not change the answer: %d" % r3.status_code)
+tag = r3.headers.get("ETag")
+# a new message: sent, with a new tag; the next ask with the new tag is a 304 again
+client("Nikos").post("/chat/send", data={"text": "anyone there"})   # Rich is inside his one-a-second
+r4 = ken.get("/chat/messages?since=%d" % d["messages"][-1]["id"], headers={"If-None-Match": tag})
+if r4.status_code != 200 or not r4.get_json()["messages"]:
+    fails.append("a new message was held back by the tag: %d" % r4.status_code)
+last_id = r4.get_json()["messages"][-1]["id"]
+r5 = ken.get("/chat/messages?since=%d" % last_id)
+r6 = ken.get("/chat/messages?since=%d" % last_id, headers={"If-None-Match": r5.headers.get("ETag")})
+if r6.status_code != 304:
+    fails.append("the room did not settle back to 304 after a message")
+# the heartbeat still happened on a 304: Ken is still in the room's count
+if "Ken" not in rich.get("/chat/messages?since=%d" % last_id).get_json()["names"]:
+    fails.append("a 304 dropped the asker's presence")
 if ken.post("/chat/send", data={"text": "too fast"}).get_json().get("error") != "slow down":
     fails.append("the one-a-second limit is gone")
 if appmod.app.test_client().get("/chat").status_code == 200:

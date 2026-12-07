@@ -215,12 +215,24 @@
   document.getElementById("chat-roster").addEventListener("click", tapName);
 
   var polling = false;
+  var tag = null, lastPicture = null;   // the last answer's tag, and its voice picture
   function poll() {
     if (polling) return;   // overlapping polls double-drew messages
     polling = true;
-    fetch("/chat/messages?since=" + lastId)
-      .then(function (r) { return r.json(); })
+    fetch("/chat/messages?since=" + lastId, { cache: "no-store", headers: tag ? { "If-None-Match": tag } : {} })
+      .then(function (r) {
+        if (r.status === 304) {
+          // nothing new: the voice side still gets its tick, so a dead
+          // connection of its own is noticed on a quiet room
+          if (window.chatVoice && lastPicture) window.chatVoice(lastPicture);
+          return null;
+        }
+        tag = r.headers.get("ETag");
+        return r.json();
+      })
       .then(function (d) {
+        if (!d) return;
+        lastPicture = d.voice;
         if (epoch !== null && d.epoch !== epoch) { box.textContent = ""; }
         epoch = d.epoch;
         var stick = nearBottom();

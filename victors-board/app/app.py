@@ -2654,8 +2654,19 @@ def chat_messages():
                  for m in CHAT_MESSAGES if "poll" in m}
         epoch = CHAT_EPOCH[0]
         voice = voice_state(user["id"], now)
-    return {"messages": msgs, "online": len(names), "names": names,
-            "epoch": epoch, "polls": polls, "voice": voice}
+    # Every open tab asks every two seconds, and most of the time nothing
+    # has changed. The answer carries a tag of its own content; a tab that
+    # sends the tag back gets a 304 with no body instead of the whole
+    # picture again. The heartbeat above still happened. This was the
+    # largest line on the host's bandwidth meter.
+    payload = {"messages": msgs, "online": len(names), "names": names,
+               "epoch": epoch, "polls": polls, "voice": voice}
+    body = json.dumps(payload, sort_keys=True, separators=(",", ":"))
+    tag = '"%s"' % hashlib.sha1(body.encode()).hexdigest()[:16]
+    headers = {"ETag": tag, "Cache-Control": "no-store"}
+    if request.headers.get("If-None-Match") == tag:
+        return "", 304, headers
+    return app.response_class(body, mimetype="application/json", headers=headers)
 
 
 # ------------------------------------------------------------ live voice
