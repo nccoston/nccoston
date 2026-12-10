@@ -271,12 +271,12 @@
       .then(function (d) {
         if (!d) return;
         // the slow part comes only when it changed; otherwise use what we hold
-        if (d.names !== undefined) {
-          slowPart = { names: d.names, polls: d.polls, voice: d.voice, embeds: d.embeds };
-          slowTag = d.slow;
-        } else if (slowPart) {
-          d.names = slowPart.names; d.polls = slowPart.polls; d.voice = slowPart.voice; d.embeds = slowPart.embeds;
-        }
+        // each part (roster, voice, votes, tweets) comes only when it changed
+        slowPart = slowPart || {};
+        ["names", "voice", "polls", "embeds"].forEach(function (k) {
+          if (d[k] !== undefined) slowPart[k] = d[k]; else d[k] = slowPart[k];
+        });
+        slowTag = d.slow;
         lastPicture = d.voice;
         if (epoch !== null && d.epoch !== epoch) { box.textContent = ""; }
         epoch = d.epoch;

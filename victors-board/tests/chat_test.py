@@ -156,6 +156,30 @@ client("Ghost").get("/chat/messages?since=0")   # a new face
 r4 = ken.get("/chat/messages?since=0&have=%s" % r["slow"]).get_json()
 if "Ghost" not in r4.get("names", []) or r4["slow"] == r["slow"]:
     fails.append("a new face did not bring the roster: %r" % sorted(r4))
+# the parts travel apart: a new face brings the roster and nothing else
+if "voice" in r4 or "polls" in r4 or "embeds" in r4 or len(r4["slow"].split(".")) != 4:
+    fails.append("the roster dragged the other parts along: %r" % sorted(r4))
+# a changed vote brings the votes and not the roster
+time.sleep(1.1); ken.post("/chat/send", data={"text": "/poll Dickert? Yes, No"})
+pr = ken.get("/chat/messages?since=0").get_json()
+pid2 = [m["id"] for m in pr["messages"] if "poll" in m][-1]
+rich.post("/chat/vote", data={"id": pid2, "option": 0})
+r6 = ken.get("/chat/messages?since=%d&have=%s" % (pr["messages"][-1]["id"], pr["slow"])).get_json()
+if "polls" not in r6 or "names" in r6 or "voice" in r6:
+    fails.append("a vote did not travel alone: %r" % sorted(r6))
+with appmod.CHAT_LOCK:   # leave the room as the poll tests below expect it
+    for m in [m for m in appmod.CHAT_MESSAGES if m["id"] == pid2]:
+        appmod.CHAT_MESSAGES.remove(m)
+# a tab from the old page, holding one tag, still gets everything
+r7 = ken.get("/chat/messages?since=0&have=abcdef123456").get_json()
+if not all(k in r7 for k in ("names", "voice", "polls", "embeds")):
+    fails.append("an old tab was left without the full picture: %r" % sorted(r7))
+# ids start from the clock: a tab that lived through a restart, asking since its last id, hears the room
+first = min(m["id"] for m in r7["messages"])
+if first < 1_700_000_000:
+    fails.append("message ids still start small: %d" % first)
+if not ken.get("/chat/messages?since=16717").get_json()["messages"]:
+    fails.append("a tab from before a restart would hear nothing")
 # a tab out of sight asks once a minute: its member stays in the room, steady, and the roster's tag with it
 with appmod.CHAT_LOCK:
     uid, (handle, t) = next((u, v) for u, v in appmod.CHAT_PRESENCE.items() if v[0] == "Ghost")

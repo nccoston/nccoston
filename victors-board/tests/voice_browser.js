@@ -265,12 +265,12 @@ const FAKE_RTC = `
   const nikos2 = await page(390, 844);
   await login(nikos2, "Nikos");
   await nikos2.evaluate(() => { window.__stats = { packets: 100, level: 0.4 }; });
-  await nikos2.goto(BASE + "/chat?voice=talk"); await tick(nikos2, 4000);
+  await nikos2.goto(BASE + "/chat?voice=talk", { waitUntil: "domcontentloaded" }); await tick(nikos2, 4000);
   await is(nikos2, "· 🎙 Live · Mute · Sound off · Leave 🎙 Nikos", "the admin's one-touch launch did not land talking");
   ok((await nikos2.evaluate(() => window.__wake.requests)) >= 1, "the launch did not keep the screen on");
   const ken2 = await page(390, 844);
   await login(ken2, "Ken");
-  await ken2.goto(BASE + "/chat?voice=listen"); await tick(ken2, 4000);
+  await ken2.goto(BASE + "/chat?voice=listen", { waitUntil: "domcontentloaded" });   // a stand-in stream with no sound can hold the load event forever await tick(ken2, 4000);
   ok(/^· 🎧 Listening · Talk · Sound off · Leave 🎙 Nikos tap anywhere to hear$/.test(await words(ken2)), "a member's listen launch did not join, or an untouched phone was not told to tap: " + await words(ken2));
   ok((await sounds(ken2)) === 1 && (await ken2.locator("#voice-sounds audio[data-blocked]").count()) === 1, "the listen launch does not hold the talker's sound, blocked until a tap");
   await ken2.click("#chat-messages"); await tick(ken2, 300);

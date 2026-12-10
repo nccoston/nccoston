@@ -2678,7 +2678,12 @@ def sru_check():
 CHAT_MAX_MESSAGES = 200
 CHAT_LOCK = threading.Lock()
 CHAT_MESSAGES = deque(maxlen=CHAT_MAX_MESSAGES)
-CHAT_NEXT_ID = [1]
+# Message ids start from the clock, not from 1, so they never go backwards
+# across a restart. A tab that was open through a deploy asks for "since"
+# the last id it drew; when ids restarted at 1 that tab heard nothing more
+# until it was reloaded (a third of the room, the night of the Dickert
+# deploy). Starting above every earlier id, the room just carries on.
+CHAT_NEXT_ID = [int(time.time())]
 CHAT_EPOCH = [1]      # bumped when an admin clears the room; clients wipe on change
 CHAT_LAST_SEND = {}   # user_id -> monotonic time of last message (rate limit)
 CHAT_PRESENCE = {}    # user_id -> (handle, monotonic time of last poll)
@@ -2689,6 +2694,7 @@ CHAT_PRESENCE = {}    # user_id -> (handle, monotonic time of last poll)
 # on nearly every ask: every answer was a full one. Ninety seconds holds
 # a once-a-minute tab steady.
 CHAT_HERE = 90
+SLOW_PARTS = ("names", "voice", "polls", "embeds")   # what rides the poll only when it changes
 # A tweet link in the room unfolds into the tweet's words, in plain text:
 # what it says, who said it, when. The board asks X's embed service once
 # per tweet, in the background, takes the words out of the answer, and
@@ -2791,11 +2797,17 @@ def chat_messages():
     # with every new line. The slow-moving part (who's here, votes, voice,
     # unfolded tweets) carries a tag of its own: a tab that says which one
     # it holds ("have=") gets it again only when it has changed.
-    slow = {"names": names, "polls": polls, "voice": voice, "embeds": embeds}
-    slow_tag = hashlib.sha1(json.dumps(slow, sort_keys=True, separators=(",", ":")).encode()).hexdigest()[:12]
-    payload = {"messages": msgs, "online": len(names), "epoch": epoch, "slow": slow_tag}
-    if request.args.get("have") != slow_tag:
-        payload.update(slow)
+    # Each slow part has its own tag, so someone stepping into voice sends
+    # the small voice picture to the room and not the whole roster with it.
+    # "have" is the four tags a tab holds, in SLOW_PARTS order, dot-joined.
+    slow = {"names": names, "voice": voice, "polls": polls, "embeds": embeds}
+    tags = [hashlib.sha1(json.dumps(slow[k], sort_keys=True, separators=(",", ":")).encode()).hexdigest()[:8]
+            for k in SLOW_PARTS]
+    held = (request.args.get("have") or "").split(".")
+    payload = {"messages": msgs, "online": len(names), "epoch": epoch, "slow": ".".join(tags)}
+    for i, k in enumerate(SLOW_PARTS):
+        if len(held) != len(SLOW_PARTS) or held[i] != tags[i]:
+            payload[k] = slow[k]
     body = json.dumps(payload, sort_keys=True, separators=(",", ":"))
     raw = hashlib.sha1(body.encode()).hexdigest()[:16]
     headers = {"ETag": '"%s"' % raw, "Cache-Control": "no-store"}

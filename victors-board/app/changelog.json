@@ -1,6 +1,10 @@
 [
  {
   "day": "2026-12-10",
+  "what": "Chat: the room survives a restart, and each slow part travels alone"
+ },
+ {
+  "day": "2026-12-10",
   "what": "The front page for logged-out readers is built once and shared for ten seconds"
  },
  {
