@@ -968,11 +968,69 @@ def count_traffic():
 
 # -------------------------------------------------------------------- pages
 
+# The front page for a reader who isn't logged in is the same page for
+# every such reader, and it is the heaviest thing the board builds: five
+# hundred lines, a fifth of a second of the one processor. On a news day
+# they arrive faster than that (the night Dickert was hired, half of all
+# requests waited nine seconds). So that page is built once and handed to
+# everyone who asks in the next few seconds. While a fresh one is being
+# built the last one keeps going out, so a burst never queues behind the
+# build. Members get their own page, read marks and all, as before.
+# ANON_PAGE_TTL is the seconds a built page is good for; the host sets it.
+# Unset anywhere else (tests, a laptop) there is no cache at all.
+ANON_TTL = float(os.environ.get("ANON_PAGE_TTL") or (10 if os.environ.get("RENDER") else 0))
+_anon_pages = {}        # (board, page) -> (built at, html, tag)
+_anon_busy = set()      # keys being rebuilt right now
+_anon_lock = threading.Lock()
+
+
+def _tag_matches(tag):
+    """Whether the asker already holds this tag, in any wrapping a proxy
+    gave it (weak, quoted, one of several)."""
+    sent = {t.strip().removeprefix("W/").strip('"')
+            for t in request.headers.get("If-None-Match", "").split(",")}
+    return tag in sent
+
+
 @app.route("/", defaults={"board_name": "main"})
 @app.route("/scores", defaults={"board_name": "scores"})
 @app.route("/cards", defaults={"board_name": "cards"})
 def index(board_name):
     page = max(1, request.args.get("page", 1, type=int))
+    key = None
+    if ANON_TTL > 0 and session.get("user_id") is None and not session.get("_flashes"):
+        key = (board_name, page)
+        now = time.monotonic()
+        with _anon_lock:
+            hit = _anon_pages.get(key)
+            if hit and (now - hit[0] < ANON_TTL or key in _anon_busy):
+                return _anon_answer(hit)
+            _anon_busy.add(key)
+    try:
+        html = _index_page(board_name, page)
+    finally:
+        if key:
+            with _anon_lock:
+                _anon_busy.discard(key)
+    if not key:
+        return html
+    hit = (time.monotonic(), html, hashlib.sha1(html.encode()).hexdigest()[:16])
+    with _anon_lock:
+        _anon_pages[key] = hit
+        while len(_anon_pages) > 300:       # deep pages a crawler walked
+            _anon_pages.pop(min(_anon_pages, key=lambda k: _anon_pages[k][0]))
+    return _anon_answer(hit)
+
+
+def _anon_answer(hit):
+    """The built page, or a 304 with no body for a reader who holds it."""
+    headers = {"ETag": '"%s"' % hit[2], "Cache-Control": "no-cache"}
+    if _tag_matches(hit[2]):
+        return "", 304, headers
+    return app.response_class(hit[1], mimetype="text/html", headers=headers)
+
+
+def _index_page(board_name, page):
     db = get_db()
     total_roots = db.execute(
         "SELECT COUNT(*) c FROM messages WHERE parent_id IS NULL AND board = ?" + hidden(),
