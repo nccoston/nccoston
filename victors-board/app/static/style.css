@@ -557,6 +557,9 @@ body.seal-bg::before {
   #chat-roster-names div { display: inline; margin: 0; }
   #chat-roster-names div:not(:last-child)::after { content: ", "; }
 }
+.chat-shut { text-align: center; padding: 12px 0 28px; }
+.chat-shut img { width: min(62vmin, 440px); height: auto; display: block; margin: 0 auto 14px; }
+.chat-shut p { font-weight: bold; margin: 0; }
 .chat-msg { margin: 3px 0; word-wrap: break-word; }
 .chat-pic { display: block; margin: 4px 0 6px 12px; }
 .chat-pic img { max-height: 260px; max-width: min(100%, 480px); border-radius: 4px; display: block; }

@@ -2,6 +2,14 @@
 {% block title %}Chat - {{ site_title }}{% endblock %}
 
 {% block content %}
+{% if shut %}
+{# the seal that sits faint behind the room, at full strength while the room is shut #}
+<style>body.seal-bg::before { display: none; }</style>
+<div class="chat-shut">
+  <img src="{{ url_for('static', filename='U-M-seal.svg') }}" alt="">
+  <p>Chat is closed.</p>
+</div>
+{% else %}
 <div class="message-box">
   <h2>Chat</h2>
   <p>The room opens after
@@ -29,4 +37,5 @@
     {%- else %}<a href="{{ url_for('post') }}">start a thread</a>{% endif %}
     about who you are, and an admin will let you in.</p>
 </div>
+{% endif %}
 {% endblock %}

@@ -6,7 +6,10 @@
   <p class="byline"><a class="chat-back" href="{{ url_for('index', board_name='main') }}">&lsaquo; board</a> <b>Chat</b> <span id="chat-online" role="button" tabindex="0"></span>
     {%- if voice %}<span id="voice" data-ice='{{ ice | tojson }}'{% if user['is_admin'] %} data-admin="1"{% endif %}></span>{% endif %}
     {%- if user and user['is_admin'] %} &middot;
-    <a href="#" id="chat-clear" class="hint">clear the room</a>{% endif %}</p>
+    <a href="#" id="chat-clear" class="hint">clear the room</a> &middot;
+    <span id="chat-hours" class="hint">{{ 'closed' if not chat_open else ('open till ' ~ chat_till if chat_till else 'always open') }}:
+      <a href="#" data-hours="1">1h</a> <a href="#" data-hours="3">3h</a> <a href="#" data-hours="8">8h</a>
+      <a href="#" data-hours="always">always</a> <a href="#" data-hours="0">close</a></span>{% endif %}</p>
   <div class="chat-flex" id="chat-flex">
     <div class="chat-main">
       <div id="chat-messages"></div>
@@ -259,6 +262,8 @@
     fetch("/chat/messages?since=" + lastId + (slowTag ? "&have=" + slowTag : ""),
           { cache: "no-store", headers: tag ? { "If-None-Match": tag } : {} })
       .then(function (r) {
+        // the room shut (its hours ran out, or an admin shut it): the page says so
+        if (r.status === 403) { location.reload(); return null; }
         if (r.status === 304) {
           // nothing new: the voice side still gets its tick, so a dead
           // connection of its own is noticed on a quiet room
@@ -334,6 +339,20 @@
       });
   });
 
+  // an admin sets the room's hours from the room
+  var hours = document.getElementById("chat-hours");
+  if (hours) {
+    hours.addEventListener("click", function (e) {
+      var a = e.target.closest("a[data-hours]");
+      if (!a) return;
+      e.preventDefault();
+      var h = a.getAttribute("data-hours");
+      if (h === "0" && !confirm("Close chat for everyone? The room is wiped.")) return;
+      var body = new FormData();
+      body.append("hours", h);
+      fetch("/admin/chat/hours", { method: "POST", body: body }).then(function () { location.reload(); });
+    });
+  }
   var clearLink = document.getElementById("chat-clear");
   if (clearLink) {
     clearLink.addEventListener("click", function (e) {

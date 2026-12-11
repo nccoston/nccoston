@@ -129,6 +129,8 @@ DEFAULT_SETTINGS = {
     # the intro megathread, by message number: newcomers reply in it before
     # an admin lets them in. Blank, and the page says to start a thread.
     "chat_intro_id": "",
+    # when the room is open: "always", a UTC time it closes at, or "" for closed
+    "chat_open_until": "always",
     # one question per line: the question, then every accepted answer,
     # separated by |. Blank means no quiz; the count and the admins remain.
     "chat_lore": "Who was the Indiana guy who hosted an old version of the board? | Peegs",
@@ -363,12 +365,67 @@ LORE_MAX = 5               # wrong answers an hour before the quiz waits
 LORE_WINDOW = 3600
 
 
+# The room keeps hours. An admin opens it for a stretch (an hour, an
+# evening, always) and it shuts itself when the stretch is up; shut, it is
+# gone: the lines, the tweets, the voice room. The board asked for this
+# the night Dickert was hired ("kill it full time, but open it for select
+# periods"). Admins can always walk in, which is how it gets opened.
+CHAT_WAS_OPEN = [None]
+
+
+def chat_until():
+    """None when the room is shut; "always"; or the time it shuts."""
+    v = (get_setting("chat_open_until") or "").strip()
+    if v == "always":
+        return "always"
+    try:
+        t = datetime.fromisoformat(v)
+    except ValueError:
+        return None
+    if t.tzinfo is None:
+        t = t.replace(tzinfo=timezone.utc)
+    return t if datetime.now(timezone.utc) < t else None
+
+
+def chat_till_words(until):
+    """'11:00 PM' (or 'Sat 11:00 PM' when it isn't today) for a closing time."""
+    if until in (None, "always"):
+        return None
+    local = until.astimezone(BOARD_TZ)
+    today = datetime.now(timezone.utc).astimezone(BOARD_TZ).date()
+    return local.strftime("%-I:%M %p" if local.date() == today else "%a %-I:%M %p")
+
+
+def chat_empty():
+    """Shut means gone: every line, every unfolded tweet, the voice room."""
+    with CHAT_LOCK:
+        CHAT_MESSAGES.clear()
+        CHAT_EMBEDS.clear()
+        CHAT_EPOCH[0] += 1
+        VOICE_PEERS.clear()
+        VOICE_OPEN["on"] = False
+        VOICE_EPOCH[0] += 1
+
+
+def chat_is_open():
+    """Whether the room is open now; empties it once as it shuts."""
+    is_open = chat_until() is not None
+    if CHAT_WAS_OPEN[0] and not is_open:
+        chat_empty()
+    CHAT_WAS_OPEN[0] = is_open
+    return is_open
+
+
 def chat_required(f):
-    """Logged in, and enough of a poster for the room. The page itself says
-    how far off they are; the JSON routes just refuse."""
+    """Logged in, the room open, and enough of a poster for it. The page
+    itself says how far off they are; the JSON routes just refuse."""
     @wraps(f)
     @login_required
     def wrapper(*args, **kwargs):
+        if not chat_is_open() and not current_user()["is_admin"]:
+            if request.path == "/chat":
+                return render_template("chat_closed.html", shut=True), 403
+            return {"closed": True}, 403
         short = chat_short(current_user())
         if short:
             if request.path == "/chat":
@@ -737,6 +794,8 @@ def inject_globals():
         "tickets_name": TICKETS_NAME,
         "crosspost_on": crosspost.enabled(),
         "crosspost_name": crosspost.NAME,
+        "chat_open": chat_until() is not None,
+        "chat_till": chat_till_words(chat_until()),
     }
 
 
@@ -3291,6 +3350,30 @@ def chat_vote():
             poll["votes"].pop(user["handle"], None)
             poll["votes"][user["handle"]] = choice
     return {"ok": True}
+
+
+@app.route("/admin/chat/hours", methods=["POST"])
+@admin_required
+def chat_hours():
+    """Open the room for a stretch, for good, or shut it now."""
+    hours = (request.form.get("hours") or "").strip()
+    if hours == "always":
+        set_setting("chat_open_until", "always")
+    elif hours == "0":
+        set_setting("chat_open_until", "")
+        chat_empty()
+        CHAT_WAS_OPEN[0] = False
+    else:
+        try:
+            h = float(hours)
+        except ValueError:
+            abort(400)
+        if not 0 < h <= 72:
+            abort(400)
+        until = datetime.now(timezone.utc) + timedelta(hours=h)
+        set_setting("chat_open_until", until.replace(tzinfo=None).isoformat(timespec="seconds"))
+    get_db().commit()
+    return {"ok": True, "until": chat_till_words(chat_until())}
 
 
 @app.route("/chat/clear", methods=["POST"])
