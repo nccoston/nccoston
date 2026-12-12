@@ -1,0 +1,163 @@
+/* The board as it would have looked on a free home page in 1995. Loaded only
+   for a visitor who found /1995; every rule is scoped to that theme, so
+   picking Light or Dark in Settings switches it all off at once. */
+
+.y95 { display: none; }
+
+:root[data-theme="1995"] {
+  --bg: #000080;
+  --text: #ffff00;
+  --link: #00ffff;
+  --link-visited: #ff66ff;
+  --muted: #ffffff;
+  --hint: #00ff00;
+  --faint: #c0c0c0;
+  --border: #c0c0c0;
+  --table-border: #c0c0c0;
+  --flash-bg: #800000;
+  --flash-border: #ff0000;
+  --success-bg: #006000;
+  --success-border: #00ff00;
+  --input-bg: #ffffff;
+}
+:root[data-theme="1995"] body {
+  /* no bare "cursive" at the end: on Android that is a script face nobody can read */
+  font-family: "Comic Sans MS", "Comic Sans", "Chalkboard SE", casual, "Times New Roman", serif;
+  font-size: 14px;
+  background-color: #000;
+  /* a starfield, tiled */
+  background-image:
+    radial-gradient(1.5px 1.5px at 14px 22px, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 61px 9px, #ff0 50%, transparent 51%),
+    radial-gradient(2px 2px at 96px 70px, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 38px 88px, #0ff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 118px 41px, #f6f 50%, transparent 51%),
+    radial-gradient(1px 1px at 77px 122px, #fff 50%, transparent 51%);
+  background-size: 140px 140px;
+}
+:root[data-theme="1995"] ::selection { background: #ff00ff; color: #ffff00; }
+:root[data-theme="1995"] a { text-decoration: underline; }
+:root[data-theme="1995"] a:hover { background: #ff0000; color: #ffff00; }
+
+:root[data-theme="1995"] .board-title {
+  font-family: "Times New Roman", Times, serif;
+  font-size: 42px;
+  font-style: italic;
+  letter-spacing: 2px;
+  text-shadow: 3px 3px 0 #ff0000, 6px 6px 0 #000;
+  animation: y95-hue 3s linear infinite;
+}
+:root[data-theme="1995"] .board-title a { color: #ffcb05; }
+:root[data-theme="1995"] .header-block,
+:root[data-theme="1995"] .message-box {
+  border: 5px ridge #c0c0c0;
+  background: #000080;
+  padding: 8px 10px;
+}
+:root[data-theme="1995"] .links-row,
+:root[data-theme="1995"] .nav-row,
+:root[data-theme="1995"] .page-row {
+  font-family: "Times New Roman", Times, serif;
+  font-size: 16px;
+  font-weight: bold;
+}
+:root[data-theme="1995"] .thread-list > li:nth-child(-n+3)::before {
+  content: "NEW!";
+  font: bold 11px Arial, Helvetica, sans-serif;
+  color: #ff0000;
+  background: #ffff00;
+  padding: 0 3px;
+  margin-right: 5px;
+  animation: y95-blink 1s steps(2, start) infinite;
+}
+:root[data-theme="1995"] button,
+:root[data-theme="1995"] .inline-form button {
+  font-family: "MS Sans Serif", Arial, Helvetica, sans-serif;
+  background: #c0c0c0;
+  color: #000;
+  border: 2px outset #fff;
+  border-radius: 0;
+  font-weight: normal;
+}
+:root[data-theme="1995"] input[type="text"],
+:root[data-theme="1995"] input[type="password"],
+:root[data-theme="1995"] textarea,
+:root[data-theme="1995"] select {
+  font-family: "Courier New", Courier, monospace;
+  background: #fff;
+  color: #000;
+  border: 2px inset #c0c0c0;
+  border-radius: 0;
+}
+:root[data-theme="1995"] .footer { color: #c0c0c0; }
+:root[data-theme="1995"] body.seal-bg::before { display: none; }
+
+/* --- the chrome the theme adds around the page --- */
+:root[data-theme="1995"] .y95 { display: block; text-align: center; }
+:root[data-theme="1995"] .y95 marquee {
+  font-family: "Times New Roman", Times, serif;
+  font-size: 18px;
+  font-weight: bold;
+  color: #00ff00;
+  background: #000;
+  border: 3px inset #c0c0c0;
+  padding: 3px 0;
+}
+:root[data-theme="1995"] .y95-stripe {
+  height: 14px;
+  background: repeating-linear-gradient(-45deg, #000 0 14px, #ffcc00 14px 28px);
+}
+:root[data-theme="1995"] .y95-sign {
+  font: bold 15px "Arial Black", Arial, Helvetica, sans-serif;
+  color: #000;
+  background: #ffcc00;
+  letter-spacing: 1px;
+  padding: 2px 0;
+}
+/* the dance, shoulder to shoulder across the page */
+:root[data-theme="1995"] .y95-line {
+  height: 213px;
+  background: #000 url("1995-dance.gif") repeat-x center top;
+  image-rendering: pixelated;
+}
+:root[data-theme="1995"] body.chat-page .y95-line,
+:root[data-theme="1995"] body.chat-page .y95-stripe,
+:root[data-theme="1995"] body.chat-page .y95-sign,
+:root[data-theme="1995"] body.chat-page .y95-bottom { display: none; }
+:root[data-theme="1995"] .y95 p { margin: 8px 0; }
+:root[data-theme="1995"] .y95-blink { animation: y95-blink 1s steps(2, start) infinite; }
+:root[data-theme="1995"] .y95-hot { color: #ff0000; background: #ffff00; font-weight: bold; padding: 0 4px; }
+:root[data-theme="1995"] .y95-rainbow {
+  height: 8px;
+  margin: 18px 0 10px;
+  background: linear-gradient(90deg, #f00, #f80, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
+  background-size: 200% 100%;
+  animation: y95-slide 2s linear infinite;
+}
+:root[data-theme="1995"] .y95-counter {
+  font: bold 20px "Courier New", Courier, monospace;
+  letter-spacing: 4px;
+  color: #00ff00;
+  background: #000;
+  border: 3px inset #c0c0c0;
+  padding: 1px 6px;
+}
+:root[data-theme="1995"] .y95-badges span {
+  display: inline-block;
+  font: bold 10px Arial, Helvetica, sans-serif;
+  color: #000;
+  background: #c0c0c0;
+  border: 2px outset #fff;
+  padding: 3px 6px;
+  margin: 2px;
+}
+:root[data-theme="1995"] .y95-solo { image-rendering: pixelated; border: 4px ridge #c0c0c0; }
+:root[data-theme="1995"] .y95-bottom { font-family: "Times New Roman", Times, serif; font-size: 15px; }
+
+@keyframes y95-blink { to { visibility: hidden; } }
+@keyframes y95-hue { to { filter: hue-rotate(360deg); } }
+@keyframes y95-slide { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) {
+  :root[data-theme="1995"] .board-title, :root[data-theme="1995"] .y95-blink,
+  :root[data-theme="1995"] .y95-rainbow, :root[data-theme="1995"] .thread-list > li::before { animation: none; }
+}

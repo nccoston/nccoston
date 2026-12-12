@@ -11,7 +11,7 @@
       window.matchMedia("(prefers-color-scheme: dark)").matches) {
     saved = "dark";
   }
-  if (saved === "dark" || saved === "goblue") {
+  if (saved === "dark" || saved === "goblue" || saved === "1995") {
     document.documentElement.dataset.theme = saved;
   }
   var ts = localStorage.getItem("textsize");
@@ -29,6 +29,13 @@
 <link rel="alternate" type="application/rss+xml" title="{{ site_title }} RSS"
       href="{{ url_for('rss') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<script>
+// the fourth theme, for whoever finds /1995: its files load only then
+if (document.documentElement.dataset.theme === "1995") {
+  document.write('<link rel="stylesheet" href="{{ url_for('static', filename='1995.css') }}">' +
+                 '<script defer src="{{ url_for('static', filename='1995.js') }}"><\/script>');
+}
+</script>
 </head>
 <body{% if request.path == '/chat' %} class="seal-bg chat-page"{% endif %}>
 <div class="header-block">{{ header_html | safe }}

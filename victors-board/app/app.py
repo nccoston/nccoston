@@ -3400,6 +3400,26 @@ def chat_clear():
     return {"ok": True}
 
 
+@app.route("/1995")
+def y1995():
+    """The switch for the fourth theme: the board as a free home page of
+    1995. The theme lives in the browser like the others, so this page only
+    flips it there and goes home; a second visit puts back what was before."""
+    return ("""<!doctype html><meta charset="utf-8"><title>1995</title><script>
+try {
+  var t = localStorage.getItem("theme");
+  if (t === "1995") {
+    var was = localStorage.getItem("theme_before");
+    if (was) localStorage.setItem("theme", was); else localStorage.removeItem("theme");
+  } else {
+    if (t) localStorage.setItem("theme_before", t); else localStorage.removeItem("theme_before");
+    localStorage.setItem("theme", "1995");
+  }
+} catch (e) {}
+location.replace("/");
+</script>""", 200, {"Cache-Control": "no-store"})
+
+
 @app.route("/links")
 def links_page():
     """The must-know list, each site called for what it says right now.
