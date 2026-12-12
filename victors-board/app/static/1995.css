@@ -161,3 +161,115 @@
   :root[data-theme="1995"] .board-title, :root[data-theme="1995"] .y95-blink,
   :root[data-theme="1995"] .y95-rainbow, :root[data-theme="1995"] .thread-list > li::before { animation: none; }
 }
+
+/* --- worse ---------------------------------------------------------------- */
+:root[data-theme="1995"] body { cursor: crosshair; }
+/* the dance down both sides of a wide screen; on a phone, one in the corner that never leaves */
+@media (min-width: 820px) {
+  :root[data-theme="1995"] body:not(.chat-page) { padding: 0 128px; }
+  :root[data-theme="1995"] body:not(.chat-page)::before,
+  :root[data-theme="1995"] body:not(.chat-page)::after {
+    content: "";
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    width: 120px;
+    background: url("1995-dance.gif") repeat-y;
+    image-rendering: pixelated;
+    pointer-events: none;
+  }
+  :root[data-theme="1995"] body:not(.chat-page)::before { left: 0; }
+  :root[data-theme="1995"] body:not(.chat-page)::after { right: 0; transform: scaleX(-1); }
+  :root[data-theme="1995"] .y95-corner { display: none; }
+}
+:root[data-theme="1995"] .y95-corner {
+  position: fixed;
+  right: 2px;
+  bottom: 2px;
+  width: 66px;
+  height: auto;
+  border: 3px ridge #c0c0c0;
+  image-rendering: pixelated;
+  pointer-events: none;
+  z-index: 50;
+}
+:root[data-theme="1995"] body.chat-page .y95-corner { display: none; }
+/* a spinning M either side of the name */
+:root[data-theme="1995"] .board-title::before,
+:root[data-theme="1995"] .board-title::after {
+  content: "";
+  display: inline-block;
+  width: 40px;
+  height: 30px;
+  margin: 0 6px;
+  vertical-align: middle;
+  background: url("blockm-inline.png") center / contain no-repeat;
+  animation: y95-spin 1.4s linear infinite;
+}
+/* every thread a different colour, until it's been read */
+:root[data-theme="1995"] .thread-list > li:nth-child(3n+1) > a:link:not(.read) { color: #00ff00; }
+:root[data-theme="1995"] .thread-list > li:nth-child(3n+2) > a:link:not(.read) { color: #ff9900; }
+:root[data-theme="1995"] .thread-list > li:nth-child(4n) { font-size: 17px; }
+:root[data-theme="1995"] .byline { font-family: "Courier New", Courier, monospace; color: #ffffff; }
+:root[data-theme="1995"] .post-row a {
+  display: inline-block;
+  padding: 4px 12px;
+  border: 4px outset #ff00ff;
+  background: #ff00ff;
+  color: #ffff00;
+  animation: y95-flash 0.8s linear infinite;
+}
+:root[data-theme="1995"] .y95-addr { font: 12px "Courier New", Courier, monospace; color: #c0c0c0; }
+:root[data-theme="1995"] .y95 marquee.y95-bounce { font: bold 26px Impact, "Arial Black", sans-serif; color: #ff0000; text-shadow: 2px 2px 0 #ffff00; border: 0; background: none; }
+:root[data-theme="1995"] .y95-flag { vertical-align: middle; image-rendering: pixelated; }
+/* sparkles after the pointer */
+:root[data-theme="1995"] .y95-spark {
+  position: fixed;
+  z-index: 9999;
+  pointer-events: none;
+  font: bold 18px "Times New Roman", Times, serif;
+  animation: y95-fall 0.7s linear forwards;
+}
+@keyframes y95-spin { to { transform: rotateY(360deg); } }
+@keyframes y95-flash { 0%, 49% { background: #ff00ff; color: #ffff00; border-color: #ff00ff; } 50%, 100% { background: #00ff00; color: #ff0000; border-color: #00ff00; } }
+@keyframes y95-fall { to { transform: translateY(34px) rotate(180deg); opacity: 0; } }
+
+/* --- the left-hand frame: a fixed column of links on a wide screen (Andy's idea) --- */
+:root[data-theme="1995"] .y95-side { display: none; }
+@media (min-width: 820px) {
+  :root[data-theme="1995"] body:not(.chat-page) { padding: 0 128px 0 178px; }
+  :root[data-theme="1995"] body:not(.chat-page)::before { display: none; }
+  :root[data-theme="1995"] .y95-side {
+    display: block;
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 164px;
+    box-sizing: border-box;
+    overflow-y: scroll;
+    padding: 8px 8px 20px;
+    background: #008080;
+    border-right: 6px ridge #c0c0c0;
+    font-family: "Times New Roman", Times, serif;
+    color: #ffff00;
+  }
+  :root[data-theme="1995"] body.chat-page .y95-side { display: none; }
+  :root[data-theme="1995"] .y95-side-head { font: bold italic 22px "Times New Roman", Times, serif; color: #ffff00; text-shadow: 2px 2px 0 #ff0000; margin: 4px 0 8px; }
+  :root[data-theme="1995"] .y95-side ul { list-style: none; margin: 0; padding: 0; }
+  :root[data-theme="1995"] .y95-side li { margin: 6px 0; }
+  :root[data-theme="1995"] .y95-side li a {
+    display: block;
+    font: bold 13px Arial, Helvetica, sans-serif;
+    color: #000080;
+    background: #c0c0c0;
+    border: 3px outset #ffffff;
+    text-decoration: none;
+    padding: 4px 2px;
+  }
+  :root[data-theme="1995"] .y95-side li a:hover { border-style: inset; background: #ffff00; color: #ff0000; }
+  :root[data-theme="1995"] .y95-side li:nth-child(2) a::after { content: " NEW!"; color: #ff0000; font-size: 10px; }
+  :root[data-theme="1995"] .y95-side img { border: 3px ridge #c0c0c0; image-rendering: pixelated; }
+  :root[data-theme="1995"] .y95-side .y95-counter { font-size: 15px; letter-spacing: 2px; }
+  :root[data-theme="1995"] .y95-side small { font: 10px Arial, Helvetica, sans-serif; color: #ffffff; }
+}

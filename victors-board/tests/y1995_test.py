@@ -39,7 +39,7 @@ if not 0 < len(loader) < 500:
     fails.append("the loader weighs %d bytes on every page" % len(loader))
 
 # its files are there, and the picture is small
-for name, kind, cap in (("1995.css", "text/css", 12_000), ("1995.js", "javascript", 6_000),
+for name, kind, cap in (("1995.css", "text/css", 16_000), ("1995.js", "javascript", 9_000),
                         ("1995-dance.gif", "image/gif", 450_000)):
     r = c.get("/static/" + name)
     if r.status_code != 200 or kind not in r.headers.get("Content-Type", "") or len(r.data) > cap:
