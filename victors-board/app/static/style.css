@@ -563,6 +563,12 @@ body.seal-bg::before {
 .chat-shut { text-align: center; padding: 12px 0 28px; }
 .chat-shut img { width: min(62vmin, 440px); height: auto; display: block; margin: 0 auto 14px; }
 .chat-shut p { font-weight: bold; margin: 0; }
+.chat-shut p.chat-asked { font-weight: normal; margin-top: 12px; }
+.chat-ask { display: flex; gap: 6px; justify-content: center; margin-top: 14px; }
+.chat-ask input { flex: 0 1 320px; min-width: 0; }
+.chat-ask button { white-space: nowrap; }
+.chat-asking { color: var(--flash-border); }
+#chat-asks { border-left: 4px solid #FFCB05; padding: 4px 0 4px 10px; margin: 6px 0 8px; }
 .chat-msg { margin: 3px 0; word-wrap: break-word; }
 .chat-pic { display: block; margin: 4px 0 6px 12px; }
 .chat-pic img { max-height: 260px; max-width: min(100%, 480px); border-radius: 4px; display: block; }

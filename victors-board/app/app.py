@@ -407,6 +407,27 @@ def chat_empty():
         VOICE_EPOCH[0] += 1
 
 
+ASK_LIFE = 12 * 3600      # an ask to open the room lapses after this
+ASK_MAX = 140
+
+
+def chat_asks():
+    """Who has asked for the shut room to be opened, oldest first. Kept in
+    the settings table, so an ask outlives a restart."""
+    try:
+        asks = json.loads(get_setting("chat_asks") or "[]")
+    except ValueError:
+        return []
+    cut = time.time() - ASK_LIFE
+    return [dict(a, when=datetime.fromtimestamp(a["at"], BOARD_TZ).strftime("%-I:%M %p"))
+            for a in asks if a.get("at", 0) > cut]
+
+
+def chat_asks_save(asks):
+    set_setting("chat_asks", json.dumps(
+        [{k: a[k] for k in ("uid", "name", "text", "at")} for a in asks]))
+
+
 def chat_is_open():
     """Whether the room is open now; empties it once as it shuts."""
     is_open = chat_until() is not None
@@ -424,7 +445,10 @@ def chat_required(f):
     def wrapper(*args, **kwargs):
         if not chat_is_open() and not current_user()["is_admin"]:
             if request.path == "/chat":
-                return render_template("chat_closed.html", shut=True), 403
+                u = current_user()
+                mine = next((a["text"] for a in chat_asks() if a["uid"] == u["id"]), None)
+                return render_template("chat_closed.html", shut=True, asked=mine,
+                                       can_ask=not chat_short(u)), 403
             return {"closed": True}, 403
         short = chat_short(current_user())
         if short:
@@ -441,6 +465,31 @@ def chat_required(f):
             abort(403)
         return f(*args, **kwargs)
     return wrapper
+
+
+@app.route("/chat/ask", methods=["POST"])
+@login_required
+def chat_ask():
+    """A member the room is open to asks for the shut room to be opened,
+    in a line. One standing ask each; a new one replaces the old."""
+    u = current_user()
+    if chat_is_open():
+        return redirect(url_for("chat"))
+    if chat_short(u):
+        abort(403)
+    text = " ".join((request.form.get("text") or "").split())[:ASK_MAX]
+    if text:
+        asks = [a for a in chat_asks() if a["uid"] != u["id"]]
+        asks.append({"uid": u["id"], "name": u["handle"], "text": text, "at": time.time()})
+        chat_asks_save(asks)
+    return redirect(url_for("chat"))
+
+
+@app.route("/admin/chat/asks/clear", methods=["POST"])
+@admin_required
+def chat_asks_clear():
+    chat_asks_save([])
+    return {"ok": True}
 
 
 @app.route("/chat/lore", methods=["POST"])
@@ -796,6 +845,8 @@ def inject_globals():
         "crosspost_name": crosspost.NAME,
         "chat_open": chat_until() is not None,
         "chat_till": chat_till_words(chat_until()),
+        "chat_member": chat_until() is None and sees_chat_only(),
+        "chat_asks": chat_asks() if chat_until() is None and u and u["is_admin"] else [],
     }
 
 
@@ -3372,6 +3423,8 @@ def chat_hours():
             abort(400)
         until = datetime.now(timezone.utc) + timedelta(hours=h)
         set_setting("chat_open_until", until.replace(tzinfo=None).isoformat(timespec="seconds"))
+    if hours != "0":
+        chat_asks_save([])
     get_db().commit()
     return {"ok": True, "until": chat_till_words(chat_until())}
 
