@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Thank you</title>
+<link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { background: #000; }
+body { background: #000; color: #f2f2f2; font-family: Georgia, "Times New Roman", serif; text-align: center;
+       -webkit-tap-highlight-color: transparent; cursor: pointer; overflow-x: hidden; }
+.card { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 22px; }
+.t1 { font-size: clamp(26px, 6.2vw, 54px); color: #FFCB05; letter-spacing: .02em; }
+.t2 { font-size: clamp(17px, 3.6vw, 30px); font-style: italic; margin-top: .6em; }
+.tap { margin-top: 3.2em; font: 12px/1 Arial, Helvetica, sans-serif; letter-spacing: .34em; text-transform: uppercase; color: #8a8a8a; animation: pulse 1.6s ease-in-out infinite; }
+.rolling .tap { visibility: hidden; }
+@keyframes pulse { 50% { opacity: .25; } }
+.block { padding: 9vh 14px 0; max-width: 980px; margin: 0 auto; }
+.cr { display: grid; grid-template-columns: 1fr 1fr; column-gap: 16px; align-items: baseline; margin: 1.15em 0; font-size: clamp(15px, 2.6vw, 21px); }
+.cr .role { text-align: right; font: .72em/1.3 Arial, Helvetica, sans-serif; letter-spacing: .16em; text-transform: uppercase; color: #9a9a9a; }
+.cr .who { text-align: left; }
+h2 { font: clamp(12px, 2vw, 15px)/1.5 Arial, Helvetica, sans-serif; font-weight: normal; letter-spacing: .34em; text-transform: uppercase; color: #FFCB05; padding-top: 16vh; }
+h2 small { display: block; font-size: .82em; letter-spacing: .2em; color: #9a9a9a; }
+.stars { padding-top: 3vh; }
+.star { margin: 1.3em 0; }
+.star b { display: block; font-size: clamp(22px, 4.6vw, 36px); font-weight: normal; }
+.star span { font: 11px/1.8 Arial, Helvetica, sans-serif; letter-spacing: .2em; text-transform: uppercase; color: #9a9a9a; }
+.cast { columns: 2; column-gap: 18px; padding: 4vh 14px 0; max-width: 980px; margin: 0 auto; font-size: clamp(14px, 2.3vw, 18px); line-height: 2; }
+.cast span { display: block; overflow-wrap: anywhere; break-inside: avoid; }
+@media (min-width: 700px) { .cast { columns: 3; } }
+@media (min-width: 1000px) { .cast { columns: 4; } }
+.small { padding: 16vh 26px 0; font-size: clamp(12px, 2vw, 14px); font-style: italic; color: #b5b5b5; }
+.end p { font-size: clamp(28px, 6.4vw, 56px); margin: .3em 0; }
+.end p + p { color: #FFCB05; }
+.end a { margin-top: 3.4em; font: 12px/1 Arial, Helvetica, sans-serif; letter-spacing: .3em; text-transform: uppercase; color: #8a8a8a; }
+</style>
+</head>
+<body>
+<div class="card">
+  <p class="t1">{{ s.title[0] }}</p>
+  <p class="t2">{{ s.title[1] }}</p>
+  <p class="tap">tap to roll</p>
+</div>
+
+<div class="block">
+  {% for role, who in s.top %}<div class="cr"><span class="role">{{ role }}</span><span class="who">{{ who }}</span></div>
+  {% endfor %}
+</div>
+
+{% if stars %}
+<h2>Starring</h2>
+<div class="stars">
+  {% for c in stars %}<div class="star"><b>{{ c.handle }}</b><span>{{ "{:,}".format(c.posts) }} post{{ '' if c.posts == 1 else 's' }}</span></div>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% if cast %}
+<h2>The cast <small>in order of appearance</small></h2>
+<div class="cast">
+  {% for c in cast %}<span>{{ c.handle }}</span>
+  {% endfor %}
+</div>
+{% endif %}
+
+<div class="block">
+  {% for role, who in s.after %}<div class="cr"><span class="role">{{ role }}</span><span class="who">{{ who }}</span></div>
+  {% endfor %}
+</div>
+<p class="small">{{ s.small }}</p>
+<div class="block">
+  <div class="cr" id="fart-line"><span class="role">{{ s.fart[0] }}</span><span class="who">{{ s.fart[1] }}</span></div>
+</div>
+
+<div class="card end" id="end">
+  <p>{{ s.end[0] }}</p>
+  <p>{{ s.end[1] }}</p>
+  <a href="{{ url_for('index', board_name='main') }}">back to the board</a>
+</div>
+
+{% if has_song %}<audio id="song" preload="none" src="{{ url_for('static', filename='victors.mp3') }}"></audio>{% endif %}
+<audio id="fart" preload="none" src="{{ url_for('static', filename='fart.mp3') }}"></audio>
+<script>
+(function () {
+  // a tap starts the band and the roll; another tap holds them. A finger or a
+  // wheel on the page takes over, and the roll picks up again when it lets go.
+  var song = document.getElementById("song"), fart = document.getElementById("fart");
+  var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var started = false, rolling = false, hands = 0, last = 0, carry = 0, farted = false;
+
+  function play(a) { if (a) { var p = a.play(); if (p && p.catch) p.catch(function () {}); } }
+  function atEnd() { return innerHeight + scrollY >= document.documentElement.scrollHeight - 2; }
+
+  function frame(t) {
+    if (rolling && !still && t > hands) {
+      var dt = Math.min(64, t - (last || t));
+      carry += dt / 1000 * Math.max(54, innerHeight * 0.085);
+      var whole = Math.floor(carry);
+      if (whole) { scrollBy(0, whole); carry -= whole; }
+      if (atEnd()) rolling = false;
+    }
+    last = t;
+    // the last credit lands in the middle of the screen, and is heard
+    if (started && !farted) {
+      var r = document.getElementById("fart-line").getBoundingClientRect();
+      if (r.top < innerHeight * 0.55) { farted = true; play(fart); }
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  document.body.addEventListener("click", function (e) {
+    if (e.target.closest("a")) return;
+    if (!started) {
+      started = true; rolling = true;
+      document.body.classList.add("rolling");
+      play(song);
+      return;
+    }
+    rolling = !rolling && !atEnd();
+    if (song) { if (rolling || atEnd()) play(song); else song.pause(); }
+  });
+  function hold() { hands = performance.now() + 2200; }
+  addEventListener("wheel", hold, { passive: true });
+  addEventListener("touchmove", hold, { passive: true });
+})();
+</script>
+</body>
+</html>

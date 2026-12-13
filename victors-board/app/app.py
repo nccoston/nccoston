@@ -3568,6 +3568,37 @@ def thanks():
     return render_template("thanks.html", has_song=SONG_FILE.exists())
 
 
+SPEECH_CAST = {"at": -1e9, "cast": []}
+
+
+def speech_cast():
+    """Everyone who has posted, in order of first appearance, with how much.
+    Worked out at most every ten minutes."""
+    now = time.monotonic()
+    if now - SPEECH_CAST["at"] > 600:
+        SPEECH_CAST["cast"] = [dict(r) for r in get_db().execute(
+            "SELECT u.handle, COUNT(*) AS posts, MIN(m.created_at) AS first"
+            " FROM messages m JOIN users u ON u.id = m.user_id"
+            " WHERE u.is_banned = 0 GROUP BY u.id ORDER BY first, u.id").fetchall()]
+        SPEECH_CAST["at"] = now
+    return SPEECH_CAST["cast"]
+
+
+@app.route("/speech")
+def speech():
+    """The Poster of the Year's acceptance speech, as the end credits of a
+    film: a few billed names, then every poster on the board in order of
+    appearance, then the jokes. The words live in speech.json. Unlisted."""
+    data = json.loads((APP_DIR / "speech.json").read_text())
+    winner = data.get("winner", "").lower()
+    cast = [c for c in speech_cast() if c["handle"].lower() != winner]
+    stars = sorted(cast, key=lambda c: -c["posts"])[:int(data.get("starring") or 0)]
+    billed = {c["handle"] for c in stars}
+    return render_template("speech.html", s=data, stars=stars,
+                           cast=[c for c in cast if c["handle"] not in billed],
+                           has_song=SONG_FILE.exists())
+
+
 @app.route("/receipts")
 def receipts():
     """The season's red flags, each tied to the post that called it at the
