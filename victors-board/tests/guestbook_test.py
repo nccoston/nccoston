@@ -104,6 +104,34 @@ nikos.post("/guestbook/%d/delete" % first)
 if [r["id"] for r in rows()] == [first] or len(rows()) != 1:
     fails.append("the admin's delete did not remove the line")
 
+# the threads members signed with before the page existed are carried over, once:
+# same name, same time, the topic-only star dropped, and the threads left alone
+with appmod.app.app_context():
+    db = appmod.get_db()
+    kid = db.execute("SELECT id FROM users WHERE handle = 'Ken'").fetchone()["id"]
+    ids = []
+    for subject, when in (("hello welcome to the world!", "2026-12-12T23:30:00+00:00"),
+                          ("Guest book signed. *", "2026-12-13T01:34:00+00:00")):
+        cur = db.execute("INSERT INTO messages (subject, body, author_name, user_id, created_at, board)"
+                         " VALUES (?, '', 'Ken', ?, ?, 'main')", (subject, kid, when))
+        db.execute("UPDATE messages SET thread_id = id WHERE id = ?", (cur.lastrowid,))
+        ids.append(cur.lastrowid)
+    db.execute("DELETE FROM settings WHERE key = 'guestbook_grandfathered'")
+    db.commit()
+appmod.GUEST_GRANDFATHER = tuple(ids) + (999999,)
+had, posts = len(rows()), messages()
+appmod.guestbook_grandfather_once()
+got = rows()[had:]
+if [(g["handle"], g["text"], g["created_at"]) for g in got] != [
+        ("Ken", "hello welcome to the world!", "2026-12-12T23:30:00+00:00"),
+        ("Ken", "Guest book signed.", "2026-12-13T01:34:00+00:00")]:
+    fails.append("the old signings were not carried over as they were: %r" % got)
+appmod.guestbook_grandfather_once()
+if len(rows()) != had + 2 or messages() != posts:
+    fails.append("carrying over ran twice, or touched the threads")
+if "Guest book signed." not in anon.get("/guestbook").get_data(as_text=True):
+    fails.append("a carried-over line is not on the page")
+
 # the 1995 page sends people here, not to the post form
 js = (APP / "static" / "1995.js").read_text()
 if 'href="/post"' in js or js.count('href="/guestbook"') != 2:

@@ -5400,6 +5400,39 @@ try:
     links_once()
 except Exception as e:
     print("links_once failed: %r" % (e,), flush=True)
+
+# Before the guestbook had a page of its own, the 1995 home page sent
+# "Sign my guestbook!" to the post form, and these threads are what members
+# signed with. Their lines go into the guestbook under the same names and
+# times. The threads themselves stay where they are.
+GUEST_GRANDFATHER = (123971, 124047)
+
+
+def guestbook_grandfather_once():
+    db = sqlite3.connect(DB_PATH)
+    try:
+        if db.execute("SELECT 1 FROM settings WHERE key = 'guestbook_grandfathered'").fetchone():
+            return
+        for mid in GUEST_GRANDFATHER:
+            m = db.execute("SELECT subject, author_name, user_id, created_at FROM messages"
+                           " WHERE id = ? AND user_id IS NOT NULL", (mid,)).fetchone()
+            if m is None:
+                continue
+            text = re.sub(r"\s*(\*+|\(?n/?m\)?)\s*$", "", m[0], flags=re.I).strip()[:GUEST_MAX]
+            if text:
+                db.execute("INSERT INTO guestbook (user_id, handle, text, created_at) VALUES (?, ?, ?, ?)",
+                           (m[2], m[1], text, m[3]))
+        db.execute("INSERT OR REPLACE INTO settings (key, value) VALUES ('guestbook_grandfathered', ?)",
+                   (now_utc_iso(),))
+        db.commit()
+    finally:
+        db.close()
+
+
+try:
+    guestbook_grandfather_once()
+except Exception as e:
+    print("guestbook_grandfather_once failed: %r" % (e,), flush=True)
 # one line in the log at every boot, so the disk can be read from outside
 try:
     print("disk_mb", json.dumps(disk_report()), flush=True)
