@@ -78,6 +78,47 @@ for role, who in data["top"] + data["after"] + [data["fart"]]:
         fails.append("a credit is missing: %s / %s" % (role, who))
 if data["small"] not in h or 'id="fart-line"' not in h or "fart.mp3" not in h or "back to the board" not in h:
     fails.append("the small print, the last credit's sound, or the way back is missing")
+# the music: the fight song, until an admin uploads the credits' own song, and
+# then that song for members only, with the roll paced to it
+import io
+with appmod.app.app_context():
+    appmod.get_db().execute("UPDATE users SET is_admin = 1 WHERE handle = 'Nikos'"); appmod.get_db().commit()
+
+
+def client(hd):
+    cl = appmod.app.test_client()
+    cl.post("/login", data={"handle": hd, "password": "pw"})
+    return cl
+
+
+nikos, ken = client("Nikos"), client("Ken")
+if "victors.mp3" not in h or 'data-own="1"' in h or 'class="song-form"' in h:
+    fails.append("a logged-out visitor does not get the fight song, or sees the upload")
+if 'class="song-form"' not in nikos.get("/speech").get_data(as_text=True) or 'class="song-form"' in ken.get("/speech").get_data(as_text=True):
+    fails.append("the upload is not the admin's alone")
+mp3 = b"ID3\x03\x00\x00\x00\x00\x00\x00" + b"\xff\xfb\x90\x00" * 200
+up = lambda cl, blob, name="song.mp3": cl.post("/speech/song", data={"song": (io.BytesIO(blob), name)}, content_type="multipart/form-data")
+if up(ken, mp3).status_code != 403 or up(c, mp3).status_code != 403 or appmod.SPEECH_SONG.exists():
+    fails.append("someone other than an admin uploaded a song")
+up(nikos, b"<html>not a song</html>"); up(nikos, b"")
+if appmod.SPEECH_SONG.exists():
+    fails.append("something that is not an MP3 was kept")
+if up(nikos, mp3).status_code != 302 or not appmod.SPEECH_SONG.exists() or appmod.SPEECH_SONG.read_bytes() != mp3:
+    fails.append("the admin's MP3 was not kept")
+r = ken.get("/speech/song")
+if r.status_code != 200 or r.headers.get("Content-Type") != "audio/mpeg" or r.data != mp3:
+    fails.append("a member is not served the song: %d %s" % (r.status_code, r.headers.get("Content-Type")))
+hk = ken.get("/speech").get_data(as_text=True)
+if "/speech/song?v=" not in hk or 'data-own="1"' not in hk or "victors.mp3" in hk:
+    fails.append("a member's page does not play the credits' own song")
+if c.get("/speech/song").status_code != 404 or "victors.mp3" not in c.get("/speech").get_data(as_text=True) or "/speech/song" in c.get("/speech").get_data(as_text=True):
+    fails.append("a logged-out visitor is served the uploaded song")
+if ken.post("/speech/song", data={"remove": "1"}).status_code != 403 or not appmod.SPEECH_SONG.exists():
+    fails.append("a member removed the song")
+nikos.post("/speech/song", data={"remove": "1"})
+if appmod.SPEECH_SONG.exists() or "victors.mp3" not in ken.get("/speech").get_data(as_text=True):
+    fails.append("removing the song did not bring the fight song back")
+
 # nothing on the board points at it
 if "/speech" in c.get("/").get_data(as_text=True):
     fails.append("the board links to the speech")

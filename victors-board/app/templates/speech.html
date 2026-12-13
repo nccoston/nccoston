@@ -35,6 +35,9 @@ h2 small { display: block; font-size: .82em; letter-spacing: .2em; color: #9a9a9
 .end p { font-size: clamp(28px, 6.4vw, 56px); margin: .3em 0; }
 .end p + p { color: #FFCB05; }
 .end a { margin-top: 3.4em; font: 12px/1 Arial, Helvetica, sans-serif; letter-spacing: .3em; text-transform: uppercase; color: #8a8a8a; }
+.song-form { margin-top: 3em; font: 12px/2 Arial, Helvetica, sans-serif; color: #8a8a8a; cursor: default; }
+.song-form input, .song-form button { font: inherit; color: inherit; max-width: 100%; }
+.song-form button { background: none; border: 1px solid #555; padding: 0 8px; cursor: pointer; }
 </style>
 </head>
 <body>
@@ -78,9 +81,17 @@ h2 small { display: block; font-size: .82em; letter-spacing: .2em; color: #9a9a9
   <p>{{ s.end[0] }}</p>
   <p>{{ s.end[1] }}</p>
   <a href="{{ url_for('index', board_name='main') }}">back to the board</a>
+  {% if user and user['is_admin'] %}
+  <form class="song-form" method="post" action="{{ url_for('speech_song') }}" enctype="multipart/form-data">
+    credits song: <input type="file" name="song" accept=".mp3,audio/mpeg">
+    <button type="submit">upload</button>
+    {% if has_own %}<button type="submit" name="remove" value="1">remove</button>{% endif %}
+    {% for m in get_flashed_messages() %}<div>{{ m }}</div>{% endfor %}
+  </form>
+  {% endif %}
 </div>
 
-{% if has_song %}<audio id="song" preload="none" src="{{ url_for('static', filename='victors.mp3') }}"></audio>{% endif %}
+{% if song %}<audio id="song" preload="none" src="{{ song }}"{% if own_song %} data-own="1"{% endif %}></audio>{% endif %}
 <audio id="fart" preload="none" src="{{ url_for('static', filename='fart.mp3') }}"></audio>
 <script>
 (function () {
@@ -93,10 +104,23 @@ h2 small { display: block; font-size: .82em; letter-spacing: .2em; color: #9a9a9
   function play(a) { if (a) { var p = a.play(); if (p && p.catch) p.catch(function () {}); } }
   function atEnd() { return innerHeight + scrollY >= document.documentElement.scrollHeight - 2; }
 
+  // With the credits' own song the roll is paced to the music: whatever is
+  // left of the page is spread over whatever is left of the song, so the last
+  // card arrives as it ends, however much a finger has scrolled in between.
+  var own = song && song.getAttribute("data-own");
+  function pace() {
+    if (own && isFinite(song.duration) && song.duration && !song.paused) {
+      var left = document.documentElement.scrollHeight - innerHeight - scrollY;
+      var time = song.duration - song.currentTime - 6;
+      if (time > 3) return Math.min(420, Math.max(16, left / time));
+    }
+    return Math.max(54, innerHeight * 0.085);
+  }
+
   function frame(t) {
     if (rolling && !still && t > hands) {
       var dt = Math.min(64, t - (last || t));
-      carry += dt / 1000 * Math.max(54, innerHeight * 0.085);
+      carry += dt / 1000 * pace();
       var whole = Math.floor(carry);
       if (whole) { scrollBy(0, whole); carry -= whole; }
       if (atEnd()) rolling = false;
@@ -112,7 +136,7 @@ h2 small { display: block; font-size: .82em; letter-spacing: .2em; color: #9a9a9
   requestAnimationFrame(frame);
 
   document.body.addEventListener("click", function (e) {
-    if (e.target.closest("a")) return;
+    if (e.target.closest("a, form")) return;
     if (!started) {
       started = true; rolling = true;
       document.body.classList.add("rolling");

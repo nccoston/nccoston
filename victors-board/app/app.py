@@ -3594,9 +3594,44 @@ def speech():
     cast = [c for c in speech_cast() if c["handle"].lower() != winner]
     stars = sorted(cast, key=lambda c: -c["posts"])[:int(data.get("starring") or 0)]
     billed = {c["handle"] for c in stars}
+    # the music: a song an admin uploaded for the credits, for members;
+    # otherwise the fight song the board already carries
+    song, own = None, False
+    if SPEECH_SONG.exists() and current_user() is not None:
+        song, own = url_for("speech_song", v=int(SPEECH_SONG.stat().st_mtime)), True
+    elif SONG_FILE.exists():
+        song = url_for("static", filename="victors.mp3")
     return render_template("speech.html", s=data, stars=stars,
                            cast=[c for c in cast if c["handle"] not in billed],
-                           has_song=SONG_FILE.exists())
+                           song=song, own_song=own, has_own=SPEECH_SONG.exists())
+
+
+# The credits' own music is uploaded by an admin and kept on the board's disk,
+# never in the code. Members only; a logged-out visitor gets the fight song.
+SPEECH_SONG = DATA_DIR / "speech-song.mp3"
+SPEECH_SONG_MAX = 20 * 1024 * 1024
+
+
+@app.route("/speech/song", methods=["GET", "POST"])
+def speech_song():
+    u = current_user()
+    if request.method == "POST":
+        if u is None or not u["is_admin"]:
+            abort(403)
+        if request.form.get("remove"):
+            SPEECH_SONG.unlink(missing_ok=True)
+            return redirect(url_for("speech"))
+        f = request.files.get("song")
+        blob = f.read(SPEECH_SONG_MAX + 1) if f and f.filename else b""
+        # an MP3 starts with an ID3 tag or a frame sync
+        if not blob or len(blob) > SPEECH_SONG_MAX or not (blob[:3] == b"ID3" or (blob[0] == 0xFF and blob[1] & 0xE0 == 0xE0)):
+            flash("That needs to be an MP3 of 20 MB or less.")
+            return redirect(url_for("speech"))
+        SPEECH_SONG.write_bytes(blob)
+        return redirect(url_for("speech"))
+    if u is None or not SPEECH_SONG.exists():
+        abort(404)
+    return send_file(SPEECH_SONG, mimetype="audio/mpeg", conditional=True, max_age=30 * 86400)
 
 
 @app.route("/receipts")
