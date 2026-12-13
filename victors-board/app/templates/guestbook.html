@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Guestbook - {{ site_title }}{% endblock %}
+
+{% block content %}
+<div class="message-box guestbook">
+  <h2>Guestbook</h2>
+  {% if user %}
+  <form class="guest-form" method="post" action="{{ url_for('guestbook') }}">
+    <input type="text" name="text" maxlength="200" required autocomplete="off">
+    <button type="submit">Sign</button>
+  </form>
+  {% else %}
+  <p><a href="{{ url_for('login', next='/guestbook') }}">Log in</a> to sign.</p>
+  {% endif %}
+  {% for e in entries %}
+  <div class="guest-entry"><b>{{ e['handle'] }}</b>: {{ e['text'] }}
+    <span class="hint">{{ e['created_at'] | boardtime }}</span>
+    {%- if user and user['is_admin'] %}
+    <form class="inline-form" method="post" action="{{ url_for('guestbook_delete', entry_id=e['id']) }}"><button type="submit">delete</button></form>
+    {%- endif %}</div>
+  {% endfor %}
+</div>
+{% endblock %}

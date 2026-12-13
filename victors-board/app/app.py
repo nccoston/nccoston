@@ -3400,6 +3400,44 @@ def chat_clear():
     return {"ok": True}
 
 
+GUEST_MAX = 200     # characters in a guestbook line
+GUEST_GAP = 60      # seconds between one member's lines
+GUEST_LAST = {}     # user id -> when they last signed
+
+
+@app.route("/guestbook", methods=["GET", "POST"])
+def guestbook():
+    """The 1995 home page's guestbook: a line from a member, kept in its own
+    table so it is never a post: not on the board, in search, or in a feed."""
+    db = get_db()
+    u = current_user()
+    if request.method == "POST":
+        if u is None:
+            flash("Please log in first.")
+            return redirect(url_for("login", next=request.path))
+        if u["is_banned"]:
+            abort(403)
+        text = " ".join((request.form.get("text") or "").split())[:GUEST_MAX]
+        now = time.monotonic()
+        if text and now - GUEST_LAST.get(u["id"], -1e9) >= GUEST_GAP:
+            GUEST_LAST[u["id"]] = now
+            db.execute("INSERT INTO guestbook (user_id, handle, text, created_at) VALUES (?, ?, ?, ?)",
+                       (u["id"], u["handle"], text, now_utc_iso()))
+            db.commit()
+        return redirect(url_for("guestbook"))
+    entries = db.execute("SELECT * FROM guestbook ORDER BY id DESC LIMIT 300").fetchall()
+    return render_template("guestbook.html", entries=entries)
+
+
+@app.route("/guestbook/<int:entry_id>/delete", methods=["POST"])
+@admin_required
+def guestbook_delete(entry_id):
+    db = get_db()
+    db.execute("DELETE FROM guestbook WHERE id = ?", (entry_id,))
+    db.commit()
+    return redirect(url_for("guestbook"))
+
+
 @app.route("/1995")
 def y1995():
     """The switch for the fourth theme: the board as a free home page of

@@ -273,3 +273,6 @@
   :root[data-theme="1995"] .y95-side .y95-counter { font-size: 15px; letter-spacing: 2px; }
   :root[data-theme="1995"] .y95-side small { font: 10px Arial, Helvetica, sans-serif; color: #ffffff; }
 }
+
+/* the guestbook's lines, each in its own little table */
+:root[data-theme="1995"] .guest-entry { border: 3px ridge #c0c0c0; background: #000; padding: 4px 8px; }

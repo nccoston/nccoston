@@ -177,3 +177,13 @@ CREATE TABLE IF NOT EXISTS stadium_scores (
     last_at    TEXT,
     updated_at TEXT NOT NULL
 );
+
+-- The guestbook of the 1995 home page: a line from a member, kept apart from
+-- the board's messages so it never shows in a listing, a search or a feed.
+CREATE TABLE IF NOT EXISTS guestbook (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id    INTEGER NOT NULL REFERENCES users(id),
+    handle     TEXT NOT NULL,
+    text       TEXT NOT NULL,
+    created_at TEXT NOT NULL
+);

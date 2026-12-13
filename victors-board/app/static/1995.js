@@ -45,7 +45,7 @@
       '<p>' + flag + ' You are visitor number <span class="y95-counter">' + count + '</span> ' + flag + '</p>' +
       '<p><img class="y95-solo" src="' + here + '1995-dance.gif" width="120" height="213" alt="the dance"></p>' +
       '<p>[ <a href="/links">&lt;&lt; prev</a> | The Michigan Webring | <a href="/links">next &gt;&gt;</a> ]</p>' +
-      '<p><a href="/post">Sign my guestbook!</a></p>' +
+      '<p><a href="/guestbook">Sign my guestbook!</a></p>' +
       '<p class="y95-badges"><span>Netscape Now! 3.0</span><span>800 x 600</span>' +
       '<span>Made with Notepad</span><span>Cool Site of the Day</span>' +
       '<span>Free Speech Online</span><span>Powered by GeoCities</span></p>' +
@@ -72,7 +72,7 @@
       '<div class="y95 y95-side">' +
       '<p class="y95-side-head">Menu</p><ul>' + items +
       '<li><a href="/receipts">Receipts</a></li><li><a href="/stats">Stats</a></li>' +
-      '<li><a href="/post">Guestbook</a></li><li><a href="/1995">Return to 2026</a></li></ul>' +
+      '<li><a href="/guestbook">Guestbook</a></li><li><a href="/1995">Return to 2026</a></li></ul>' +
       '<p><img src="' + here + '1995-dance.gif" width="100" alt="the dance"></p>' +
       '<p><span class="y95-counter">' + count + '</span></p>' +
       '<p><small>This site uses FRAMES.<br>Get a browser that supports them.</small></p>' +
