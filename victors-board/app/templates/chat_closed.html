@@ -8,14 +8,6 @@
 <div class="chat-shut">
   <img src="{{ url_for('static', filename='U-M-seal.svg') }}" alt="">
   <p>Chat is closed.</p>
-  {% if asked %}
-  <p class="chat-asked">You asked: {{ asked }}</p>
-  {% elif can_ask %}
-  <form class="chat-ask" method="post" action="{{ url_for('chat_ask') }}">
-    <input type="text" name="text" maxlength="140" required autocomplete="off" placeholder="what have you got?">
-    <button type="submit">Ask to open chat</button>
-  </form>
-  {% endif %}
 </div>
 {% else %}
 <div class="message-box">

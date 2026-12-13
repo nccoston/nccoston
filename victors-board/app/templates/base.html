@@ -58,9 +58,9 @@ if (document.documentElement.dataset.theme === "1995") {
 <p class="links-row">{{ links_html | safe }} ||
   <span class="nb"><a href="{{ url_for('index', board_name='scores') }}">Scores</a> ||
   <a href="{{ url_for('index', board_name='cards') }}">Cards</a> ||
-  {% if chat_open or chat_member -%}
+  {% if chat_open or (user and user['is_admin']) -%}
   <a href="{{ url_for('chat') }}">Chat</a>
-  {%- if chat_till %} <span class="hint">till {{ chat_till }}</span>{% elif not chat_open %} <span class="hint">closed{% if chat_asks %} &middot; <b class="chat-asking">{{ chat_asks | length }} asking</b>{% endif %}</span>{% endif %} ||
+  {%- if chat_till %} <span class="hint">till {{ chat_till }}</span>{% elif not chat_open %} <span class="hint">closed</span>{% endif %} ||
   {% endif -%}
   <a href="{{ url_for('hof') }}">HOF</a></span></p>
 

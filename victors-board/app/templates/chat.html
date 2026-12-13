@@ -10,12 +10,6 @@
     <span id="chat-hours" class="hint">{{ 'closed' if not chat_open else ('open till ' ~ chat_till if chat_till else 'always open') }}:
       <a href="#" data-hours="1">1h</a> <a href="#" data-hours="3">3h</a> <a href="#" data-hours="8">8h</a>
       <a href="#" data-hours="always">always</a> <a href="#" data-hours="0">close</a></span>{% endif %}</p>
-  {% if chat_asks %}
-  <div id="chat-asks">
-    {% for a in chat_asks %}<div><b>{{ a.name }}</b> asks for chat: {{ a.text }} <span class="hint">{{ a.when }}</span></div>{% endfor %}
-    <a href="#" id="chat-asks-clear" class="hint">dismiss</a>
-  </div>
-  {% endif %}
   <div class="chat-flex" id="chat-flex">
     <div class="chat-main">
       <div id="chat-messages"></div>
@@ -359,17 +353,6 @@
       fetch("/admin/chat/hours", { method: "POST", body: body }).then(function () { location.reload(); });
     });
   }
-  // asks to open the shut room: opening answers them, or an admin waves them off
-  var asksClear = document.getElementById("chat-asks-clear");
-  if (asksClear) {
-    asksClear.addEventListener("click", function (e) {
-      e.preventDefault();
-      fetch("/admin/chat/asks/clear", { method: "POST" }).then(function () {
-        document.getElementById("chat-asks").remove();
-      });
-    });
-  }
-
   var clearLink = document.getElementById("chat-clear");
   if (clearLink) {
     clearLink.addEventListener("click", function (e) {
