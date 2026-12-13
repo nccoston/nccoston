@@ -3478,7 +3478,7 @@ def guestbook():
                        (u["id"], u["handle"], text, now_utc_iso()))
             db.commit()
         return redirect(url_for("guestbook"))
-    entries = db.execute("SELECT * FROM guestbook ORDER BY id DESC LIMIT 300").fetchall()
+    entries = db.execute("SELECT * FROM guestbook ORDER BY created_at DESC, id DESC LIMIT 300").fetchall()
     return render_template("guestbook.html", entries=entries)
 
 
@@ -5459,14 +5459,16 @@ except Exception as e:
 # signed with. Their lines go into the guestbook under the same names and
 # times. The threads themselves stay where they are.
 GUEST_GRANDFATHER = (123971, 124047)
+GUEST_GRANDFATHER_2 = (124000, 124026)   # two more, which Nick counted as signings
 
 
-def guestbook_grandfather_once():
+def guestbook_grandfather_once(key="guestbook_grandfathered", ids=None):
+    ids = GUEST_GRANDFATHER if ids is None else ids
     db = sqlite3.connect(DB_PATH)
     try:
-        if db.execute("SELECT 1 FROM settings WHERE key = 'guestbook_grandfathered'").fetchone():
+        if db.execute("SELECT 1 FROM settings WHERE key = ?", (key,)).fetchone():
             return
-        for mid in GUEST_GRANDFATHER:
+        for mid in ids:
             m = db.execute("SELECT subject, author_name, user_id, created_at FROM messages"
                            " WHERE id = ? AND user_id IS NOT NULL", (mid,)).fetchone()
             if m is None:
@@ -5475,8 +5477,7 @@ def guestbook_grandfather_once():
             if text:
                 db.execute("INSERT INTO guestbook (user_id, handle, text, created_at) VALUES (?, ?, ?, ?)",
                            (m[2], m[1], text, m[3]))
-        db.execute("INSERT OR REPLACE INTO settings (key, value) VALUES ('guestbook_grandfathered', ?)",
-                   (now_utc_iso(),))
+        db.execute("INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)", (key, now_utc_iso()))
         db.commit()
     finally:
         db.close()
@@ -5484,6 +5485,7 @@ def guestbook_grandfather_once():
 
 try:
     guestbook_grandfather_once()
+    guestbook_grandfather_once("guestbook_grandfathered_2", GUEST_GRANDFATHER_2)
 except Exception as e:
     print("guestbook_grandfather_once failed: %r" % (e,), flush=True)
 # one line in the log at every boot, so the disk can be read from outside

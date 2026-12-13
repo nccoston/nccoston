@@ -131,6 +131,21 @@ if len(rows()) != had + 2 or messages() != posts:
     fails.append("carrying over ran twice, or touched the threads")
 if "Guest book signed." not in anon.get("/guestbook").get_data(as_text=True):
     fails.append("a carried-over line is not on the page")
+# a second batch, under its own mark, lands between the first two by its time
+with appmod.app.app_context():
+    db = appmod.get_db()
+    cur = db.execute("INSERT INTO messages (subject, body, author_name, user_id, created_at, board)"
+                     " VALUES ('What a RAD website*', '', 'Ken', ?, '2026-12-13T00:23:00+00:00', 'main')", (kid,))
+    db.execute("DELETE FROM settings WHERE key = 'guestbook_grandfathered_2'")   # set at boot, on the empty board
+    db.commit()
+    late = cur.lastrowid
+appmod.guestbook_grandfather_once("guestbook_grandfathered_2", (late,))
+appmod.guestbook_grandfather_once("guestbook_grandfathered_2", (late,))
+h = anon.get("/guestbook").get_data(as_text=True)
+if len(rows()) != had + 3 or not h.find("Guest book signed.") < h.find("What a RAD website") < h.find("hello welcome to the world!"):
+    fails.append("the second batch was not added once, in its place by time: %d rows, had %d, at %d %d %d" % (len(rows()), had, h.find("Guest book signed."), h.find("What a RAD website"), h.find("hello welcome to the world!")))
+if "What a RAD website*" in h:
+    fails.append("the second batch kept its topic-only star")
 
 # the 1995 page sends people here, not to the post form
 js = (APP / "static" / "1995.js").read_text()
