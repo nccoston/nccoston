@@ -908,6 +908,52 @@ def _clock_in():
     g._t0 = time.monotonic()
 
 
+# ---------------------------------------------------------- blocked addresses
+#
+# An admin can shut an IP address out of the whole board: every page, the
+# feed, the MCP server. The list lives in blocked_ips and is read at most once
+# a minute. A logged-in admin always passes, and the login page always
+# answers, so an admin on a blocked address can still get in and undo it.
+
+BLOCKED = {"at": -1e9, "ips": frozenset()}
+BLOCKED_PAGE = ("<!doctype html><meta charset=\"utf-8\"><title>FUCK YOU</title>"
+                "<body style=\"margin:0;min-height:100vh;display:flex;align-items:center;"
+                "justify-content:center;background:#000;color:#fff;"
+                "font:900 18vw/1 Impact,'Arial Black',sans-serif\">FUCK YOU</body>")
+
+
+def blocked_ips(fresh=False):
+    if fresh or time.monotonic() - BLOCKED["at"] > 60:
+        try:
+            BLOCKED["ips"] = frozenset(r[0] for r in get_db().execute("SELECT ip FROM blocked_ips"))
+        except sqlite3.Error:
+            BLOCKED["ips"] = frozenset()
+        BLOCKED["at"] = time.monotonic()
+    return BLOCKED["ips"]
+
+
+def clean_ip(raw):
+    """An address as the board records it, or None if it isn't one."""
+    import ipaddress
+    try:
+        return str(ipaddress.ip_address((raw or "").strip()))
+    except ValueError:
+        return None
+
+
+@app.before_request
+def _keep_out():
+    if request.path in ("/login", "/healthz"):
+        return None
+    ip = client_ip()
+    if not ip or clean_ip(ip) not in blocked_ips():
+        return None
+    u = current_user()
+    if u is not None and u["is_admin"]:
+        return None
+    return BLOCKED_PAGE, 403, {"Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store"}
+
+
 @app.after_request
 def _clock_out(resp):
     t0 = getattr(g, "_t0", None)
@@ -4757,6 +4803,49 @@ def _admin_post(db):
             db.commit()
             flash(f"Renamed {target['handle']} to {new} — all their posts "
                   f"now show the new handle; password and login unchanged.")
+    elif action == "block_ip":
+        ip = clean_ip(request.form.get("ip"))
+        if ip is None:
+            flash("That isn't an IP address.")
+        elif ip == clean_ip(client_ip()):
+            flash("That's the address you're on right now. Not blocking it.")
+        else:
+            db.execute("INSERT OR REPLACE INTO blocked_ips (ip, note, created_at) VALUES (?, ?, ?)",
+                       (ip, (request.form.get("note") or "").strip()[:100], now_utc_iso()))
+            db.commit()
+            blocked_ips(fresh=True)
+            flash(f"Blocked {ip}.")
+    elif action == "unblock_ip":
+        db.execute("DELETE FROM blocked_ips WHERE ip = ?", (request.form.get("ip") or "",))
+        db.commit()
+        blocked_ips(fresh=True)
+        flash(f"Unblocked {request.form.get('ip')}.")
+    elif action == "block_member":
+        # ban the account and shut out every address it has posted from
+        uid = request.form.get("user_id", type=int)
+        target = db.execute("SELECT * FROM users WHERE id = ?", (uid,)).fetchone()
+        if target is None or target["is_admin"]:
+            flash("No such member, or an admin.")
+        else:
+            mine = clean_ip(client_ip())
+            ips = sorted({clean_ip(r[0]) for r in db.execute(
+                "SELECT DISTINCT ip_address FROM messages WHERE user_id = ? AND ip_address IS NOT NULL",
+                (uid,))} - {None, mine})
+            shared = [ip for ip in ips if db.execute(
+                "SELECT 1 FROM messages WHERE ip_address = ? AND user_id != ? LIMIT 1", (ip, uid)).fetchone()]
+            db.execute("UPDATE users SET is_banned = 1 WHERE id = ?", (uid,))
+            for ip in ips:
+                db.execute("INSERT OR REPLACE INTO blocked_ips (ip, note, created_at) VALUES (?, ?, ?)",
+                           (ip, target["handle"], now_utc_iso()))
+            db.commit()
+            blocked_ips(fresh=True)
+            msg = f"Banned {target['handle']} and blocked {len(ips)} address{'' if len(ips) == 1 else 'es'}."
+            if not ips:
+                msg += " They have no posts with an address on record."
+            if shared:
+                msg += (f" {len(shared)} of them {'was' if len(shared) == 1 else 'were'} also used by other"
+                        " members, who are now blocked too: check the list below.")
+            flash(msg)
     elif action in ("ban", "unban", "make_admin", "reset_password", "chat_in", "chat_out"):
         uid = request.form.get("user_id", type=int)
         target = db.execute("SELECT * FROM users WHERE id = ?", (uid,)).fetchone()
@@ -4944,7 +5033,15 @@ def admin_users():
     # robot a real hash and the pick 'em engine would stop posting as it
     users = db.execute("SELECT * FROM users WHERE password_hash != '!'"
                        " ORDER BY handle COLLATE NOCASE").fetchall()
-    return render_template("admin_users.html", admin_nav=_admin_nav(), users=users)
+    # each blocked address, with the members who have posted from it
+    blocked = []
+    for r in db.execute("SELECT * FROM blocked_ips ORDER BY created_at DESC").fetchall():
+        who = [x[0] for x in db.execute(
+            "SELECT DISTINCT u.handle FROM messages m JOIN users u ON u.id = m.user_id"
+            " WHERE m.ip_address = ? ORDER BY u.handle COLLATE NOCASE", (r["ip"],))]
+        blocked.append(dict(r, who=who))
+    return render_template("admin_users.html", admin_nav=_admin_nav(), users=users,
+                           blocked=blocked, my_ip=client_ip())
 
 
 @app.route("/games")

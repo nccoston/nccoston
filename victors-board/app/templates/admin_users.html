@@ -17,6 +17,37 @@
     <button type="submit">Create account</button>
   </form>
 
+  <h3>Blocked addresses</h3>
+  <p class="hint">An address on this list gets one page, whatever it asks for:
+    FUCK YOU. Logged-in admins always get through. "Ban &amp; block" on a member
+    below bans the account and adds every address it has posted from. Home
+    addresses change now and then and phones change them constantly, and anyone
+    else on a blocked address is shut out too. You're on {{ my_ip }}.</p>
+  <form class="board-form" method="post">
+    <input type="hidden" name="action" value="block_ip">
+    <label>Address <input type="text" name="ip" maxlength="45" required style="width:220px"></label>
+    <label>Note <span class="hint">(admins only)</span> <input type="text" name="note" maxlength="100" style="width:220px"></label>
+    <button type="submit">Block</button>
+  </form>
+  {% if blocked %}
+  <table class="admin-table">
+    <tr><th>Address</th><th>Note</th><th>Members who posted from it</th><th>Since</th><th></th></tr>
+    {% for b in blocked %}
+    <tr>
+      <td>{{ b['ip'] }}</td>
+      <td>{{ b['note'] or '' }}</td>
+      <td>{{ b['who'] | join(', ') if b['who'] else '' }}</td>
+      <td>{{ b['created_at'] | boarddate }}</td>
+      <td><form class="inline-form" method="post">
+        <input type="hidden" name="action" value="unblock_ip">
+        <input type="hidden" name="ip" value="{{ b['ip'] }}">
+        <button type="submit">Unblock</button>
+      </form></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% endif %}
+
   <h3>Members</h3>
   <p><input type="text" id="user-filter" placeholder="find a member..."
             style="width:200px"> <span class="hint" id="user-count"></span></p>
@@ -42,6 +73,15 @@
           <input type="hidden" name="action" value="ban">
           <input type="hidden" name="user_id" value="{{ u['id'] }}">
           <button type="submit">Ban</button>
+        </form>
+        {% endif %}
+        {% if not u['is_admin'] %}
+        &middot;
+        <form class="inline-form" method="post"
+              onsubmit="return confirm('Ban {{ u['handle'] }} and block every address they have posted from?')">
+          <input type="hidden" name="action" value="block_member">
+          <input type="hidden" name="user_id" value="{{ u['id'] }}">
+          <button type="submit">Ban &amp; block</button>
         </form>
         {% endif %}
         {% if not u['is_admin'] %}

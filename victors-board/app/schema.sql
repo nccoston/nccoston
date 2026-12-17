@@ -187,3 +187,12 @@ CREATE TABLE IF NOT EXISTS guestbook (
     text       TEXT NOT NULL,
     created_at TEXT NOT NULL
 );
+
+-- Addresses an admin has shut out of the board entirely. Every page answers
+-- them with one word. A logged-in admin passes, so a mistake can't lock the
+-- admins out.
+CREATE TABLE IF NOT EXISTS blocked_ips (
+    ip         TEXT PRIMARY KEY,
+    note       TEXT,              -- why, or whose: shown to admins only
+    created_at TEXT NOT NULL
+);
