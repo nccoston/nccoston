@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MGoClean</title>
-<meta name="claude:search" content="Setup page for MGoClean, a free bookmarklet that redraws mgoblog.com pages as one clean, readable column with threaded comments. Shows a before-and-after picture, a button to drag into the bookmarks bar, and step-by-step setup for computers, iPhone, iPad and Android. It gives the site a plain, old-school message board look. Similar to a reader mode or a site restyler.">
+<meta name="claude:search" content="Setup page for MGoClean, a free bookmarklet that redraws mgoblog.com pages as one clean, readable column with threaded comments. Shows a before-and-after picture, a button to drag into the bookmarks bar, a link to a page of the latest headlines, and step-by-step setup for computers, iPhone, iPad and Android. It gives the site a plain, old-school message board look. Similar to a reader mode or a site restyler.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
@@ -21,6 +21,9 @@ header .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);ga
 h1{font-size:clamp(36px,5vw,52px);line-height:1.05;font-weight:800;margin:0 0 16px;letter-spacing:-.02em}
 header p{margin:0 0 12px;color:#d5deea;max-width:34ch}
 header .note{font-size:14px;color:#9fb0c6}
+header .also{font-size:15px}
+header a{color:#ffcb05;text-underline-offset:3px}
+header a:focus-visible{outline:2px solid #ffcb05;outline-offset:2px}
 .intro{padding-bottom:clamp(28px,4vw,56px)}
 figure{margin:0;align-self:end}
 figure img{display:block;width:100%;height:auto;border-radius:10px 10px 0 0;box-shadow:0 -6px 30px rgba(0,0,0,.35)}
@@ -74,6 +77,7 @@ footer a{color:inherit}
     <div class="intro">
       <h1>MGoClean</h1>
       <p>A bookmark that turns any mgoblog.com page into a plain, readable message board page. Comments stay threaded, and logging in, replying and voting all still work.</p>
+      <p class="also">Just want the latest posts? <a href="https://mgoclean-headlines.onrender.com/">See the headlines</a>, no setup needed.</p>
     </div>
     <figure>
       <img src="before-after.png" alt="Left: a cluttered blog page with ad blocks and two sidebars. Right: the same post as a plain message board page with threaded comments.">
@@ -154,7 +158,7 @@ footer a{color:inherit}
 </section>
 
 <footer class="band">
-  <div class="wrap">Not affiliated with MGoBlog. The same layout is also available as a <a href="https://github.com/nccoston/nccoston/tree/master/mgoclean">Tampermonkey script</a> that turns on by itself.</div>
+  <div class="wrap"><a href="https://mgoclean-headlines.onrender.com/">MGoClean headlines</a> · Not affiliated with MGoBlog. The same layout is also available as a <a href="https://github.com/nccoston/nccoston/tree/master/mgoclean">Tampermonkey script</a> that turns on by itself.</div>
 </footer>
 
 <script>
