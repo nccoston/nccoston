@@ -5,7 +5,16 @@ content stays exactly where it was; the sidebars, banner slots, ten-pixel Verdan
 
 ![Before and after, on a test page built to look like the site](before-after.png)
 
-## Install
+## Two ways to use it
+
+- **Bookmarklet (nothing to install):** open the [setup page](https://nccoston.github.io/nccoston/mgoclean/) and drag the
+  button to your bookmarks bar, or follow the steps there for iPhone and Android. Tap it on any MGoBlog page.
+- **Userscript (turns on by itself):** the steps below.
+
+The bookmarklet is built from the userscript: after changing `mgoblog-clean.user.js` or `setup.src.html`, run
+`npm i terser` once, then `node mgoclean/build.js`, which rewrites `bookmarklet.txt` and `index.html`.
+
+## Install the userscript
 
 1. Install a userscript manager: [Tampermonkey](https://www.tampermonkey.net/) (Chrome, Edge, Safari, Firefox)
    or [Violentmonkey](https://violentmonkey.github.io/). On iPhone, the [Userscripts](https://apps.apple.com/app/userscripts/id1463298887)

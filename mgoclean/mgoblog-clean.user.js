@@ -30,13 +30,21 @@
 (function () {
   'use strict';
 
+  // The bookmarklet build swaps this for 'bookmarklet'.
+  var MODE = 'userscript';
   var OFF_KEY = 'mgc-off';
   var PREF_KEY = 'mgc-prefs';
   var doc = document;
 
   var prefs = loadPrefs();
 
-  if (sessionStorage.getItem(OFF_KEY) === '1') {
+  if (MODE === 'bookmarklet') {
+    if (!/(^|\.)mgoblog\.com$/.test(location.hostname)) {
+      alert('MGoBlog, Clean works on mgoblog.com. Open a page there, then tap this bookmark again.');
+      return;
+    }
+    if (doc.getElementById('mgc-root')) { window.scrollTo(0, 0); return; }
+  } else if (sessionStorage.getItem(OFF_KEY) === '1') {
     onReady(addRestoreButton);
     return;
   }
@@ -74,7 +82,7 @@
 
   function onReady(fn) {
     if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', fn, { once: true });
-    else fn();
+    else setTimeout(fn, 0); // let the rest of this file finish defining things first
   }
 
   // ---------------------------------------------------------------- helpers
@@ -254,7 +262,8 @@
       savePrefs(); applyPrefs();
     } }));
     tools.appendChild(h('button', { class: 'mgc-btn', title: 'Show the site as it was, for this tab', text: 'Original', onclick: function () {
-      sessionStorage.setItem(OFF_KEY, '1'); location.reload();
+      if (MODE !== 'bookmarklet') sessionStorage.setItem(OFF_KEY, '1');
+      location.reload();
     } }));
     inner.appendChild(tools);
     bar.appendChild(inner);
