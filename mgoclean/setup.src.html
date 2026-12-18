@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MGoBlog, Clean</title>
-<meta name="claude:search" content="Setup page for a free bookmarklet that redraws mgoblog.com pages as one clean, readable column with threaded comments. Shows a before-and-after picture, a button to drag into the bookmarks bar, and step-by-step setup for computers, iPhone, iPad and Android. Similar to a reader mode or a site restyler.">
+<title>MGoClean</title>
+<meta name="claude:search" content="Setup page for MGoClean, a free bookmarklet that redraws mgoblog.com pages as one clean, readable column with threaded comments. Shows a before-and-after picture, a button to drag into the bookmarks bar, and step-by-step setup for computers, iPhone, iPad and Android. It gives the site a plain, old-school message board look. Similar to a reader mode or a site restyler.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
@@ -24,7 +24,6 @@ header .note{font-size:14px;color:#9fb0c6}
 .intro{padding-bottom:clamp(28px,4vw,56px)}
 figure{margin:0;align-self:end}
 figure img{display:block;width:100%;height:auto;border-radius:10px 10px 0 0;box-shadow:0 -6px 30px rgba(0,0,0,.35)}
-figcaption{font-size:13px;color:#9fb0c6;padding:8px 2px}
 
 .get{display:flex;flex-wrap:wrap;gap:20px 32px;align-items:center;border-bottom:1px solid var(--rule)}
 .get .wrap{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center;width:100%}
@@ -58,6 +57,7 @@ textarea{width:100%;height:96px;font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,
 .two ul{margin:0;padding-left:1.1em}
 .two li{margin:0 0 8px}
 .two p{margin:0 0 10px}
+.small{font-size:14px;color:var(--soft);margin:10px 0 0}
 footer{color:var(--soft);font-size:14px;border-top:1px solid var(--rule)}
 footer a{color:inherit}
 
@@ -72,22 +72,20 @@ footer a{color:inherit}
 <header class="band">
   <div class="wrap">
     <div class="intro">
-      <h1>MGoBlog, Clean</h1>
-      <p>A bookmark that turns any mgoblog.com page into one readable column. Comments stay threaded, and logging in, replying and voting all still work.</p>
-      <p class="note">Unofficial, free, made by a reader. It only changes how the site looks on your own screen.</p>
+      <h1>MGoClean</h1>
+      <p>A bookmark that turns any mgoblog.com page into a plain, readable message board page. Comments stay threaded, and logging in, replying and voting all still work.</p>
     </div>
     <figure>
-      <img src="before-after.png" alt="Left: a cluttered blog page with ad blocks and two sidebars. Right: the same post as one clean column with a large headline.">
-      <figcaption>Before and after, on a test page built to look like the site</figcaption>
+      <img src="before-after.png" alt="Left: a cluttered blog page with ad blocks and two sidebars. Right: the same post as a plain message board page with threaded comments.">
     </figure>
   </div>
 </header>
 
 <section class="band get">
   <div class="wrap">
-    <a id="bm" href="__BOOKMARKLET__" title="Drag me to your bookmarks bar">
+    <a id="bm" href="__LOADER__" title="Drag me to your bookmarks bar">
       <svg width="18" height="22" viewBox="0 0 18 22" aria-hidden="true"><path d="M2 1h14a1 1 0 0 1 1 1v19l-8-5-8 5V2a1 1 0 0 1 1-1z" fill="currentColor"/></svg>
-      MGoBlog, Clean
+      MGoClean
     </a>
     <p><strong>On a computer, drag this button up into your bookmarks bar.</strong> Then, on any MGoBlog page, click the bookmark.</p>
     <p id="hint" role="status"></p>
@@ -103,24 +101,24 @@ footer a{color:inherit}
         <ol>
           <li>Show your bookmarks bar: <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>B</kbd>, or <kbd>⌘</kbd> <kbd>Shift</kbd> <kbd>B</kbd> on a Mac.</li>
           <li>Drag the yellow button above onto the bar.</li>
-          <li>Go to mgoblog.com and click <b>MGoBlog, Clean</b> on the bar. Click it again on each new page.</li>
+          <li>Go to mgoblog.com and click <b>MGoClean</b> on the bar. Click it again on each new page.</li>
         </ol>
       </div>
       <div class="way">
         <h3>iPhone or iPad (Safari)</h3>
         <ol>
           <li>Tap <b>Copy the code</b> below.</li>
-          <li>Bookmark this page: tap Share, then <b>Add Bookmark</b>. Name it <b>MGoBlog, Clean</b> and save.</li>
+          <li>Bookmark this page: tap Share, then <b>Add Bookmark</b>. Name it <b>MGoClean</b> and save.</li>
           <li>Open your bookmarks, tap <b>Edit</b>, tap the new bookmark, clear its address, paste the code, and tap Done.</li>
-          <li>On mgoblog.com, open your bookmarks and tap <b>MGoBlog, Clean</b>.</li>
+          <li>On mgoblog.com, open your bookmarks and tap <b>MGoClean</b>.</li>
         </ol>
       </div>
       <div class="way">
         <h3>Android (Chrome)</h3>
         <ol>
           <li>Tap <b>Copy the code</b> below.</li>
-          <li>Bookmark this page with the star. Tap <b>Edit</b>, name it <b>MGoBlog Clean</b>, and replace the address with the code.</li>
-          <li>On mgoblog.com, tap the address bar and type <b>MGoBlog Clean</b>. Tap the bookmark when it appears in the list. Chrome on Android only runs it that way, not from the bookmarks menu.</li>
+          <li>Bookmark this page with the star. Tap <b>Edit</b>, name it <b>MGoClean</b>, and replace the address with the code.</li>
+          <li>On mgoblog.com, tap the address bar and type <b>MGoClean</b>. Tap the bookmark when it appears in the list. Chrome on Android only runs it that way, not from the bookmarks menu.</li>
         </ol>
       </div>
     </div>
@@ -134,28 +132,23 @@ footer a{color:inherit}
       <button id="copy" type="button">Copy the code</button>
       <span id="copied" role="status"></span>
     </div>
-    <textarea id="src" readonly aria-label="Bookmarklet code" spellcheck="false">__BOOKMARKLET__</textarea>
+    <textarea id="src" readonly aria-label="Bookmarklet code" spellcheck="false">__LOADER__</textarea>
+    <p class="small">The bookmark fetches the latest MGoClean each time you tap it, so fixes reach you without setting it up again.</p>
   </div>
 </section>
 
 <section class="band two">
   <div class="wrap">
   <div>
-    <h2>What changes</h2>
-    <ul>
-      <li>Posts in one column of large, easy type. Sidebars and ad slots are hidden.</li>
-      <li>Game charts and stat tables lined up, scrolling sideways when wide.</li>
-      <li>Comments threaded, with a button to fold any thread. New ones are tagged.</li>
-      <li>The front page and the board as clean lists.</li>
-      <li>Bigger or smaller text, and light or dark, from the top bar.</li>
-      <li><b>Original</b> in the top bar puts the page back the way it was.</li>
-    </ul>
-  </div>
-  <div>
     <h2>If it doesn't work</h2>
     <p>Nothing happens when you tap it: on a phone, make sure the bookmark's address starts with <b>javascript:</b> and that nothing else is in front of it. Safari sometimes adds <b>https://</b>.</p>
     <p>A page looks wrong: tap <b>Original</b> to get the normal page back, and tell whoever sent you here which page it was.</p>
     <p>It can't do anything until you're on mgoblog.com, and it doesn't stay on when you move to the next page. Tap it again there.</p>
+  </div>
+  <div>
+    <h2>If it says it couldn't load</h2>
+    <p>Use the backup instead. It carries the whole of MGoClean inside the bookmark, so it doesn't need to fetch anything, but it won't pick up fixes by itself.</p>
+    <p><a id="bm2" href="__BOOKMARKLET__">MGoClean (backup)</a>: drag this link to your bookmarks bar.</p>
   </div>
   </div>
 </section>
@@ -168,10 +161,13 @@ footer a{color:inherit}
 {
   const bm = document.getElementById('bm');
   const hint = document.getElementById('hint');
-  bm.addEventListener('click', e => {
+  const nope = e => {
     e.preventDefault();
     hint.textContent = "Drag it, don't click it: hold the button and drop it on your bookmarks bar. It only works once you're on mgoblog.com.";
-  });
+    hint.scrollIntoView({ block: 'center' });
+  };
+  bm.addEventListener('click', nope);
+  document.getElementById('bm2').addEventListener('click', nope);
 
   const src = document.getElementById('src');
   const said = document.getElementById('copied');
