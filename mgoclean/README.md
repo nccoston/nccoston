@@ -17,6 +17,11 @@ the sidebars, banner slots and stacked chrome go.
 The bookmarklet is built from the userscript: after changing `mgoblog-clean.user.js` or `setup.src.html`, run
 `npm i terser` once, then `node mgoclean/build.js`, which rewrites `mgoclean.js`, `bookmarklet.txt` and `index.html`.
 
+## Headlines page
+
+`headlines/` is a small Render service that lists MGoBlog's latest posts from its RSS feed in the same look,
+for anyone who wants the headlines without the bookmark. See `headlines/README.md`.
+
 ## Install the userscript
 
 1. Install a userscript manager: [Tampermonkey](https://www.tampermonkey.net/) (Chrome, Edge, Safari, Firefox)
