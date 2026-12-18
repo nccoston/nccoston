@@ -170,7 +170,7 @@
   function findTeasers(main) {
     var t = $$('.node-teaser, .node--view-mode-teaser, article[class*="teaser"]', main);
     if (t.length >= 2) return t;
-    t = $$('.views-row', main).filter(function (r) { return $('h2 a, h3 a, .views-field-title a', r); });
+    t = $$('.views-row', main).filter(function (r) { return $('h2 a, h3 a, .views-field-title a, .title-wrapper a', r) && !r.parentElement.closest('.views-row'); });
     if (t.length >= 3) return t;
     t = $$('article, .node', main).filter(function (n) {
       return !n.parentElement.closest('article, .node') && $('h2 a, h3 a', n);
@@ -237,7 +237,7 @@
   // The look follows the Victors board: white page, Verdana 13px, plain blue
   // links, a centred title over a || row of links, threads as nested bullets.
 
-  var NAV_WORDS = /^(mgo)?(board|forum|diaries|diary|podcast|mgopodcast|hockey|basketball|recruiting|about|subscribe|premium|log ?in|log ?out|sign ?in|register|my account|account|profile|inbox|messages|new posts|tracker|recent)$/i;
+  var NAV_WORDS = /^(mgo)?(board|forum|diaries|diary|podcast|mgopodcast|football|hockey|basketball|recruiting|about|subscribe|premium|log ?in|log ?out|sign ?in|register|my account|account|profile|inbox|messages|new posts|tracker|recent)$/i;
   var THEMES = ['auto', 'light', 'dark', 'goblue'];
   var THEME_NAMES = { auto: 'Auto', light: 'Light', dark: 'Dark', goblue: 'Go Blue' };
 
@@ -257,6 +257,10 @@
       if (links.childNodes.length) links.appendChild(doc.createTextNode(' || '));
       links.appendChild(h('a', { href: a.href, text: t }));
     });
+    if (!seen.login && $('form#user-login-form, form.user-login-form')) {
+      if (links.childNodes.length) links.appendChild(doc.createTextNode(' || '));
+      links.appendChild(h('a', { href: '/user/login?destination=' + encodeURIComponent(location.pathname), text: 'Log in' }));
+    }
     if (links.childNodes.length) head.appendChild(links);
 
     var nav = h('p', { class: 'nav-row' });
@@ -367,7 +371,7 @@
 
   // Author link and a readable date for a post, teaser or row.
   function byline(scope) {
-    var sub = first(scope, ['.submitted', '.node-meta', '.meta', '.byline', '.node__meta', 'footer']);
+    var sub = first(scope, ['.submitted', '.node-meta', '.meta', '.byline', '[class*="byline"]', '.node__meta', 'footer']);
     var author = first(scope, ['a.username', '.username', '[rel="author"]', '.author a', 'a[href*="/users/"]', 'a[href*="/user/"]']);
     if (author && author.tagName !== 'A') author = $('a', author) || author;
     var time = first(scope, ['time[datetime]', '.date', '.created']);
@@ -377,9 +381,10 @@
       if (pub) when = fmtDate(pub.content);
     }
     if (!when && sub) {
-      var m = text(sub).match(/(\w+day,?\s+)?[A-Z][a-z]+\.? \d{1,2}(st|nd|rd|th)?,? \d{4}(\s*(at|-)?\s*\d{1,2}:\d{2}\s*[ap]m)?|\d{1,2}\/\d{1,2}\/\d{2,4}(\s*-\s*\d{1,2}:\d{2}\s*[ap]m)?/i);
+      var m = text(sub).match(/(\w+day,?\s+)?[A-Z][a-z]+\.? \d{1,2}(st|nd|rd|th)?,? \d{4}(\s*(at|-|•|\u2022)?\s*\d{1,2}:\d{2}\s*[ap]m)?|\d+ (minutes?|hours?|days?|weeks?|months?|years?) ago|\d{1,2}\/\d{1,2}\/\d{2,4}(\s*-\s*\d{1,2}:\d{2}\s*[ap]m)?/i);
       if (m) when = m[0];
     }
+    when = when.replace(/\s*[•\u2022]\s*/g, ', ');
     if (when.length > 60) when = '';
     return { author: author && text(author) ? author : null, when: when };
   }
@@ -538,12 +543,13 @@
 
     var list = h('ul', { class: 'thread-list' });
     teasers.forEach(function (tz) {
-      var a = first(tz, ['h2 a', 'h3 a', '.node-title a', '.views-field-title a', 'header a', 'a']);
+      var a = first(tz, ['.title-wrapper a', 'h2 a', 'h3 a', '.node-title a', '.views-field-title a', 'header a']) ||
+        $$('a[href]', tz).filter(function (x) { return text(x); })[0];
       if (!a || !text(a)) return;
       var li = h('li');
       if (/sticky|pinned|promoted-sticky/.test(tz.className)) li.appendChild(doc.createTextNode('📌 '));
       li.appendChild(h('a', { href: a.href, text: text(a) }));
-      var count = $$('a[href*="#comments"], a[href*="#comment"], .comment-count, [class*="comment-count"], .views-field-comment-count', tz).map(text).filter(Boolean)[0];
+      var count = $$('.comment-count-wrapper, a[href*="#comments"], a[href*="#comment"], .comment-count, [class*="comment-count"]:not([class*="title-comment-count"]), .views-field-comment-count', tz).map(text).filter(Boolean)[0];
       var tag = null;
       if (count) {
         var n = count.match(/\d[\d,]*/);
@@ -552,12 +558,49 @@
       var isNew = $('.new, .marker, mark', tz) ? h('span', { class: 'new-tag', text: 'NEW' }) : null;
       li.appendChild(doc.createTextNode(' '));
       li.appendChild(byLine(byline(tz), [tag, isNew]));
+      var body = first(tz, ['.views-field-body', '.field-name-body', '.field--name-body', '.content']);
+      var para = body && $$('p', body).map(text).filter(function (x) { return x.length > 40; })[0];
+      if (para) li.appendChild(h('div', { class: 'mgc-blurb', text: para.length > 240 ? para.slice(0, 240).replace(/\s+\S*$/, '') + '…' : para }));
       list.appendChild(li);
     });
     col.appendChild(list);
 
+    var more = first(main, ['.more-link a', 'a[href*="additional-stories"]']);
+    if (more) col.appendChild(h('p', { class: 'page-row' }, [h('b', null, [h('a', { href: more.href, text: text(more) || 'More stories' })])]));
+
     var pager = first(main, ['.pager', 'nav.pager', 'ul.pager', '.pagination', '.item-list .pager']);
     if (pager) col.appendChild(h('nav', { class: 'page-row' }, [pager]));
+
+    renderSideLists(col);
+  }
+
+  // The sidebar's lists (MGoBoard threads, diaries) as board-style bullet lists.
+  function renderSideLists(col) {
+    $$('#sidebar-second .block-views, .region-sidebar-second .block-views, aside .block-views').forEach(function (blk, i, all) {
+      if (all.indexOf(blk) !== i || (blk.parentElement && blk.parentElement.closest('.block-views'))) return;
+      var rows = $$('.views-row', blk).filter(function (r) { return $('.views-field-title a', r); });
+      if (rows.length < 2) return;
+      var title = text($('h2', blk)) || 'More';
+      var footer = $('.view-footer a, .more-link a, h2 a', blk);
+      var sec = h('section', { class: 'mgc-side' });
+      sec.appendChild(h('h3', null, [footer ? h('a', { href: footer.href, text: title }) : title]));
+      var ul = h('ul', { class: 'thread-list' });
+      rows.forEach(function (r) {
+        var a = $('.views-field-title a', r);
+        var li = h('li', null, [h('a', { href: a.href, text: text(a) })]);
+        var who = $('.views-field-uid a, a.username, a[href*="/users/"]', r);
+        var when = text($('.views-field-field-published-date, .views-field-created, time', r));
+        var replies = text($('.views-field-comment-count', r));
+        var bits = h('span', { class: 'byline' });
+        if (who) { bits.appendChild(doc.createTextNode(' - By ')); bits.appendChild(h('b', { text: text(who) })); }
+        if (when) { bits.appendChild(doc.createTextNode(' ')); bits.appendChild(h('i', { text: when })); }
+        if (replies) bits.appendChild(h('span', { class: 'poll-tag', text: ' [' + replies + ']' }));
+        li.appendChild(bits);
+        ul.appendChild(li);
+      });
+      sec.appendChild(ul);
+      col.appendChild(sec);
+    });
   }
 
   function renderTable(table, main, col) {
@@ -732,6 +775,13 @@ body.mgc-on > :not(#mgc-root):not(#mgc-parked):not([role="dialog"]):not(.ui-dial
   display:inline-block; width:150px; font-family:inherit; font-size:13px; padding:2px 6px; margin:0 4px 0 0;
   background:var(--input-bg); color:var(--input-text); border:1px solid var(--border); border-radius:0; height:auto; }
 #mgc-root .mgc-search input[type="submit"], #mgc-root .mgc-search button { display:inline-block; padding:1px 8px; }
+#mgc-root .mgc-search, #mgc-root .mgc-search * { position:static !important; float:none !important; transform:none !important; vertical-align:baseline; }
+#mgc-root .mgc-search input { margin-top:0 !important; margin-bottom:0 !important; box-shadow:none; text-indent:0; background-image:none; }
+#mgc-root .mgc-search input[type="submit"] { color:#ffcb05 !important; font-size:13px !important; line-height:normal !important; }
+#mgc-root .mgc-blurb { font-size:12px; color:var(--hint); margin:2px 0 8px; line-height:1.45; }
+#mgc-root .mgc-side { margin:24px 0 0; border-top:1px solid var(--border); padding-top:10px; }
+#mgc-root .mgc-side h3 { margin:0 0 4px; font-size:15px; font-weight:bold; font-family:inherit; }
+#mgc-root .mgc-side h3 a { color:inherit; }
 
 #mgc-root .mgc-col { max-width:860px; margin:0 auto; }
 #mgc-root .mgc-flash { border:1px solid var(--flash-border); background:var(--flash-bg); padding:4px 10px; margin:10px auto; max-width:600px; text-align:center; }
