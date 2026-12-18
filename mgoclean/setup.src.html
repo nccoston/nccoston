@@ -129,6 +129,33 @@ footer a{color:inherit}
   </div>
 </section>
 
+<section class="band" id="always">
+  <div class="wrap">
+    <h2>Always on, no clicking</h2>
+    <p>On a computer, MGoClean can switch on by itself on every MGoBlog page. Pick one of these; you don't need both.</p>
+    <div class="ways">
+      <div class="way">
+        <h3>Chrome extension</h3>
+        <ol>
+          <li>Download <a href="mgoclean-extension.zip">mgoclean-extension.zip</a> and double-click it to unzip.</li>
+          <li>Open <b>chrome://extensions</b>, and turn on <b>Developer mode</b> at the top right.</li>
+          <li>Click <b>Load unpacked</b> and choose the unzipped folder.</li>
+        </ol>
+        <p class="small">A one-click version from the Chrome Web Store is on the way. This copy doesn't update itself; download it again for fixes.</p>
+      </div>
+      <div class="way">
+        <h3>Tampermonkey</h3>
+        <ol>
+          <li>Add <a href="https://www.tampermonkey.net/">Tampermonkey</a> to your browser.</li>
+          <li>In Chrome, open <b>chrome://extensions</b>, click <b>Details</b> under Tampermonkey, and turn on <b>Allow User Scripts</b>.</li>
+          <li>Open <a href="https://raw.githubusercontent.com/nccoston/nccoston/master/mgoclean/mgoblog-clean.user.js">the MGoClean script</a> and click <b>Install</b>.</li>
+        </ol>
+        <p class="small">Updates itself. Also works in Firefox and Edge, and on iPhone with the free Userscripts app for Safari.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section class="band" id="code">
   <div class="wrap">
     <h2>The code</h2>
@@ -157,8 +184,8 @@ footer a{color:inherit}
   </div>
 </section>
 
-<footer class="band">
-  <div class="wrap"><a href="https://mgoclean-headlines.onrender.com/">MGoClean headlines</a> · Not affiliated with MGoBlog. The same layout is also available as a <a href="https://github.com/nccoston/nccoston/tree/master/mgoclean">Tampermonkey script</a> that turns on by itself.</div>
+<footer class="band" id="privacy">
+  <div class="wrap"><a href="https://mgoclean-headlines.onrender.com/">MGoClean headlines</a> · Not affiliated with MGoBlog. Privacy: MGoClean collects nothing and sends nothing anywhere; it only changes how pages look on your screen.</div>
 </footer>
 
 <script>
