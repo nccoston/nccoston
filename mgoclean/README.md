@@ -45,5 +45,6 @@ layout and parks everything else out of sight. Nothing is copied or re-fetched, 
 and voting behave as before. It looks for Drupal's usual markup first and falls back to finding the densest
 block of text; on a page it can't read, it leaves the site alone.
 
-It was built and tested against pages made to look like MGoBlog's markup, because mgoblog.com blocks automated
-requests. If a page on the real site comes out wrong, hit **Original**, note the URL, and it can be tuned.
+The front page is read from a saved copy of the real one (posts in the primary and secondary article lists,
+then the sidebar's Diaries and Message Board lists). Post pages were built and tested against pages made to look
+like MGoBlog's markup, because mgoblog.com blocks automated requests. If a page on the real site comes out wrong, hit **Original**, note the URL, and it can be tuned.
