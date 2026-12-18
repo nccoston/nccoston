@@ -1,18 +1,21 @@
-# MGoBlog, Clean
+# MGoClean
 
-A userscript that redraws [mgoblog.com](https://mgoblog.com) in your browser as one readable column. The
-content stays exactly where it was; the sidebars, banner slots, ten-pixel Verdana and stacked chrome go.
+Redraws [mgoblog.com](https://mgoblog.com) in your browser as a plain message board page, in the look of the
+Victors board: white page, Verdana, blue links, threads as nested bullets. The content stays exactly where it was;
+the sidebars, banner slots and stacked chrome go.
 
 ![Before and after, on a test page built to look like the site](before-after.png)
 
 ## Two ways to use it
 
 - **Bookmarklet (nothing to install):** open the [setup page](https://nccoston.github.io/nccoston/mgoclean/) and drag the
-  button to your bookmarks bar, or follow the steps there for iPhone and Android. Tap it on any MGoBlog page.
+  button to your bookmarks bar, or follow the steps there for iPhone and Android. Tap it on any MGoBlog page. The
+  bookmark fetches `mgoclean.js` from GitHub Pages each time, so pushed fixes reach everyone within the hour; a backup
+  bookmark with the whole script inside is on the setup page too.
 - **Userscript (turns on by itself):** the steps below.
 
 The bookmarklet is built from the userscript: after changing `mgoblog-clean.user.js` or `setup.src.html`, run
-`npm i terser` once, then `node mgoclean/build.js`, which rewrites `bookmarklet.txt` and `index.html`.
+`npm i terser` once, then `node mgoclean/build.js`, which rewrites `mgoclean.js`, `bookmarklet.txt` and `index.html`.
 
 ## Install the userscript
 
@@ -25,16 +28,15 @@ The bookmarklet is built from the userscript: after changing `mgoblog-clean.user
 
 ## What you get
 
-- **Posts**: one 700px column, 19px serif text, headline and byline you can see, tags as chips.
-- **UFR charts and stat tables**: tidy rows with tabular numbers; wide ones scroll sideways instead of breaking
-  the page. Cell colours are kept, with text that stays readable on them in dark mode.
-- **Comments**: threaded with guide lines, a fold button on every comment and *Fold replies* for the whole
-  page, the score next to the name, new comments tagged, and links to a comment land on it highlighted.
-  Reply and vote links are the site's own, so they still work, and so does the comment form.
-- **Front page and lists**: headline, author, comment count, a thumbnail and two lines of each post.
-- **The board**: topics as a clean list with pinned and unread markers, replies and last post underneath.
-- **Header**: the site's own nav links and search, plus A− / A+ for text size, Auto / Light / Dark, and
-  **Original**, which shows the untouched site for that tab (a *Clean view* button brings it back).
+- **Posts**: the title, "Posted on ... by ...", the text in 13px Verdana, tags underneath.
+- **Game charts and stat tables**: ruled like the board's tables; wide ones scroll sideways. Cell colours are
+  kept, with text that stays readable on them in the dark themes.
+- **Comments**: nested bullets (disc, circle, square), each with the author, time and score, a `[–]` to fold
+  that thread, *Fold all replies* for the page, and NEW on unread ones. Reply and vote links are the site's own,
+  so they still work, and so does the comment form.
+- **Front page, lists and the board**: one bullet per post or topic, "- By Name *date* [N comments]".
+- **Header**: a centred MGoBlog title, the site's own links in a `||` row, then Home, search, Smaller, Bigger,
+  Theme (Auto, Light, Dark, Go Blue) and **Original**, which shows the untouched site.
 
 ## How it works, and its limits
 
