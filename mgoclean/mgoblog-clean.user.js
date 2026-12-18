@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         MGoClean
 // @namespace    https://github.com/nccoston/nccoston/tree/master/mgoclean
-// @version      1.0.0
-// @description  Redraws mgoblog.com as one readable column: real type, threaded comments you can fold, no sidebars or clutter.
+// @version      1.1.0
+// @description  Redraws mgoblog.com as a plain message board page: threads as nested bullets, no sidebars or clutter. Not made by MGoBlog.
 // @match        https://mgoblog.com/*
 // @match        https://www.mgoblog.com/*
 // @run-at       document-start
@@ -186,6 +186,8 @@
   // ------------------------------------------------------------------ build
 
   function build() {
+    // Another copy (Tampermonkey and the extension both installed) got here first.
+    if (doc.getElementById('mgc-root')) return;
     var main = findMain();
     if (!main || text(main).length < 80) return; // nothing we can trust: leave it alone
 
@@ -319,7 +321,9 @@
   }
 
   function addRestoreButton() {
+    if (doc.getElementById('mgc-restore')) return;
     var b = doc.createElement('button');
+    b.id = 'mgc-restore';
     b.textContent = 'Clean view';
     b.setAttribute('style', 'position:fixed;right:12px;bottom:12px;z-index:2147483647;font:bold 13px Verdana,Geneva,sans-serif;' +
       'padding:4px 12px;border-radius:3px;border:1px solid #ffcb05;background:#00274c;color:#ffcb05;cursor:pointer');

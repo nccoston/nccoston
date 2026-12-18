@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "MGoClean",
+  "version": "1.1.0",
+  "description": "Redraws mgoblog.com as a plain message board page: threads as nested bullets, no sidebars or clutter. Not made by MGoBlog.",
+  "homepage_url": "https://nccoston.github.io/nccoston/mgoclean/",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://mgoblog.com/*",
+        "https://www.mgoblog.com/*"
+      ],
+      "js": [
+        "mgoclean.js"
+      ],
+      "run_at": "document_start"
+    }
+  ]
+}

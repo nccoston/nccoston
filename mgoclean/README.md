@@ -6,16 +6,19 @@ the sidebars, banner slots and stacked chrome go.
 
 ![Before and after, on a test page built to look like the site](before-after.png)
 
-## Two ways to use it
+## Three ways to use it
 
 - **Bookmarklet (nothing to install):** open the [setup page](https://nccoston.github.io/nccoston/mgoclean/) and drag the
   button to your bookmarks bar, or follow the steps there for iPhone and Android. Tap it on any MGoBlog page. The
   bookmark fetches `mgoclean.js` from GitHub Pages each time, so pushed fixes reach everyone within the hour; a backup
   bookmark with the whole script inside is on the setup page too.
 - **Userscript (turns on by itself):** the steps below.
+- **Chrome extension (turns on by itself):** `extension/` holds it, zipped as `mgoclean-extension.zip`. Until it is on
+  the Chrome Web Store, load it from chrome://extensions with Developer mode and **Load unpacked**.
+  `extension/STORE.md` has the store listing text, privacy answers and submission steps.
 
 The bookmarklet is built from the userscript: after changing `mgoblog-clean.user.js` or `setup.src.html`, run
-`npm i terser` once, then `node mgoclean/build.js`, which rewrites `mgoclean.js`, `bookmarklet.txt` and `index.html`.
+`npm i terser` once, then `node mgoclean/build.js`, which rewrites `mgoclean.js`, `bookmarklet.txt`, `index.html` and the extension and its zip.
 
 ## Headlines page
 
@@ -28,7 +31,8 @@ for anyone who wants the headlines without the bookmark. See `headlines/README.m
    or [Violentmonkey](https://violentmonkey.github.io/). On iPhone, the [Userscripts](https://apps.apple.com/app/userscripts/id1463298887)
    Safari extension works.
 2. Open **[mgoblog-clean.user.js](https://raw.githubusercontent.com/nccoston/nccoston/master/mgoclean/mgoblog-clean.user.js)**
-   and click Install.
+   and click Install. In Chrome, Tampermonkey also needs **Allow User Scripts** turned on: chrome://extensions,
+   Details under Tampermonkey.
 3. Load mgoblog.com.
 
 ## What you get
