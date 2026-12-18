@@ -194,6 +194,8 @@
     // A short "node" sitting above a list of posts is a page header, not an article
     // (a front page titled "Home", for one). Prefer the list then.
     if (node && teasers.length >= 3 && (location.pathname === '/' || postText(node).length < 600)) node = null;
+    // An "article" with next to nothing in it is a page heading; the content is around it.
+    if (node && postText(node).length < 300 && !first(doc, ['#comments', '.comment-wrapper', 'form.comment-form'])) node = null;
     if (node) teasers = [];
     var table = node || teasers.length ? null : findTable(main);
 
@@ -595,6 +597,14 @@
   }
 
   function renderGeneric(main, col) {
+    // If the region we found is thin, take the largest content region on the page instead.
+    if (text(main).length < 600) {
+      MAIN_SELECTORS.forEach(function (sel) {
+        $$(sel).forEach(function (el) {
+          if (el !== doc.body && !el.closest(CHROME) && text(el).length > text(main).length) main = el;
+        });
+      });
+    }
     var wrap = h('div', { class: 'message-body mgc-prose mgc-generic' });
     moveChildren(main, wrap);
     $$(CHROME, wrap).forEach(function (el) {
