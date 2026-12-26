@@ -3,7 +3,7 @@
 Thirteen years inside localization and dubbing pipelines, five putting generative models into them.
 I'm not a developer. I build these by directing a coding agent: I decide what gets made and how good it has to be.
 
-[nccoston.com](https://nccoston.com) · [LinkedIn](https://www.linkedin.com/in/nccoston) · [All five, on one page](https://nccoston.github.io/nccoston/)
+[nccoston.com](https://nccoston.com) · [LinkedIn](https://www.linkedin.com/in/nccoston) · [All six, on one page](https://nccoston.github.io/nccoston/)
 
 ## Aroma
 
@@ -29,6 +29,19 @@ that shouldn't exist. Following it takes about an hour and goes from the pier to
 Jaipur and a sea cave in New Zealand, by one of three routes: with a friend, by wits or by fists. The art began as
 paintings generated with Magnific, and the music and effects came from ElevenLabs. The look and structure honour
 *Indiana Jones and the Fate of Atlantis*. The story, characters and art are original.
+
+## Low Tide
+
+**[Play it in the browser](https://nccoston.github.io/nccoston/lowtide/)** · [code](lowtide/index.html)
+
+<img src="assets/lowtide/giant.png" alt="A long-necked giant rises from a chasm under a broken bridge and carries a lantern across to a figure in a red coat" width="480">
+
+A short cinematic platformer in the style of Éric Chahi's *Another World*. A courier carries a lantern across a drained
+sea floor and has to reach the lighthouse before the water comes back. The picture works under the old constraints:
+flat polygons filled into a 320×200 screen, 16 colours a scene, 25 frames a second, no sprites and no image files.
+The Polygons button shows the outlines. It is one HTML page with no libraries. The piano score came from Suno and the
+creature calls from ElevenLabs; footsteps, wind and water are synthesised in the page. The look honours *Another
+World*. The story, characters and art are original.
 
 ## The Victors
 
