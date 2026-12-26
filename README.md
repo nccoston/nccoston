@@ -24,6 +24,13 @@ I'm not a developer. I build these by directing a coding agent: I decide what ge
 </td>
 </tr>
 <tr>
+<td colspan="2" valign="top">
+<a href="https://nccoston.github.io/nccoston/water.html"><img src="assets/site/water.jpg" alt="A watercolor of a moonlit bay flooding across its own pencil drawing, with a paper boat below a lit cottage"></a>
+<h3><a href="https://nccoston.github.io/nccoston/water.html">Watercolor</a></h3>
+<p>A painting you can play. You paint over a pencil drawing with your finger, and a paper boat sails wherever the paper is wet. Art, piano and sound in Magnific. <a href="https://nccoston.github.io/nccoston/water/">Play it</a> · <a href="water/">Code</a></p>
+</td>
+</tr>
+<tr>
 <td valign="top">
 <a href="https://nick-coston.com/victors.html"><img src="assets/site/victors.jpg" alt="The Victors board's daily pageviews since launch, as a line chart"></a>
 <h3><a href="https://nick-coston.com/victors.html">The Victors</a></h3>
@@ -66,6 +73,7 @@ I'm not a developer. I build these by directing a coding agent: I decide what ge
 | | |
 |---|---|
 | [`lowtide/`](lowtide/) | Low Tide: one HTML page with no libraries, and four audio files. The Polygons button shows the outlines. |
+| [`water/`](water/) | Watercolor: a small paint simulation in WebGL with no libraries, plus its paintings and sound. [How it works](https://nccoston.github.io/nccoston/water.html) |
 | [`showprep/`](showprep/) | Blue Room, which I called Show Prep until December 2026: the agent, its schema, the renderer and an example episode. [How it works](https://nccoston.github.io/nccoston/showprep.html) |
 | [`dub.html`](dub.html), [`lastboat/`](lastboat/) | [Dub Room](https://nccoston.github.io/nccoston/dub.html): one scene carried into Spanish twice, once translated and once adapted, both measured against the same picture. The sound is finished; the picture is a working cut. The [production notes](lastboat/) say what went wrong and what it cost. |
 | [`mgoclean/`](mgoclean/) | [MGoClean](https://nccoston.github.io/nccoston/mgoclean/): redraws mgoblog.com as a plain message board page. |
