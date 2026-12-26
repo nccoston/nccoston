@@ -18,9 +18,9 @@ I'm not a developer. I build these by directing a coding agent: I decide what ge
 <p>A 35-second ad for an alarm clock that wakes you with a smell, made in English and Spanish at the same time. Not a dub. Chroma Awards nominee, and it got me invited to ElevenLabs' creative partner program.</p>
 </td>
 <td width="50%" valign="top">
-<a href="https://nccoston.github.io/nccoston/lowtide/"><img src="assets/site/low-tide.png" alt="A long-necked giant rises from a chasm under a broken bridge and carries a lantern across to a figure in a red coat"></a>
-<h3><a href="https://nccoston.github.io/nccoston/lowtide/">Low Tide</a></h3>
-<p>A short platformer in the style of <i>Another World</i>: flat polygons, 16 colours a scene, no sprites and no image files. Score from Suno, creature sounds from ElevenLabs. <a href="lowtide/index.html">Code</a></p>
+<a href="https://nick-coston.com/lowtide/"><img src="assets/site/low-tide.png" alt="A long-necked giant rises from a chasm under a broken bridge and carries a lantern across to a figure in a red coat"></a>
+<h3><a href="https://nick-coston.com/lowtide/">Low Tide</a></h3>
+<p>A short platformer in the style of <i>Another World</i>: flat polygons, 16 colors a scene, no sprites and no image files. Score from Suno, creature sounds from ElevenLabs. <a href="lowtide/index.html">Code</a></p>
 </td>
 </tr>
 <tr>
