@@ -52,7 +52,14 @@ appmod.datetime = WedDatetime
 
 feed_video = {"video_id": "FGTCqVfuPpA", "title": "The Victors Pod 11/11", "published": FakeNow.wednesday() - timedelta(days=3)}
 state = {"feed": feed_video, "window": "upcoming"}
-appmod.fetch_latest_pod = lambda: state["feed"]
+DOWN = object()   # the feed can't be read at all
+
+
+def fake_feed():
+    if state["feed"] is DOWN:
+        raise appmod.PodFeedDown("no answer")
+    return state["feed"]
+appmod.fetch_latest_pod = fake_feed
 appmod.pod_stream_window = lambda vid: state["window"]
 
 
@@ -83,7 +90,7 @@ state["window"] = "today"
 if not refresh_and_box():
     fails.append("the box went down when the stream went live")
 # a refresh that can't reach the feed at all -> the box stays
-state["feed"] = None
+state["feed"] = DOWN
 if not refresh_and_box():
     fails.append("one failed refresh took the box down")
 state["feed"] = feed_video
@@ -138,6 +145,38 @@ with appmod.POD_LOCK:
     appmod.POD_CACHE.update({"at": -1e9, "video": None, "_busy": False})
 if box():
     fails.append("the box is still up on Friday")
+
+# the box that never came down: up on Thursday, then left alone. When the
+# episode ages out, the next refresh takes the box down, even though it was up.
+appmod.datetime = ThuDatetime
+state["feed"], state["window"] = late, None
+with appmod.POD_LOCK:
+    appmod.POD_CACHE.update({"at": -1e9, "video": None, "_busy": False})
+if not box():
+    fails.append("the Thursday box is not up")
+appmod.datetime = FriDatetime
+if refresh_and_box():
+    fails.append("an episode that aged out left the box up (the box that stayed up a week)")
+# and if YouTube is down when it ages out, the box stays only until YouTube answers again
+appmod.datetime = ThuDatetime
+with appmod.POD_LOCK:
+    appmod.POD_CACHE.update({"at": -1e9, "video": None, "_busy": False})
+box()
+appmod.datetime = FriDatetime
+state["feed"] = DOWN
+if not refresh_and_box():
+    fails.append("a refresh that couldn't reach YouTube took the box down")
+state["feed"] = late
+if refresh_and_box():
+    fails.append("the box stayed up after YouTube answered with nothing fresh")
+# a channel with no entry for the show at all -> no box, from up
+appmod.datetime = ThuDatetime
+with appmod.POD_LOCK:
+    appmod.POD_CACHE.update({"at": -1e9, "video": None, "_busy": False})
+box()
+state["feed"] = None
+if refresh_and_box():
+    fails.append("the box stayed up when the feed had no episode of the show")
 
 appmod.datetime = real_datetime
 print("FAILURES:\n  " + "\n  ".join(fails) if fails else "ALL PASS")

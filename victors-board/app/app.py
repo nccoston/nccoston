@@ -2408,12 +2408,18 @@ def pod_playable(video_id):
         return True
 
 
+class PodFeedDown(Exception):
+    """The channel's feed couldn't be fetched or read."""
+
+
 def fetch_latest_pod():
     """Newest OUR-SHOW entry on the pod channel (uploads and
     scheduled streams alike):
-    dict(video_id, title, published). The channel hosts several shows,
-    so entries are filtered by title (podcast_title_filter setting);
-    blank filter = whole channel."""
+    dict(video_id, title, published), or None when the feed has no entry
+    for the show. The channel hosts several shows, so entries are filtered
+    by title (podcast_title_filter setting); blank filter = whole channel.
+    Raises PodFeedDown when the feed can't be read at all, which is not
+    the same as there being nothing new."""
     import requests
     import xml.etree.ElementTree as ET
     cid = (get_setting("podcast_channel_id") or "").strip()
@@ -2442,8 +2448,8 @@ def fetch_latest_pod():
         # up Wednesday morning in anticipation of the show. The title
         # filter already keeps other shows' corpses out.
         return best
-    except Exception:
-        return None
+    except Exception as e:
+        raise PodFeedDown(repr(e))
 
 
 def pod_stream_window(video_id):
@@ -2490,7 +2496,10 @@ def pod_box():
     (two days from upload), or the scheduled/live stream, so the box goes
     up the morning of the show in anticipation."""
     def fetch():
-        video = fetch_latest_pod()
+        try:
+            video = fetch_latest_pod()
+        except PodFeedDown:
+            return POD_CACHE["video"]   # YouTube didn't answer: leave the box as it is
         if video:
             age = datetime.now(timezone.utc) - video["published"]
             fresh = age <= timedelta(hours=POD_FRESH_HOURS)
@@ -2505,10 +2514,12 @@ def pod_box():
         return video
 
     # 15-minute cache: the box should flip to the new episode soon after
-    # it uploads, and come down on its own two days later. keep_empty:
-    # one refresh that can't reach YouTube must not take the box down
-    # for the next fifteen minutes (it did, on 2026-11-11).
-    return refresh_cache(POD_CACHE, POD_LOCK, "video", 900, fetch, keep_empty=True)
+    # it uploads, and come down on its own two days later. A refresh that
+    # can't reach YouTube keeps the box as it is (it once took it down, on
+    # 2026-11-11), but an episode that has aged out takes it down. It used
+    # to be keep_empty, which could not tell the two apart: from Dec 17 the
+    # box stayed up for a week and more, until the next restart.
+    return refresh_cache(POD_CACHE, POD_LOCK, "video", 900, fetch)
 
 
 @app.route("/scores/live.json")
@@ -2552,7 +2563,10 @@ def pod_check():
         entries = [{"feed_error": str(e)}]
     with POD_LOCK:
         POD_CACHE["at"] = -1e9   # bust the cache so the answer is live
-    best = fetch_latest_pod()
+    try:
+        best = fetch_latest_pod()
+    except PodFeedDown:
+        best = None
     if best:
         best = dict(best, published=best["published"].isoformat(),
                     playable=pod_playable(best["video_id"]),
