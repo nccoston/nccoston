@@ -25,7 +25,7 @@ I'm not a developer. I build these by directing a coding agent: I decide what ge
 </tr>
 <tr>
 <td valign="top">
-<a href="https://nick-coston.com/victors.html"><img src="assets/site/victors.jpg" alt="A chart of the board's daily activity since August"></a>
+<a href="https://nick-coston.com/victors.html"><img src="assets/site/victors.jpg" alt="The Victors board's daily pageviews since launch, as a line chart"></a>
 <h3><a href="https://nick-coston.com/victors.html">The Victors</a></h3>
 <p>A thirty-year-old community lost its home in August. I gave it a new one in six evenings, and have been running it since: 500 members as of November 23, 2026, on about $7 a month. <a href="https://the-victors-board.onrender.com/story">The write-up</a> · <a href="https://github.com/nccoston/nccoston/tree/claude/boards2go-migration-m2tgaf/victors-board">Code</a></p>
 </td>
