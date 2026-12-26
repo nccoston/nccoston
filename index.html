@@ -4,91 +4,133 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Nick Coston</title>
-<meta name="description" content="Nick Coston. Thirteen years inside localization and dubbing pipelines, five putting generative models into them.">
+<meta name="description" content="Nick Coston, joining Magnific in Los Angeles. Games, films, an ad and working software built by hand, with the code where there is code.">
+<meta property="og:title" content="Nick Coston">
+<meta property="og:description" content="Generative AI, voice, story. Work built by hand, with the code where there is code.">
+<meta property="og:image" content="https://nccoston.github.io/nccoston/assets/site/marquee.jpg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="lobby.css">
 <style>
-  :root {
-    color-scheme: dark;
-    --bg: #111014;
-    --panel: #1a191e;
-    --line: #34323b;
-    --text: #ebe7e0;
-    --muted: #9a958d;
-    --amber: #e3a857;
-    --teal: #5fb3a8;
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    min-height: 100vh;
-    background: radial-gradient(1100px 600px at 20% -10%, #1f1d24, var(--bg));
-    color: var(--text);
-    font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
-    line-height: 1.5;
-  }
-  main { max-width: 760px; margin: 0 auto; padding: 72px 16px 60px; display: flex; flex-direction: column; gap: 40px; }
-  h1 { font-size: clamp(32px, 6vw, 46px); margin: 0; letter-spacing: -.01em; text-wrap: balance; }
-  .lede { margin: 10px 0 0; color: var(--muted); font-size: 18px; max-width: 60ch; }
-  h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .14em; color: var(--muted); margin: 0 0 12px; font-weight: 600; }
-  .work {
-    display: block; text-decoration: none; color: inherit;
-    background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 20px 22px;
-    transition: border-color .15s;
-  }
-  .work:hover, .work:focus-visible { border-color: var(--amber); outline: none; }
-  .work h3 { margin: 0; font-size: 22px; }
-  .work h3 span { color: var(--amber); }
-  .work p { margin: 8px 0 0; color: var(--muted); max-width: 62ch; }
-  .links { margin: 14px 0 0; font-size: 15px; }
-  .links a { color: var(--teal); }
-  .work + .work { margin-top: 14px; }
-  .shot { display: block; width: 100%; max-width: 100%; margin-top: 14px; border-radius: 6px; image-rendering: pixelated; border: 1px solid var(--line); }
-  .work .go { margin-top: 14px; color: var(--teal); font-weight: 600; font-size: 14px; }
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font-size:16px;line-height:1.55;overflow-x:clip}
+img{display:block;width:100%;height:auto}
+a{color:inherit;text-decoration-color:rgba(242,182,64,.6);text-underline-offset:3px}
+.sign{border-block:3px solid var(--brass);background:#001;overflow:hidden}
+.sign img{height:clamp(200px,38vw,520px);object-fit:cover;object-position:50% 40%}
+main,footer{max-width:1120px;margin:0 auto;padding:0 20px}
+header{padding:36px 0 8px}
+header h1{font-size:clamp(36px,6vw,52px);line-height:1;margin:0 0 16px}
+header p{margin:0 0 20px;max-width:64ch;font-size:18px}
+.go{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}
+.btn{font-family:var(--pixel);font-size:20px;color:#020810;background:var(--signal);text-decoration:none;padding:10px 20px;box-shadow:5px 5px 0 #000}
+.btn:hover{background:var(--cream);color:#020810}
+section{padding-top:44px}
+section::before{content:"";display:block;height:6px;margin-bottom:24px;background:radial-gradient(circle at 3px 3px,var(--gold) 2px,transparent 2.5px) 0 0/16px 6px repeat-x}
+section h2{font-size:clamp(30px,4vw,40px);color:var(--cream);margin:0 0 20px;text-shadow:3px 3px 0 #000}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.card{display:flex;flex-direction:column;background:var(--wall);border:3px solid var(--brass);box-shadow:5px 5px 0 #000}
+.card>a{display:block;border-bottom:3px solid var(--brass)}
+.card>a img{aspect-ratio:16/9;object-fit:cover}
+.card>a:hover img{filter:brightness(1.12)}
+.px img{image-rendering:pixelated}
+.card div{padding:16px 18px 18px;display:flex;flex-direction:column;flex:1}
+.kind{margin:0;color:var(--gold);font-weight:600;font-size:14px}
+.card h3{margin:2px 0 8px;font-size:22px;line-height:1.15}
+.card h3 a{text-decoration:none}
+.card p{margin:0 0 12px}
+.card .with{margin:auto 0 0;color:var(--muted);font-size:14px}
+.wide{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+.wide>a{border-bottom:0;border-right:3px solid var(--brass)}
+.wide>a img{height:100%}
+.wide h3{font-size:30px}
+dl{margin:0;display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:0 24px}
+dt,dd{margin:0;padding:14px 0;border-top:1px solid var(--line)}
+dt{font-family:var(--pixel);font-size:20px}
+footer{padding-block:44px 56px;color:var(--muted);font-size:14px}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.wide{grid-template-columns:minmax(0,1fr)}.wide>a{border-right:0;border-bottom:3px solid var(--brass)}}
+@media(max-width:580px){.grid,dl{grid-template-columns:minmax(0,1fr)}dt{padding-bottom:0}dd{border-top:0;padding-top:4px}}
 </style>
 </head>
 <body>
+<a class="sign" style="display:block" href="https://nick-coston.com/"><img src="assets/site/marquee.jpg" width="1920" height="864" alt="A small art deco cinema at night. The sign reads Nick Coston; the marquee reads Generative AI, Voice, Story."></a>
 <main>
   <header>
     <h1>Nick Coston</h1>
-    <p class="lede">Thirteen years inside localization and dubbing pipelines, five putting generative models into them.</p>
-    <p class="links"><a href="https://nccoston.com">nccoston.com</a> · <a href="https://www.linkedin.com/in/nccoston">LinkedIn</a> · <a href="https://github.com/nccoston">GitHub</a></p>
+    <p>I'm joining Magnific in Los Angeles in January 2027. Before that: eight years inside the pipelines that carry a performance from one language into another, and five more putting generative models into those same pipelines.</p>
+    <div class="go"><a class="btn" href="https://nick-coston.com/">Visit nick-coston.com</a><a href="https://nick-coston.com/credits.html">Selected credits</a><a href="https://www.linkedin.com/in/nccoston">LinkedIn</a><a href="https://github.com/nccoston">GitHub</a></div>
   </header>
 
   <section>
-    <h2>Work</h2>
-    <a class="work" href="https://nick-coston.com/aroma.html">
-      <h3>Aroma, an ad in <span>two originals</span></h3>
-      <p>A 35-second ad for a bedside alarm that wakes you with a smell instead of a sound. The product doesn't exist: the jingle, the sound, the product and the picture were all generated. English and Spanish were made at the same time, with the same hook and different smells, so neither one is a dub. Chroma Awards nominee.</p>
-      <img class="shot" style="image-rendering:auto" src="assets/aroma/poster.jpg" width="960" height="540" alt="Six scent pods on a bedside table under the Aroma logo">
-      <div class="go">Watch both cuts →</div>
-    </a>
-    <a class="work" href="https://nick-coston.com/brij/">
-      <h3>Brij and the <span>Long Wave</span></h3>
-      <p>A complete point-and-click adventure, written for the real SCUMM engine. It compiles to SCUMM v6 bytecode and runs in stock ScummVM, in a browser tab. Brij runs a radio repair shop on the Santa Monica pier in 1936. Both his parents are missing, and every night at ten past three his set picks up a signal that shouldn't exist. Following it takes about an hour, by one of three routes.</p>
-      <img class="shot" src="assets/brij/workshop.png" width="960" height="600" alt="Brij in his radio repair shop on the Santa Monica pier, 1936">
-      <div class="go">Play it in the browser →</div>
-    </a>
-    <a class="work" href="water.html">
-      <h3>You Are the <span>Water</span></h3>
-      <p>A watercolor you can play. You paint over a pencil drawing with your finger, and a paper boat sails wherever the paper is wet. Paint dries, so on the night sea you have to keep going, and in the storm you have to know when to stop. The paintings, the drawings and the sound were generated with Magnific, and the paint itself is simulated in the browser.</p>
-      <img class="shot" style="image-rendering:auto;height:auto" src="water/stages.jpg" width="1584" height="733" alt="The night sea at three moments: a painted path across the pencil drawing, color flooding in, and the finished painting">
-      <div class="go">Watch it, then play it →</div>
-    </a>
-    <a class="work" href="https://the-victors-board.onrender.com/story">
-      <h3>The <span>Victors</span></h3>
-      <p>A Michigan message board that had run continuously since 1995 lost its host and died. I rebuilt it in six days by directing a coding agent: Python, SQLite, plain HTML, $7 a month. Then kept building through the season: live scoreboards, an arcade, a chat room with voice on phones, an MCP server. Over 500 members use it, four months in. The write-up includes the incident log: the real production failures and what I did about each one.</p>
-      <div class="go">Read the write-up →</div>
-    </a>
-    <a class="work" href="dub.html">
-      <h3>Dub <span>Room</span></h3>
-      <p>One scene, carried into Spanish twice: once as a literal translation, once as an adapted dub. Both are measured against the same picture for timing and lip closures. Play either one and watch where the voice drifts off the mouth. The voices, the sound and the picture are all generated. The sound is finished and the picture is a working cut.</p>
-      <div class="go">Open the scene →</div>
-    </a>
-    <a class="work" href="showprep.html">
-      <h3>Blue <span>Room</span></h3>
-      <p>Weekly prep for a team podcast, built by an agent the night after the game: a talk track, a deck and a graphic for every card. An eval checks that every number traces to a source, including when a fact is missing, two sources disagree, or a fact tries to give the model orders.</p>
-      <div class="go">Read how it works →</div>
-    </a>
+    <h2>Built by hand</h2>
+    <div class="grid">
+      <article class="card wide">
+        <a href="https://nick-coston.com/aroma.html"><img src="assets/site/aroma.jpg" width="800" height="450" alt="Six scent pods on a bedside table under the Aroma logo"></a>
+        <div><p class="kind">2026 · Ad</p><h3><a href="https://nick-coston.com/aroma.html">Aroma, an ad in two originals</a></h3>
+        <p>A 35-second ad for an alarm clock that wakes you with a smell, made in English and Spanish at the same time. Not a dub.</p>
+        <p>Chroma Awards nominee. It got me invited to ElevenLabs' creative partner program.</p>
+        <p class="with">Eleven Music, Sound Effects, Image &amp; Video, Eleven v4</p></div>
+      </article>
+      <article class="card wide px">
+        <a href="https://nick-coston.com/lowtide/"><img src="assets/site/low-tide.png" width="960" height="540" alt="A long-necked giant rises from a chasm under a broken bridge and carries a lantern across to a figure in a red coat"></a>
+        <div><p class="kind">2026 · Game</p><h3><a href="https://nick-coston.com/lowtide/">Low Tide</a></h3>
+        <p>A short platformer in the style of Another World: flat polygons, 16 colors a scene, no sprites and no image files. Carry a lantern across a drained sea floor before the water comes back.</p>
+        <p><a href="https://nick-coston.com/lowtide/">Play it</a>, or <a href="https://github.com/nccoston/nccoston/tree/master/lowtide">read the code</a>.</p>
+        <p class="with">Claude Code, score in Suno, creature sounds in ElevenLabs</p></div>
+      </article>
+      <article class="card wide">
+        <a href="water.html"><img src="assets/site/water.jpg" width="960" height="540" alt="A watercolor of a moonlit bay flooding across its own pencil drawing, with a paper boat below a lit cottage"></a>
+        <div><p class="kind">2026 · Game</p><h3><a href="water.html">You Are the Water</a></h3>
+        <p>A watercolor you can play. You paint over a pencil drawing with your finger, and a paper boat sails wherever the paper is wet. Paint dries, so at night you have to keep going, and in the storm you have to know when to stop.</p>
+        <p><a href="water/">Play it</a>, <a href="water.html">watch the film</a>, or <a href="https://github.com/nccoston/nccoston/tree/master/water">read the code</a>.</p>
+        <p class="with">Art, piano and sound in Magnific</p></div>
+      </article>
+      <article class="card">
+        <a href="https://nick-coston.com/victors.html"><img src="assets/site/victors.jpg" width="800" height="450" alt="The Victors board's daily pageviews since launch, as a line chart"></a>
+        <div><p class="kind">2026 · Platform rebuild</p><h3><a href="https://nick-coston.com/victors.html">The Victors</a></h3>
+        <p>A thirty-year-old community lost its home in August. I gave it a new one in six evenings, and have been running it since. 500 members as of November 23; the old board peaked at 285.</p>
+        <p class="with">Claude Code, Python, SQLite, Render</p></div>
+      </article>
+      <article class="card">
+        <a href="https://nick-coston.com/brij/"><img src="assets/site/brij.jpg" width="800" height="450" alt="Brij on the Santa Monica pier at night, 1936"></a>
+        <div><p class="kind">2026 · Game</p><h3><a href="https://nick-coston.com/brij/">Brij and the Long Wave</a></h3>
+        <p>A point-and-click adventure I made for my son, on SCUMM, the engine behind Maniac Mansion. About an hour, in the browser. <a href="https://github.com/nccoston/brij">Code</a></p>
+        <p class="with">Claude Code, art in Magnific, music in ElevenLabs</p></div>
+      </article>
+      <article class="card">
+        <a href="https://nick-coston.com/pitch/"><img src="assets/site/pitch.jpg" width="800" height="450" alt="A man pins storyboard frames to a corkboard in a 1936 studio office"></a>
+        <div><p class="kind">2026 · Pitch game</p><h3><a href="https://nick-coston.com/pitch/">No Picture Yet</a></h3>
+        <p>A pitch you play. Midnight on a studio lot, 1936: find the character, pin up the frames, run the projector. About three minutes. <a href="https://github.com/nccoston/pitch-game">Code</a></p>
+        <p class="with">Claude Code, art in Magnific</p></div>
+      </article>
+      <article class="card">
+        <a href="https://nick-coston.com/fragrance.html"><img src="assets/site/taxi.jpg" width="800" height="450" alt="A Singapore taxi driver at night with an American passenger in the back seat"></a>
+        <div><p class="kind">2026 · Film scene</p><h3><a href="https://nick-coston.com/fragrance.html">A night taxi in Singapore</a></h3>
+        <p>An American lands with nowhere to stay. One scene of my feature script, from page to screen. The same scene, for the ear: <a href="https://nick-coston.com/taxi.html">the Mandarin study</a>.</p>
+        <p class="with">Magnific, Nano Banana 2.1, Seedance 2.0 Mini</p></div>
+      </article>
+      <article class="card">
+        <a href="https://nick-coston.com/showprep.html"><img src="assets/site/blue-room.jpg" width="800" height="450" alt="The first page of a Michigan Weekly talk track"></a>
+        <div><p class="kind">2026 · Agent system</p><h3><a href="https://nick-coston.com/showprep.html">Blue Room</a></h3>
+        <p>An agent writes my show's weekly prep from sourced facts, and tests check that it never invents a number. <a href="showprep.html">How it works</a> · <a href="https://github.com/nccoston/nccoston/tree/master/showprep">Code</a></p>
+        <p class="with">Claude API, structured outputs</p></div>
+      </article>
+      <article class="card">
+        <a href="https://nick-coston.com/christmas/"><img src="assets/site/christmas.jpg" width="800" height="450" alt="Santa asleep in bed while an elf waits beside him"></a>
+        <div><p class="kind">2026 · Games</p><h3><a href="https://nick-coston.com/christmas/">Christmas games</a></h3>
+        <p>Six games for a room full of kids and a television. They shout, keep very quiet, or wave at the camera.</p>
+        <p class="with">Claude Code, art in Magnific, voices and music in ElevenLabs</p></div>
+      </article>
+    </div>
+  </section>
+
+  <section>
+    <h2>Also in this repo</h2>
+    <dl>
+      <dt><a href="dub.html">Dub Room</a></dt><dd>One scene carried into Spanish twice, once translated and once adapted, both measured against the same picture for timing and lip closures. The sound is finished; the picture is a working cut. <a href="https://github.com/nccoston/nccoston/tree/master/lastboat">Production notes</a></dd>
+      <dt><a href="mgoclean/">MGoClean</a></dt><dd>Redraws mgoblog.com in your browser as a plain message board page. A bookmarklet, a userscript or a Chrome extension.</dd>
+    </dl>
   </section>
 </main>
+<footer>The projects and opinions here are my own. Earlier work is at <a href="https://nccoston.com">nccoston.com</a>.</footer>
 </body>
 </html>
