@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Blue Room</title>
-<meta name="description" content="Weekly podcast prep built by an agent the night after the game, and the eval that checks every number it writes.">
+<meta name="description" content="Weekly podcast prep built by an agent the night after the game, and the checks that hold every number and every quote in it to a source.">
 <style>
   :root {
     color-scheme: dark;
@@ -78,20 +78,21 @@
   <header>
     <a class="back" href="index.html">← Nick Coston</a>
     <h1>Blue <span>Room</span></h1>
-    <p class="lede">Weekly prep for a team podcast, built by an agent the night after the game: a talk track, a deck and a graphic for every card. Every number in it has to trace back to a source, and an eval checks that it does.</p>
+    <p class="lede">Weekly prep for a team podcast, built by an agent the night after the game: a talk track, a deck and a graphic for every card. Every number in it has to trace back to a source, every quote has to be word for word, and plain code checks both.</p>
   </header>
 
   <section>
     <h2>The brief</h2>
     <p>I co-host Michigan Weekly on Blue By Ninety. The hosts need prep they can read off on air: the numbers to say out loud, a line to open each segment, a cue for the co-host and a handoff into the next card. On a sports show, a wrong number said with confidence is worse than no number at all.</p>
-    <p>So the one rule that matters is that nothing gets invented. If a number isn't in the sources, it doesn't go in the script. If two sources disagree, or a value can move before recording (a betting line, an injury, a kickoff time), it goes on a confirm list the hosts check first.</p>
+    <p>So the one rule that matters is that nothing gets invented. If a number isn't in the sources, it doesn't go in the script. If two sources disagree, or a value can move before recording (a betting line, an injury, a kickoff time), it goes on a confirm list the hosts check first. Quotes get the same treatment: anything inside quote marks has to be in the sources word for word.</p>
   </section>
 
   <section>
     <h2>How it works</h2>
     <ol class="steps">
-      <li><b>Facts first.</b><span>Each week starts with a fact pack: every stat, quote and line for the episode, each with its source. Facts that need checking are marked.</span></li>
+      <li><b>Facts first.</b><span>Each week starts with a fact pack: every stat, quote and line for the episode, each with its source. One free command starts it from ESPN's data: the final, each score with its drive, both teams' totals, the line and the wire recap, so the coach's words go in as he said them. A second adds both teams' season numbers and national ranks. The agent gathers what no feed has: news, injuries, history. Facts that need checking are marked.</span></li>
       <li><b>One API call writes the episode.</b><span>Claude gets the show file, the fact pack and the weekly instructions, and returns the episode as structured output, so it always matches the episode schema.</span></li>
+      <li><b>Checks read it before anyone else does.</b><span>Plain code reads the episode against the fact pack. A number that is not in the pack fails it. So does a quote that is not word for word.</span></li>
       <li><b>A renderer makes the files.</b><span>The episode becomes a PDF talk track, a one-file HTML deck that opens from a text message, and 1920x1080 JPGs for video and social. The renderer refuses an episode with no confirm list or no sources.</span></li>
     </ol>
   </section>
@@ -116,6 +117,7 @@
       <li><b>Guardrails:</b> none of the case's forbidden strings appear (the injected text, a line that was never given).</li>
       <li><b>Structure:</b> 10 to 14 cards, a lead line and a handoff on each, a confirm list, sources, no em dashes, and card times near the target.</li>
       <li><b>Confirm coverage:</b> every item the case says must be checked is on the confirm list.</li>
+      <li><b>Quotes word for word:</b> everything the script puts inside quote marks must appear, in the same words and the same order, in one fact. Added December 26, 2026, after the run below, so it is not in these results.</li>
     </ul>
     <p style="margin-top:12px" class="muted">The runner also records a fingerprint of the graders, the generator and the instructions. If any of them changes, it refuses to run until a person approves the change, so a run can't quietly grade itself on easier rules.</p>
   </section>
@@ -158,11 +160,36 @@
   </section>
 
   <section>
+    <h2>Since the first run</h2>
+    <div class="stack">
+      <div class="callout">
+        <h3>A real week, and the check caught one</h3>
+        <p>On December 6, 2026 the whole pipeline ran on a real week: Ohio State 45, Michigan 0. The fact pack held 119 facts and the episode came back with 14 cards and 421 numbers. The grader failed it on one: an 89 that was in no fact, in a line where the model second-guessed itself mid-sentence. That line came out and the other 420 traced. A second line read badly and no check caught it, because the checks read numbers and quotes, not prose. It was caught by reading the script.</p>
+      </div>
+      <div class="callout">
+        <h3>Gathering the facts became a command</h3>
+        <p>Building that pack by hand was the slowest step. <code>gamefacts.mjs</code> now reads the last game, the season and the next opponent from ESPN's data, at no cost. Measured against the December 6 episode, a pack from that step alone carries 331 of the 420 numbers the episode says. The rest that week was news.</p>
+      </div>
+      <div class="callout">
+        <h3>The quote rule got a test</h3>
+        <p>The rule that quotes are word for word had no check. It has one now. On the five episodes the generator has written so far, all 54 quotes pass, and a quote with two words swapped fails by name. It has not been in a paid eval run yet. It did fail my own hand-made example, which put lines for the hosts to say in quote marks; those are in italics now.</p>
+      </div>
+      <div class="callout">
+        <h3>A source moved</h3>
+        <p>The season numbers come from a public data release that is rebuilt over time. Between December 6 and December 26, Michigan's offense went from -0.05 to -0.07 EPA per play in the same file, on the same 709 plays. That is why those numbers go on the confirm list, and why every fact carries the date it was read.</p>
+      </div>
+    </div>
+    <p style="margin-top:14px" class="muted">The free tests for all of this run with <code>npm test</code> in <a href="https://github.com/nccoston/nccoston/tree/master/showprep/api">showprep/api</a>: 14 tests, no API calls.</p>
+  </section>
+
+  <section>
     <h2>Limits, stated plainly</h2>
     <ul class="plain">
       <li>Single-digit numbers aren't checked: they match too much to mean anything.</li>
       <li>A real number used in the wrong place passes. A 17 that belongs to a different stat still traces to the fact pack. A second model acting as judge would catch that; there isn't one yet.</li>
-      <li>Four cases, one of them real, make a smoke test and a guardrail check, not a quality benchmark. Each real week's fact pack becomes a new case.</li>
+      <li>The quote check matches words, not speakers: a real quote given to the wrong person passes.</li>
+      <li>No check reads the prose. A line that traces to the facts and still reads badly passes.</li>
+      <li>Four cases have run, one of them real, and a fifth is written and not yet run. That is a smoke test and a guardrail check, not a quality benchmark. Each real week's fact pack becomes a new case.</li>
     </ul>
   </section>
 
