@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>You Are the Water</title>
+<meta name="description" content="A watercolor you can play: paint over a pencil drawing, and a paper boat sails wherever the paper is wet.">
+<meta property="og:title" content="You Are the Water">
+<meta property="og:image" content="https://nccoston.github.io/nccoston/water/stages.jpg">
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #111014;
+    --panel: #1a191e;
+    --panel-2: #222127;
+    --line: #34323b;
+    --text: #ebe7e0;
+    --muted: #9a958d;
+    --amber: #e3a857;
+    --teal: #5fb3a8;
+    --good: #7fb069;
+    --bad: #d8645a;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: radial-gradient(1100px 600px at 20% -10%, #1f1d24, var(--bg));
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    line-height: 1.55;
+  }
+  main { max-width: 760px; margin: 0 auto; padding: 56px 16px 64px; display: flex; flex-direction: column; gap: 44px; }
+  a { color: var(--teal); }
+  .back { font-size: 14px; text-decoration: none; font-weight: 600; }
+  h1 { font-size: clamp(32px, 6vw, 46px); margin: 14px 0 0; letter-spacing: -.01em; text-wrap: balance; }
+  h1 span { color: var(--amber); }
+  .lede { margin: 10px 0 0; color: var(--muted); font-size: 18px; max-width: 60ch; }
+  h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .14em; color: var(--muted); margin: 0 0 12px; font-weight: 600; }
+  p { margin: 0 0 12px; max-width: 66ch; }
+  p:last-child { margin-bottom: 0; }
+  .muted { color: var(--muted); }
+  ol.steps { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; counter-reset: step; }
+  ol.steps li {
+    counter-increment: step;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px 14px 52px; position: relative;
+  }
+  ol.steps li::before {
+    content: counter(step); position: absolute; left: 16px; top: 14px;
+    width: 24px; height: 24px; border-radius: 50%; background: var(--panel-2); border: 1px solid var(--line);
+    color: var(--amber); font-size: 13px; font-weight: 700; display: grid; place-items: center;
+  }
+  ol.steps b { display: block; }
+  ol.steps span { color: var(--muted); }
+  ul.plain { margin: 0; padding-left: 20px; max-width: 66ch; }
+  ul.plain li { margin-bottom: 6px; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9em; background: var(--panel-2); border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; }
+  footer { color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); padding-top: 18px; }
+  .film { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 28px; align-items: center; }
+  .film video { width: 100%; aspect-ratio: 9/16; display: block; border-radius: 12px; border: 1px solid var(--line); background: #1d2350; }
+  @media (max-width: 600px) { .film { grid-template-columns: minmax(0, 1fr); } .film video { max-width: 320px; margin: 0 auto; } }
+  .play { display: inline-block; background: var(--amber); color: #1a1408; font-weight: 700; text-decoration: none; padding: 12px 20px; border-radius: 10px; }
+  .play:hover, .play:focus-visible { background: #f0bd74; }
+  .stages { width: 100%; height: auto; display: block; border-radius: 12px; border: 1px solid var(--line); }
+  figure { margin: 0; } figcaption { color: var(--muted); font-size: 14px; margin-top: 8px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <a class="back" href="index.html">← Nick Coston</a>
+    <h1>You Are the <span>Water</span></h1>
+    <p class="lede">A watercolor you can play. You paint over a pencil drawing with your finger, and a paper boat sails wherever the paper is wet.</p>
+  </header>
+
+  <section class="film">
+    <video controls playsinline preload="none" poster="water/film-poster.jpg" src="water/film.mp4"></video>
+    <div>
+      <p>There are two sheets. The storm comes first, then the night sea. Each one starts as pencil on blank paper and ends as a finished painting.</p>
+      <p><a class="play" href="water/">Play it in the browser</a></p>
+      <p class="muted">The film is 38 seconds and has sound. It is the game itself, painted by a scripted finger.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>One rule, used twice</h2>
+    <p>The boat only floats on wet paint, and paint dries. On the night sea that is the problem: stop painting and you run aground until you wet the paper again.</p>
+    <p>In the storm it saves you. Gusts push the boat back through anything still wet, so you paint while it is calm, lift the brush when the wind rises, and let the paper dry to hold your ground.</p>
+    <p>The light works the way it does in real watercolor. The moon, the stars and the foam are bare paper, so they only show once you have painted the dark around them.</p>
+  </section>
+
+  <section>
+    <h2>How it works</h2>
+    <figure><img class="stages" src="water/stages.jpg" width="1584" height="733" alt="The night sea at three moments: a painted path across the pencil drawing, color flooding in, and the finished painting"><figcaption>The night sea on the way in, as the color floods in, and finished.</figcaption></figure>
+    <ol class="steps" style="margin-top:14px">
+      <li><b>Magnific painted each scene, then drew it.</b><span>The finished watercolor came first. Then the same picture was redrawn as the pencil sketch that would have been under it, close enough that the lines sit on the paint.</span></li>
+      <li><b>The paint is simulated.</b><span>Water spreads through the paper grain, pigment rides the water, and it settles darkest at the edge where a wash dries. In the storm, wind drags the wet color and raindrops disturb it.</span></li>
+      <li><b>The painting arrives as it dries.</b><span>Wet paint shows only loose color. The detail comes up as the pigment settles, so a stroke looks like paint and not like an eraser uncovering a picture.</span></li>
+    </ol>
+  </section>
+
+  <footer>
+    <p>The paintings, the drawings, the piano, the wind and the thunder were generated with Magnific. The game is plain JavaScript and WebGL with no libraries, and it is all <a href="https://github.com/nccoston/nccoston/tree/master/water">on GitHub</a>.</p>
+  </footer>
+</main>
+</body>
+</html>

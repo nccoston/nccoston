@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>You are the water</title>
+<meta name="description" content="A playable watercolor. Paint wet blue washes over a pencil drawing and a paper boat sails wherever the paper is wet.">
+<meta property="og:title" content="You are the water">
+<meta property="og:description" content="A watercolor you can play.">
+<meta property="og:image" content="https://nccoston.github.io/nccoston/water/stages.jpg">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Reenie+Beanie&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#1d2350;--ink:#e9ebfb}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);overflow:hidden;font:24px/1 "Reenie Beanie","Segoe Print",cursive;
+  display:grid;grid-template-rows:minmax(0,1fr) 34px 48px;-webkit-user-select:none;user-select:none}
+#room{display:grid;place-items:center;container-type:size;padding:0}
+#sheet{position:relative;aspect-ratio:1080/1910;width:min(100cqw,100cqh*1080/1910);background:#f6f4ef;touch-action:none;cursor:crosshair;
+  box-shadow:0 10px 50px #070a2455;transition:transform 5s cubic-bezier(.4,0,.2,1);container-type:inline-size}
+#sheet.done{transform:scale(.9)}
+#sea{position:absolute;inset:0;width:100%;height:100%;display:block}
+#boat{position:absolute;left:0;top:0;width:19%;pointer-events:none;transform-origin:50% 72%;will-change:transform;opacity:0;transition:opacity .8s}
+#note{position:absolute;left:47%;top:60%;width:50%;margin:0;color:#6d6f7c;font-size:8.2cqw;line-height:.92;transform:rotate(-3deg);pointer-events:none;transition:opacity .7s}
+.off{opacity:0}
+#cue{margin:0;text-align:center;line-height:40px;font-size:25px;color:#f3d9b8;white-space:nowrap}
+nav{display:flex;align-items:center;justify-content:center;gap:2px}
+i{width:1px;height:20px;background:#ffffff30;margin:0 6px}
+#b-storm[aria-pressed=true],#b-night[aria-pressed=true]{background:#ffffff1c}
+#b-night.go{background:#f3d9b8;color:#1d2350}
+button{font:inherit;color:inherit;background:none;border:0;min-height:44px;padding:0 13px;border-radius:22px;white-space:nowrap;cursor:pointer}
+button:hover{background:#ffffff14}button:focus-visible{outline:2px solid #b9c2ff;outline-offset:-2px}
+@media(max-width:420px){button{padding:0 9px}i{margin:0 3px}}
+@media(prefers-reduced-motion:reduce){#sheet{transition:none}#sheet.done{transform:none}}
+</style></head><body>
+<main id="room"><div id="sheet">
+  <canvas id="sea" aria-label="A watercolor you paint by dragging. The paper boat sails where the paper is wet."></canvas>
+  <img id="boat" alt="">
+  <p id="note">Taping down the paper…</p>
+</div></main>
+<p id="cue" role="status"></p>
+<nav><button id="b-storm">Storm</button><button id="b-night">Night sea</button><i></i><button id="again">New sheet</button><button id="snd" aria-pressed="true">Sound on</button></nav>
+<script src="assets.js"></script>
+<script src="sea.js"></script>
+</body></html>

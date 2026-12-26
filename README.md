@@ -3,7 +3,7 @@
 Thirteen years inside localization and dubbing pipelines, five putting generative models into them.
 I'm not a developer. I build these by directing a coding agent: I decide what gets made and how good it has to be.
 
-[nccoston.com](https://nccoston.com) · [LinkedIn](https://www.linkedin.com/in/nccoston) · [All five, on one page](https://nccoston.github.io/nccoston/)
+[nccoston.com](https://nccoston.com) · [LinkedIn](https://www.linkedin.com/in/nccoston) · [All six, on one page](https://nccoston.github.io/nccoston/)
 
 ## Aroma
 
@@ -29,6 +29,17 @@ that shouldn't exist. Following it takes about an hour and goes from the pier to
 Jaipur and a sea cave in New Zealand, by one of three routes: with a friend, by wits or by fists. The art began as
 paintings generated with Magnific, and the music and effects came from ElevenLabs. The look and structure honour
 *Indiana Jones and the Fate of Atlantis*. The story, characters and art are original.
+
+## You Are the Water
+
+**[Play it in the browser](https://nccoston.github.io/nccoston/water/)** · [the film and the write-up](https://nccoston.github.io/nccoston/water.html) · [code](water/)
+
+<img src="water/stages.jpg" alt="The night sea at three moments, from pencil to finished painting" width="480">
+
+A watercolor you can play. You paint over a pencil drawing with your finger, and a paper boat sails wherever the paper is
+wet. Paint dries, so on the night sea you have to keep going. In the storm, gusts push the boat back through anything still
+wet, so you have to know when to stop. The paintings, the drawings and the sound were generated with Magnific. The paint is a
+small fluid simulation in WebGL, with no libraries.
 
 ## The Victors
 
