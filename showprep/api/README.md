@@ -41,15 +41,16 @@ metric against its fact pack; an empty or missing episode fails; one planted fak
 The quote check was added on December 26, 2026 and has not been in a paid run. It was run, at no cost, on five
 episodes the generator had already written: the four stored from the first eval run, and the December 6 prep for
 the Ohio State game, which is not in this repo. All 54 quotes in them pass, and a quote with two words swapped
-fails by name. The hand-made example in `../examples/` fails it: 28 of its 34 quoted lines are lines written for
-the hosts to say, and the check reads every quoted line as a quote from a source. The generator has not put a
+fails by name. The hand-made example in `../examples/` first failed it: 28 of its 34 quoted lines were lines written for the
+hosts to say, and the check reads every quoted line as a quote from a source. Those 28 are now in italics, the six
+quotes from sources keep their quote marks, and the example passes every check. The generator has not put a
 host's line in quote marks in any of the five.
 
 Known limits, stated plainly:
 - Single-digit numbers are not checked; they match too much to mean anything.
 - A real number used in the wrong place (a 17 that belongs to a different stat) passes. A judge would catch that; there isn't one yet.
 - The quote check matches words, not speakers: a real quote given to the wrong person passes. It skips single quote marks, because an apostrophe looks the same.
-- The quote check fails a line for the host to say if the script puts it in double quote marks. A `say` block, or no quote marks, avoids that.
+- The quote check fails a line for the host to say if the script puts it in double quote marks. A `say` block, italics or no quote marks avoid that.
 - Five cases: two real, three adversarial built from the first. That is a smoke test and a guardrail check, not a quality benchmark. Each real week's fact pack becomes a new case.
 
 ## The cases
@@ -160,14 +161,19 @@ How the facts are written:
 
 Known limits:
 
-- The release is rebuilt over time, so a later read of the same week can differ slightly. The `read` date says when.
+- The release is rebuilt over time, and a rebuild recalculates the modelled figures. Between December 6 and
+  December 26, 2026, Michigan's plays, yards per play and yards per game did not change, but its EPA per play
+  went from -0.05 to -0.07 on offense (rank 118 to 120) and from -0.08 to -0.09 on defense (rank 16 to 12), and
+  its success rate from 40.5% to 39.8%. The `read` date says when a figure was read, and the confirm list is
+  where the hosts check it again.
 - "Games counted" is the file's own count and can be lower than games played. Rutgers showed 6 through week 8 with
   a 2-5 record; one of the seven was against an FCS team.
 - Turnover margin is the file's figure per game. I have not checked its definition against the official count.
 - The read date puts its own numbers (year, month, day) into the pack, so the grader treats those as supported.
 
 It needs Node 22.15 or later and one small package, `hyparquet`, to read the file. `npm test` downloads the 2026
-season file and checks Michigan against values read on December 6, 2026.
+season file. It checks Michigan's counted figures against values read on December 26, 2026, its modelled figures
+by rank, and that rank 1 is the best team in every figure the step writes.
 
 ## Running it
 

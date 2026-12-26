@@ -2,35 +2,62 @@
 //
 //   cd showprep/api && npm test
 //
-// The first test downloads the 2026 season file (about 0.7 MB) and checks Michigan against values
-// read on December 6, 2026. The release is rebuilt over time, so the comparison allows a little drift.
-// Set TEAMSTATS_FILE to a local copy to run it without the network.
+// The first test downloads the 2026 season file (about 0.7 MB). The release is rebuilt over time, and a
+// rebuild recalculates the modelled figures: between December 6 and December 26, 2026, Michigan's plays
+// and yardage did not change, but its EPA per play went from -0.0548 to -0.0682 and its success rate
+// from 40.5% to 39.8%. So the test pins the counted figures to values, and checks the modelled ones by
+// rank and by how the file ranks every team. Set TEAMSTATS_FILE to a local copy to run it without the network.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { numberSupport } from './checks.mjs';
-import { addToPack, findTeam, loadRows, spoken, teamFacts } from './teamstats.mjs';
+import { GROUPS, addToPack, findTeam, loadRows, spoken, teamFacts } from './teamstats.mjs';
 
-const MICHIGAN_2026 = {
+// Counted from the plays. Read on December 26, 2026: [value, allowed difference].
+const MICHIGAN_COUNTED = {
+  valid_games: [12, 0],
   plays_off: [709, 8],
-  EPAplay_off: [-0.0548, 0.003], EPAplay_off_rank: [118, 4],
-  success_off: [0.4048, 0.003], success_off_rank: [112, 4],
   yardsplay_off: [4.8307, 0.03], yardsplay_off_rank: [127, 4],
-  yardsgame_off: [285.4167, 1], yardsgame_off_rank: [132, 4],
-  EPAplay_def: [-0.0827, 0.003], EPAplay_def_rank: [16, 4],
-  success_def: [0.3881, 0.003], success_def_rank: [10, 4],
-  yardsplay_def: [4.8625, 0.03], yardsplay_def_rank: [15, 4],
+  yardsgame_off: [285.4167, 1], yardsgame_off_rank: [133, 4],
+  yardsplay_def: [4.8723, 0.03], yardsplay_def_rank: [13, 4],
 };
+// Modelled, so a rebuild moves them. Ranks read on December 26, 2026; they had moved by up to 4 since December 6.
+const MICHIGAN_MODELLED_RANKS = { EPAplay_off_rank: 120, success_off_rank: 116, EPAplay_def_rank: 12, success_def_rank: 9 };
+const RANK_DRIFT = 10;
 
 test('the 2026 season file reads as expected for Michigan', async () => {
   const rows = await loadRows({ season: 2026, file: process.env.TEAMSTATS_FILE });
   assert.ok(rows.length >= 130 && rows.length <= 140, `${rows.length} teams (expected about 138)`);
   const m = findTeam(rows, 'Michigan');
   assert.equal(m.conference, 'Big Ten');
-  for (const [col, [want, tolerance]] of Object.entries(MICHIGAN_2026)) {
+  for (const [col, [want, tolerance]] of Object.entries(MICHIGAN_COUNTED)) {
     const got = Number(m[col]);
     assert.ok(Math.abs(got - want) <= tolerance, `${col}: file says ${got}, expected ${want} (within ${tolerance})`);
   }
+  for (const [col, want] of Object.entries(MICHIGAN_MODELLED_RANKS)) {
+    const got = Number(m[col]);
+    assert.ok(Math.abs(got - want) <= RANK_DRIFT, `${col}: file says ${got}, expected ${want} (within ${RANK_DRIFT}). `
+      + 'If only the modelled ranks moved, the release was rebuilt: read them again and change the date above.');
+  }
   assert.throws(() => findTeam(rows, 'Michigan Wolverines'), /Did you mean/);
+});
+
+test('every figure the step writes has a rank, and rank 1 is the best team', async () => {
+  const rows = await loadRows({ season: 2026, file: process.env.TEAMSTATS_FILE });
+  for (const group of GROUPS) {
+    const lowIsBest = group.key === 'defense'; // what a defense allows
+    for (const { col } of group.metrics) {
+      const teams = rows.map(r => ({ value: Number(r[col]), rank: Number(r[`${col}_rank`]) }));
+      for (const t of teams) {
+        assert.ok(Number.isFinite(t.value), `${col}: a team has no value`);
+        assert.ok(Number.isInteger(t.rank) && t.rank >= 1 && t.rank <= rows.length, `${col}: rank ${t.rank} is not between 1 and ${rows.length}`);
+      }
+      teams.sort((a, b) => a.rank - b.rank);
+      for (let i = 1; i < teams.length; i++) {
+        const worse = lowIsBest ? teams[i].value >= teams[i - 1].value : teams[i].value <= teams[i - 1].value;
+        assert.ok(worse, `${col}: rank ${teams[i].rank} (${teams[i].value}) is better than rank ${teams[i - 1].rank} (${teams[i - 1].value})`);
+      }
+    }
+  }
 });
 
 test('rounding gives the figures as spoken', () => {

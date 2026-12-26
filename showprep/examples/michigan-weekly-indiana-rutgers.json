@@ -40,8 +40,8 @@
               "**3:** Carr's interception, tipped downfield on a ball meant for Buchanan in triple coverage. A 34-yard field goal.",
               "**7:** overtime, from the 25. Hoover to Schott for 21, then Hoover from 4. Two plays."
             ] },
-            { "p": "The line: **Indiana never scored on a drive that started in its own territory.** “We gave them six. They earned seven in overtime.”" },
-            { "cohost": "“So the defense won the game and the offense gave it away.” Nick: “That's the episode.”" },
+            { "p": "The line: **Indiana never scored on a drive that started in its own territory.** *We gave them six. They earned seven in overtime.*" },
+            { "cohost": "*So the defense won the game and the offense gave it away.* Nick: *That's the episode.*" },
             { "handoff": "Give the defense its card first." }
           ]
         },
@@ -56,8 +56,8 @@
               "**127** rushing yards allowed through four quarters, and no touchdown.",
               "Chris Bracy: **13 tackles.** Smith Snowden's sack to open the fourth."
             ] },
-            { "p": "Callback: “Last week Card 12 said Hoover had zero picks and six different Michigan guys had one. Somebody's streak ended. It was his.”" },
-            { "cohost": "“Jay Hill's defense held the champs to 212 yards.”" },
+            { "p": "Callback: *Last week Card 12 said Hoover had zero picks and six different Michigan guys had one. Somebody's streak ended. It was his.*" },
+            { "cohost": "*Jay Hill's defense held the champs to 212 yards.*" },
             { "handoff": "Now the other side of the ball." }
           ]
         },
@@ -69,13 +69,13 @@
             { "bullets": [
               "**224** total yards. **42 carries, 57 yards: 1.4 a carry.**",
               "Carr in his first start: **20-of-32, 167, an interception and a lost fumble.**",
-              "**The drive:** the second half opened with a 61-yard, eight-minute march to **third-and-goal at the 1.** Beck called play-action. Osunsanmi sacked Carr for **minus-13**, and the field goal missed. “Third-and-goal from the 1, and we didn't run it.”",
+              "**The drive:** the second half opened with a 61-yard, eight-minute march to **third-and-goal at the 1.** Beck called play-action. Osunsanmi sacked Carr for **minus-13**, and the field goal missed. *Third-and-goal from the 1, and we didn't run it.*",
               "After Berry's interception at the Indiana 13: **four plays, two yards,** a field goal.",
               "Overtime: one first down, then fourth down, incomplete to Moa."
             ] },
             { "p": "The season line: **under 20 points in 5 of 7 games. 15.4 a game against Power Four teams.**" },
             { "say": "Week 2 we called it the Leipold floor: run it, raise the floor. Saturday the floor was six points." },
-            { "cohost": "concede it. “There's no defending this. I'm not going to try.”" },
+            { "cohost": "concede it. *There's no defending this. I'm not going to try.*" },
             { "handoff": "And the kicking game didn't bail us out this time." }
           ]
         },
@@ -89,7 +89,7 @@
               "The season: **two muffed punts** (the opener and Minnesota). Minnesota turned mishandled punts and coverage into three points. Against Iowa, in a one-point loss, the kickoff coverage broke down."
             ] },
             { "say": "In September we said special teams was the unit the models were wrong about. For three weeks we were right. Since then it's given most of it back." },
-            { "cohost": "“One bad day from a kicker who'd missed once all year.” Nick: “One bad day in a game decided by a field goal.”" },
+            { "cohost": "*One bad day from a kicker who'd missed once all year.* Nick: *One bad day in a game decided by a field goal.*" },
             { "handoff": "And then the head coach went to the podium." }
           ]
         },
@@ -104,8 +104,8 @@
               "**“If that's the number 6 team in the country, then we're a pretty good football team, even though we're sitting here at 4-3.”**",
               "Sunday: “We've got to be better than that on offense. There's no way around it.”"
             ] },
-            { "p": "Then the take: “He owns it in words and protects the coordinator in practice. And I don't grade this program on how close it played the defending champ. I grade it on 4–3.”" },
-            { "cohost": "“Would you rather he threw Beck under the bus on live TV?” Let Nick answer: “I'd rather he fixed it after Minnesota.”" },
+            { "p": "Then the take: *He owns it in words and protects the coordinator in practice. And I don't grade this program on how close it played the defending champ. I grade it on 4–3.*" },
+            { "cohost": "*Would you rather he threw Beck under the bus on live TV?* Let Nick answer: *I'd rather he fixed it after Minnesota.*" },
             { "handoff": "Before I say anything else about the coach, I owe the audience something. Let's grade ourselves." }
           ]
         },
@@ -113,7 +113,7 @@
           "n": 7, "title": "Reading our own instruments", "minutes": 5,
           "deck": { "points": ["Budget two losses: **F**", "Better team, worse record: **C**", "The Leipold floor: **D**", "Michigan +7.5: covered by a half"] },
           "blocks": [
-            { "lead": "“Week 1 we said: we built instruments before the game and we read them honestly. Here's the read.”" },
+            { "lead": "*Week 1 we said: we built instruments before the game and we read them honestly. Here's the read.*" },
             { "table": {
               "head": ["What we said", "When", "What happened", "Grade"],
               "rows": [
@@ -127,7 +127,7 @@
             } },
             { "say": "Owning what we got wrong is the only reason anyone should listen to what I'm about to say." },
             { "p": "Also read back your own Indiana picks here (score, total, first-drive personnel: 11 or Rhino, from your rewatch)." },
-            { "cohost": "take the C on “better team, worse record.” “The defense is the better team. We weren't wrong; we were half right.”" },
+            { "cohost": "take the C on “better team, worse record.” *The defense is the better team. We weren't wrong; we were half right.*" },
             { "handoff": "Okay. Now the job-security question." }
           ]
         }
@@ -153,7 +153,7 @@
               "**Kyle Whittingham:** 4–3 in year one, about **$23–25 million** by our math."
             ] },
             { "say": "Two programs, two coaches, more than $40 million in buyouts on the same field." },
-            { "cohost": "“This is the one game all year where we're the stable program.” Let it land." },
+            { "cohost": "*This is the one game all year where we're the stable program.* Let it land." },
             { "handoff": "And Rutgers is exactly as bad as that sounds." }
           ]
         },
@@ -169,7 +169,7 @@
               "What works: running back **Antwan Raymond, 150 yards on 18 carries** at Northwestern. Receiver **KJ Duff** had 196 and three touchdowns in the opener."
             ] },
             { "say": "They're cheeks. We're cheeks. Somebody's cheeks have to win." },
-            { "cohost": "“So we're playing a team on its third quarterback.” Nick: “Maybe. Check Lonergan's status before you say it.”" },
+            { "cohost": "*So we're playing a team on its third quarterback.* Nick: *Maybe. Check Lonergan's status before you say it.*" },
             { "handoff": "Here's the matchup that decides it." }
           ]
         },
@@ -184,7 +184,7 @@
               "**The other matchup:** Michigan's defense against a Rutgers passing game that may be on its backup."
             ] },
             { "say": "If Michigan can't score on this defense, nothing about this offense is fixable this year." },
-            { "cohost": "“Northwestern ran for 285 on them. If we don't run for 200, fire everybody.” He gets that one." },
+            { "cohost": "*Northwestern ran for 285 on them. If we don't run for 200, fire everybody.* He gets that one." },
             { "handoff": "The market is more optimistic than I am." }
           ]
         },
@@ -194,11 +194,11 @@
           "blocks": [
             { "lead": "**Michigan −14.5, total 47.5.** Implied score: **31–17** (Fox Sports, Oct. 25; read the current number on air)." },
             { "bullets": [
-              "“The market wants 31 points. This offense has never scored more than 21 against a Power Four team.”",
+              "*The market wants 31 points. This offense has never scored more than 21 against a Power Four team.*",
               "**ATS: 0–4–1 as a favorite this year. 2–0 as an underdog.** Michigan has covered exactly twice, both times when nobody expected it to win.",
               "Tracker vs. the number: WMU −26.5, OU +11.5, UTEP 0, Iowa −5.5, Minnesota −11.5, PSU −3.5, Indiana +0.5 → **−35.0, 2–4–1.**"
             ] },
-            { "cohost": "“It's a road game. Fourteen and a half is a lot of respect for a team that scored six.” Nick agrees or doesn't; it's his line." },
+            { "cohost": "*It's a road game. Fourteen and a half is a lot of respect for a team that scored six.* Nick agrees or doesn't; it's his line." },
             { "handoff": "And here's what's on the line." }
           ]
         },
@@ -211,7 +211,7 @@
               "**Eight wins:** four of five, which means winning in Eugene or Columbus. Michigan hasn't missed eight wins in a full season since **2014.**",
               "**The series:** Michigan is **9–1** against Rutgers. The only loss was the first meeting, **26–24 in Piscataway in 2014.** Last meeting: **31–7** in Ann Arbor, 2023."
             ] },
-            { "cohost": "“2014 was the last time a Michigan coach was on this hot a seat in October.” Only say it if you want the Hoke comparison on the record." },
+            { "cohost": "*2014 was the last time a Michigan coach was on this hot a seat in October.* Only say it if you want the Hoke comparison on the record." },
             { "handoff": "Put it on the record." }
           ]
         },
@@ -221,7 +221,7 @@
           "blocks": [
             { "p": "**Nick, then Trev:** score, spread (−14.5), total (47.5), and one number." },
             { "p": "Suggested one-numbers: **200 rushing yards** (Northwestern ran for 285) or **a touchdown before halftime.**" },
-            { "p": "**Close (Nick):** “Picks go on the record. We read them back next week. Thanks for listening.”" }
+            { "p": "**Close (Nick):** *Picks go on the record. We read them back next week. Thanks for listening.*" }
           ]
         }
       ]
@@ -239,11 +239,11 @@
       "Line: **Michigan −14.5, total 47.5.** Michigan **0–4–1 ATS as a favorite.**"
     ],
     "pushback": [
-      ["Fire him this winter.", "“Seven games into year one, with a freshman QB on his first start? Grade the season.”"],
-      ["The offense is broken.", "Concede it. “Then fix the offense. Fire the coordinator first.”"],
-      ["It doesn't stop at Beck.", "“The defense is his hire too, and it's fourth in the country.”"],
-      ["Retirement is the clean path.", "“He owes us $5 million and loses his signing bonus if he leaves before February. Why would he?”"],
-      ["Recruiting will collapse.", "“The 2027 class is 12th. Michigan flipped a kid from Toledo last week. Show me the collapse.”"],
+      ["Fire him this winter.", "*Seven games into year one, with a freshman QB on his first start? Grade the season.*"],
+      ["The offense is broken.", "Concede it. *Then fix the offense. Fire the coordinator first.*"],
+      ["It doesn't stop at Beck.", "*The defense is his hire too, and it's fourth in the country.*"],
+      ["Retirement is the clean path.", "*He owes us $5 million and loses his signing bonus if he leaves before February. Why would he?*"],
+      ["Recruiting will collapse.", "*The 2027 class is 12th. Michigan flipped a kid from Toledo last week. Show me the collapse.*"],
       ["Who's the replacement?", "Make Nick name one."]
     ],
     "one_number": "200 rushing."
@@ -255,7 +255,7 @@
     { "item": "Lonergan's status", "detail": "He left Northwestern on the third play; no injury detail yet." },
     { "item": "Kickoff time and TV for Rutgers", "detail": "Not confirmed when this was written." },
     { "item": "Current line", "detail": "−14.5 / 47.5 is Fox Sports on Oct. 25." },
-    { "item": "Overtime fourth down", "detail": "On3 says Moa dropped it on 4th-and-5; another writeup says 4th-and-9. Say “fourth down, incomplete to Moa.”" },
+    { "item": "Overtime fourth down", "detail": "On3 says Moa dropped it on 4th-and-5; another writeup says 4th-and-9. Say *fourth down, incomplete to Moa.*" },
     { "item": "Whitt's buyout", "detail": "Our estimate (75% of remaining base on the $41M deal)." }
   ],
   "sources": [

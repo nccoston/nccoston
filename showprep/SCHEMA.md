@@ -29,6 +29,8 @@ Blocks, in any order inside a card:
 | `{"table": {"head": [...], "rows": [[...]]}}` | a table |
 | `{"handoff": "..."}` | **Handoff (lead host):** "text" |
 
-Inline text supports `**bold**` (numbers to say out loud), `*italic*` and `[text](url)`.
+Inline text supports `**bold**` (numbers to say out loud), `*italic*` (a line for a host to say) and `[text](url)`.
+Double quote marks are for quotes from a source only: the graders fail anything inside them that is not word for
+word in a fact.
 
 If a card has no `deck`, its graphic uses the card title and the first four lines of its script.
