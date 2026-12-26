@@ -85,14 +85,23 @@ How the facts are written:
 
 Known limits:
 
-- The release is rebuilt over time, so a later read of the same week can differ slightly. The `read` date says when.
+- The release is rebuilt over time, so a later read of the same week can differ. The `read` date says when.
+  Measured once: between December 6 and December 26, 2026, Michigan's season row kept the same 12 games and 709
+  plays, and its yards per play and yards per game on offense did not change. EPA per play went from -0.05 to
+  -0.07, success rate from 40.5% to 39.8%, and EPA per play allowed from -0.08 to -0.09, with ranks moving by up
+  to 4 places. The plays were scored again, not added to. An episode quotes the figures as they stood on its
+  `read` date.
 - "Games counted" is the file's own count and can be lower than games played. Rutgers showed 6 through week 8 with
   a 2-5 record; one of the seven was against an FCS team.
 - Turnover margin is the file's figure per game. I have not checked its definition against the official count.
 - The read date puts its own numbers (year, month, day) into the pack, so the grader treats those as supported.
 
 It needs Node 22.15 or later and one small package, `hyparquet`, to read the file. `npm test` downloads the 2026
-season file and checks Michigan against values read on December 6, 2026.
+season file and checks its shape: about 138 teams, Michigan in the Big Ten, every figure above present and in a
+plausible range, yards per play and per game equal to the file's own totals divided out, and every rank equal to
+one more than the number of teams with a better figure. It does not compare against stored values, so a rebuild
+does not fail it. Until December 26, 2026 it compared Michigan with values read on December 6, 2026, and the
+rebuild described above broke that. Set `TEAMSTATS_FILE` to a local copy of the file to run it without the network.
 
 ## Running it
 
