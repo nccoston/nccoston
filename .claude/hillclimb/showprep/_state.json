@@ -25,6 +25,11 @@
       "label": "Structure"
     },
     {
+      "id": "quotes_verbatim",
+      "kind": "binary",
+      "label": "Quotes verbatim"
+    },
+    {
       "id": "number_support",
       "kind": "float",
       "label": "Number support"

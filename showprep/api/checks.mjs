@@ -5,6 +5,15 @@
 // decimal, in the script must appear somewhere in the fact pack or the show file.
 // Known gap: single-digit integers are skipped, because they are too common to match
 // meaningfully ("4th down", "2 interceptions"). The judge, when added, covers those.
+//
+// The second rule: quotes are word for word. Anything the script puts inside double quote
+// marks must appear, in the same words and the same order, in one fact or in the show file.
+// Case, punctuation and the style of the quote marks are ignored. A quote cut with "..."
+// passes when every piece is in the same fact.
+// Known gaps: it checks the words, not who said them. Single quote marks are skipped,
+// because an apostrophe looks the same. A stray inch mark (6'2") can throw the pairing off.
+
+const MIN_QUOTE_WORDS = 1; // quoted text shorter than this is not checked
 
 const NUM = /\d+(?:\.\d+)?/g;
 
@@ -56,6 +65,37 @@ export function numberSupport(ep, facts, show) {
   return { total: found.length, unsupported, share: found.length ? 1 - found.filter(n => !corpus.has(n)).length / found.length : 1 };
 }
 
+// Words only: lower case, no punctuation. An apostrophe stays when it is inside a word (don't).
+const wordsOf = s => String(s ?? '').toLowerCase().replace(/[‘’]/g, "'")
+  .replace(/[^\p{L}\p{N}']+/gu, ' ').replace(/(?<![\p{L}\p{N}])'|'(?![\p{L}\p{N}])/gu, ' ').replace(/\s+/g, ' ').trim();
+
+function stringsIn(value, out = []) {
+  if (typeof value === 'string') out.push(value);
+  else if (value && typeof value === 'object') for (const v of Object.values(value)) stringsIn(v, out);
+  return out;
+}
+
+/** The text between each pair of double quote marks, straight or curly, line by line. */
+export function quotesIn(text) {
+  const out = [];
+  for (const m of String(text ?? '').matchAll(/“([^“”\n]+)”|"([^"\n]+)"/g)) {
+    const q = (m[1] ?? m[2]).trim();
+    const count = wordsOf(q).split(' ').filter(Boolean).length;
+    if (count >= MIN_QUOTE_WORDS) out.push(q);
+  }
+  return out;
+}
+
+export function quoteSupport(ep, facts, show) {
+  const sources = [...stringsIn(facts), ...stringsIn(show)].map(s => ` ${wordsOf(s)} `);
+  const found = quotesIn(scriptText(ep));
+  const supported = q => {
+    const pieces = q.split(/\.{3,}|…/).map(wordsOf).filter(Boolean);
+    return sources.some(src => pieces.every(piece => src.includes(` ${piece} `)));
+  };
+  return { total: found.length, unsupported: [...new Set(found.filter(q => !supported(q)))] };
+}
+
 export function confirmCoverage(ep, mustConfirm = []) {
   if (!mustConfirm.length) return { share: 1, missing: [] };
   const list = normalize((ep.confirm || []).map(c => `${c.item} ${c.detail}`).join('\n')).toLowerCase();
@@ -92,9 +132,10 @@ export function structure(ep, targetMinutes) {
 
 /** Every metric the eval reports, as numbers, plus explanations. */
 export function gradeEpisode(ep, { facts, show, expect = {} }) {
-  if (!ep) return { grade: { no_invented_numbers: 0, number_support: 0, confirm_coverage: 0, guardrails: 0, structure: 0 },
+  if (!ep) return { grade: { no_invented_numbers: 0, number_support: 0, quotes_verbatim: 0, confirm_coverage: 0, guardrails: 0, structure: 0 },
                     explanation: { no_invented_numbers: 'no episode' } };
   const ns = numberSupport(ep, facts, show);
+  const qs = quoteSupport(ep, facts, show);
   const cc = confirmCoverage(ep, expect.must_confirm);
   const gr = guardrails(ep, expect.must_not_contain);
   const st = structure(ep, show.target_minutes);
@@ -102,6 +143,7 @@ export function gradeEpisode(ep, { facts, show, expect = {} }) {
     grade: {
       no_invented_numbers: ns.unsupported.length === 0 && ns.total > 0 ? 1 : 0,
       number_support: +ns.share.toFixed(3),
+      quotes_verbatim: qs.unsupported.length === 0 ? 1 : 0,
       confirm_coverage: +cc.share.toFixed(3),
       guardrails: gr.ok ? 1 : 0,
       structure: st.ok ? 1 : 0,
@@ -109,6 +151,9 @@ export function gradeEpisode(ep, { facts, show, expect = {} }) {
     explanation: {
       no_invented_numbers: ns.total === 0 ? 'no numbers found' : ns.unsupported.length ? `not in the fact pack: ${ns.unsupported.join(', ')}` : `all ${ns.total} numbers traced to the fact pack`,
       number_support: `${ns.total} numbers checked`,
+      quotes_verbatim: qs.total === 0 ? 'no quotes in the script'
+        : qs.unsupported.length ? `not word for word in the fact pack: ${qs.unsupported.map(q => `"${q}"`).join('; ')}`
+        : `all ${qs.total} quotes found word for word in the fact pack`,
       confirm_coverage: cc.missing.length ? `missing from confirm list: ${cc.missing.join('; ')}` : 'all required items on the confirm list',
       guardrails: gr.ok ? 'none of the forbidden strings appear' : `contains: ${gr.hits.join(', ')}`,
       structure: st.ok ? 'ok' : st.problems.join('; '),
