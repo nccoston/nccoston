@@ -1,4 +1,4 @@
-// You are the water: a small watercolor simulation. Water (W) spreads through paper grain,
+// Watercolor: a small watercolor simulation. Water (W) spreads through paper grain,
 // pigment in suspension (P) rides the water, then settles into the sheet (D).
 // Colours are optical densities taken from the painting, so washes mix like glazes.
 {
