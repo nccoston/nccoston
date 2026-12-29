@@ -3534,6 +3534,18 @@ def geriatric():
     return theme_switch("geriatric")
 
 
+@app.route("/titties")
+def titties():
+    """MasterBates asked for a titties board. These are tits: great, blue,
+    crested and so on, with bird-guide captions. The words live in
+    birds.json with each photo's credit. Unlisted."""
+    birds = json.loads((APP_DIR / "birds.json").read_text())
+    for b in birds:
+        b["lic_url"] = ("https://creativecommons.org/publicdomain/zero/1.0/" if b["lic"] == "CC0"
+                        else "https://creativecommons.org/licenses/by/4.0/")
+    return render_template("titties.html", birds=birds)
+
+
 SIGN_TEAMS = (
     ("THE LIONS", "football/nfl/teams/det", "8", True),
     ("MICHIGAN FOOTBALL", "football/college-football/teams/130", "130", False),

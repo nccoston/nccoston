@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Bird guide{% endblock %}
+
+{% block content %}
+<meta name="robots" content="noindex">
+<style>
+#tit-gate { text-align: center; margin: 30px auto 60px; max-width: 460px; }
+#tit-gate h2 { font-size: 26px; margin: 0 0 6px; }
+#tit-gate p { font-size: 15px; margin: 8px 0 16px; }
+#tit-gate button { display: block; width: 100%; margin: 10px 0; padding: 12px 8px; font-size: 16px; }
+.tits { max-width: 640px; margin: 10px auto; }
+.tits h2 { text-align: center; font-size: 26px; margin: 6px 0 2px; }
+.tits .sub { text-align: center; margin: 0 0 18px; }
+.tit { margin: 0 0 30px; }
+.tit img { display: block; width: 100%; height: auto; border: 1px solid var(--border); }
+.tit figcaption { font-size: 15px; line-height: 1.4; margin-top: 6px; }
+.tit figcaption b { font-size: 18px; }
+.tit .hint { display: block; margin-top: 2px; }
+</style>
+
+<div id="tit-gate">
+  <h2>WARNING: TITTIES</h2>
+  <p>This board contains uncensored titties. You must be 18 or older, or have a parent with you.</p>
+  <button type="button">I am 18. Show me the titties</button>
+  <button type="button">I am at work. Show me the titties</button>
+</div>
+
+<div class="tits" id="tits" hidden>
+  <h2>The Titties Board</h2>
+  <p class="sub">Curated by MasterBates</p>
+  {% for b in birds %}
+  <figure class="tit">
+    <img src="{{ url_for('static', filename='birds/' ~ b.file ~ '.jpg') }}" width="900" height="{{ b.h }}" loading="lazy" alt="{{ b.alt }}">
+    <figcaption><b>{{ b.name }}</b> <i>({{ b.latin }})</i><br>{{ b.says }}
+      <span class="hint">Photo: <a href="{{ b.url }}" rel="noopener" target="_blank">{{ b.by }}</a>,
+        <a href="{{ b.lic_url }}" rel="noopener license" target="_blank">{{ b.lic }}</a>, resized</span></figcaption>
+  </figure>
+  {% endfor %}
+  <p class="sub"><b>That's all the titties.</b><br>
+    <a href="{{ url_for('index', board_name='main') }}">Back to the board</a></p>
+</div>
+
+<script>
+document.getElementById("tit-gate").addEventListener("click", function (e) {
+  if (!e.target.closest("button")) return;
+  this.hidden = true;
+  document.getElementById("tits").hidden = false;
+  document.getElementById("tits").scrollIntoView();
+});
+</script>
+{% endblock %}
