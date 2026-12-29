@@ -3498,24 +3498,106 @@ def guestbook_delete(entry_id):
     return redirect(url_for("guestbook"))
 
 
-@app.route("/1995")
-def y1995():
-    """The switch for the fourth theme: the board as a free home page of
-    1995. The theme lives in the browser like the others, so this page only
-    flips it there and goes home; a second visit puts back what was before."""
-    return ("""<!doctype html><meta charset="utf-8"><title>1995</title><script>
+SECRET_THEMES = ("1995", "geriatric")
+
+
+def theme_switch(name):
+    """A page that flips one of the unlinked themes on in the browser and
+    goes home; a second visit puts back what was before. What was before is
+    never another unlinked theme, or two of them could trap a visitor."""
+    return ("""<!doctype html><meta charset="utf-8"><title>%(name)s</title><script>
 try {
-  var t = localStorage.getItem("theme");
-  if (t === "1995") {
+  var t = localStorage.getItem("theme"), secret = %(secret)s;
+  if (t === "%(name)s") {
     var was = localStorage.getItem("theme_before");
-    if (was) localStorage.setItem("theme", was); else localStorage.removeItem("theme");
+    if (was && secret.indexOf(was) < 0) localStorage.setItem("theme", was); else localStorage.removeItem("theme");
   } else {
-    if (t) localStorage.setItem("theme_before", t); else localStorage.removeItem("theme_before");
-    localStorage.setItem("theme", "1995");
+    if (!t) localStorage.removeItem("theme_before");
+    else if (secret.indexOf(t) < 0) localStorage.setItem("theme_before", t);
+    localStorage.setItem("theme", "%(name)s");
   }
 } catch (e) {}
 location.replace("/");
-</script>""", 200, {"Cache-Control": "no-store"})
+</script>""" % {"name": name, "secret": json.dumps(SECRET_THEMES)}, 200, {"Cache-Control": "no-store"})
+
+
+@app.route("/1995")
+def y1995():
+    """The fourth theme: the board as a free home page of 1995."""
+    return theme_switch("1995")
+
+
+@app.route("/geriatric")
+def geriatric():
+    """The fifth theme, ajs's idea: enormous type, and a whiteboard saying
+    what day it is and whether the Lions are home or away."""
+    return theme_switch("geriatric")
+
+
+SIGN_TEAMS = (
+    ("THE LIONS", "football/nfl/teams/det", "8", True),
+    ("MICHIGAN FOOTBALL", "football/college-football/teams/130", "130", False),
+    ("MICHIGAN BASKETBALL", "basketball/mens-college-basketball/teams/130", "130", False),
+)
+SIGN_CACHE = {"at": -1e9, "games": []}
+SIGN_LOCK = threading.Lock()
+
+
+def fetch_sign_games():
+    """Each team's current game from ESPN: the last one until the next comes
+    round. A team with nothing scheduled, or that won't answer, is left off."""
+    import requests
+    out = []
+    for team, path, tid, plural in SIGN_TEAMS:
+        try:
+            evs = requests.get("https://site.api.espn.com/apis/site/v2/sports/" + path,
+                               timeout=5).json()["team"].get("nextEvent")
+            if not evs:
+                continue
+            comp = evs[0]["competitions"][0]
+            us = next(c for c in comp["competitors"] if c["team"]["id"] == tid)
+            them = next(c for c in comp["competitors"] if c["team"]["id"] != tid)
+            out.append({"team": team, "plural": plural,
+                        "at": datetime.fromisoformat(evs[0]["date"].replace("Z", "+00:00")),
+                        "timed": comp.get("timeValid", True),
+                        "state": comp["status"]["type"]["state"],
+                        "home": None if comp.get("neutralSite") else us["homeAway"] == "home",
+                        "opponent": them["team"].get("shortDisplayName") or them["team"]["displayName"]})
+        except Exception as e:
+            print("sign: %s: %r" % (team, e), flush=True)
+    return out
+
+
+def sign_line(gm, now):
+    """One game in whiteboard words, or None once it's old news."""
+    at, today = gm["at"].astimezone(BOARD_TZ), now.astimezone(BOARD_TZ).date()
+    days = (at.date() - today).days
+    if gm["state"] == "in":
+        when = ("ARE" if gm["plural"] else "IS") + " PLAYING RIGHT NOW"
+    elif gm["state"] == "post":
+        if days not in (0, -1):
+            return None
+        when = "PLAYED " + ("TODAY" if days == 0 else "LAST NIGHT" if at.hour >= 17 else "YESTERDAY")
+    elif days < 0:
+        return None
+    else:
+        day = ("TODAY" if days == 0 else "TOMORROW" if days == 1
+               else "ON " + (at.strftime("%A") if days < 7 else at.strftime("%B ") + str(at.day)).upper())
+        when = ("PLAY " if gm["plural"] else "PLAYS ") + day
+        if gm["timed"]:
+            when += at.strftime(" AT %-I:%M %p")
+    return {"team": gm["team"], "when": when, "opponent": " (%s)" % gm["opponent"].upper(),
+            "where": "NEITHER" if gm["home"] is None else "HOME" if gm["home"] else "AWAY"}
+
+
+@app.route("/geriatric/sign")
+def geriatric_sign():
+    now = datetime.now(timezone.utc)
+    here = now.astimezone(BOARD_TZ)
+    games = refresh_cache(SIGN_CACHE, SIGN_LOCK, "games", 600, fetch_sign_games) or []
+    return {"day": here.strftime("%A, %B ").upper() + str(here.day), "year": str(here.year),
+            "late": here.hour >= 20 or here.hour < 5,
+            "games": [ln for ln in (sign_line(gm, now) for gm in games) if ln]}, 200, {"Cache-Control": "no-store"}
 
 
 @app.route("/links")

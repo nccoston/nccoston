@@ -11,7 +11,7 @@
       window.matchMedia("(prefers-color-scheme: dark)").matches) {
     saved = "dark";
   }
-  if (saved === "dark" || saved === "goblue" || saved === "1995") {
+  if (saved === "dark" || saved === "goblue" || saved === "1995" || saved === "geriatric") {
     document.documentElement.dataset.theme = saved;
   }
   var ts = localStorage.getItem("textsize");
@@ -34,6 +34,13 @@
 if (document.documentElement.dataset.theme === "1995") {
   document.write('<link rel="stylesheet" href="{{ url_for('static', filename='1995.css') }}">' +
                  '<script defer src="{{ url_for('static', filename='1995.js') }}"><\/script>');
+}
+</script>
+<script>
+// the fifth, for whoever finds /geriatric, on the same terms
+if (document.documentElement.dataset.theme === "geriatric") {
+  document.write('<link rel="stylesheet" href="{{ url_for('static', filename='geriatric.css') }}">' +
+                 '<script defer src="{{ url_for('static', filename='geriatric.js') }}"><\/script>');
 }
 </script>
 </head>
