@@ -111,7 +111,6 @@ if (document.documentElement.dataset.theme === "geriatric") {
 
 <p class="footer">
   {% if has_album %}<a href="{{ url_for('album_latest') }}">Album</a> &middot;{% endif %}
-  <a href="{{ url_for('receipts') }}">Receipts</a> &middot;
   <a href="{{ url_for('stats') }}">Stats</a> &middot;
   <a href="{{ url_for('rss') }}">RSS</a><br>
   Self-hosted <span id="goblue-egg">by</span>

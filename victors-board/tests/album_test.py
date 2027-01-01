@@ -107,7 +107,7 @@ if not go().endswith("/album/2027") or 'href="/album">Album</a>' not in foot() o
     fails.append("a second year's album")
 if pic(anon, 0) != 200 or anon.get("/album/2025").status_code != 404 or nikos.get("/album/2099").status_code != 404:
     fails.append("years outside the run, or pictures across years")
-for want in ("Receipts", "Stats", "RSS", "Self-hosted", 'id="goblue-egg"'):
+for want in ("Stats", "RSS", "Self-hosted", 'id="goblue-egg"'):
     if want not in foot():
         fails.append("the footer lost %r" % want)
 
