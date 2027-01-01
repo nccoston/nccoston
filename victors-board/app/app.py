@@ -796,7 +796,7 @@ def inject_globals():
         "crosspost_name": crosspost.NAME,
         "chat_open": chat_until() is not None,
         "chat_till": chat_till_words(chat_until()),
-        "album_year": (album_years() or [None])[0],
+        "has_album": bool(album_years()),
     }
 
 

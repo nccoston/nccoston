@@ -49,7 +49,7 @@ nikos, ken, anon = client("Nikos"), client("Ken"), client()
 text = lambda c: html.unescape(c.get("/album/2026").get_data(as_text=True))
 pic = lambda c, i: c.get("/album/pic/" + names[i]).status_code
 
-if "The Album" in anon.get("/stats").get_data(as_text=True):
+if ">Album</a>" in anon.get("/stats").get_data(as_text=True):
     fails.append("the footer offers an album before there is one")
 # before there is a list: nothing for anyone but the admin, who gets the box
 if anon.get("/album/2026").status_code != 404 or ken.get("/album/2026").status_code != 404 or "<textarea" not in text(nikos):
@@ -100,10 +100,10 @@ if "the kids" in text(ken) or pic(ken, 3) != 404:
 # each year keeps its own address, and /album is the newest; the footer follows
 go = lambda: anon.get("/album").headers.get("Location", "")
 foot = lambda: html.unescape(anon.get("/stats").get_data(as_text=True)).split('<p class="footer">')[1].split("</p>")[0]
-if not go().endswith("/album/2026") or 'href="/album/2026">The Album 2026</a>' not in foot():
+if not go().endswith("/album/2026") or 'href="/album">Album</a>' not in foot():
     fails.append("/album or the footer does not lead to this year's: %r" % go())
 nikos.post("/album/2027", data={"album": "# Later\n1 | next year\n"})
-if not go().endswith("/album/2027") or "The Album 2027" not in foot() or "a caption" not in text(ken) or 'href="/album/2027"' not in text(ken):
+if not go().endswith("/album/2027") or 'href="/album">Album</a>' not in foot() or "a caption" not in text(ken) or 'href="/album/2027"' not in text(ken):
     fails.append("a second year's album")
 if pic(anon, 0) != 200 or anon.get("/album/2025").status_code != 404 or nikos.get("/album/2099").status_code != 404:
     fails.append("years outside the run, or pictures across years")
