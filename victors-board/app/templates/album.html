@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Victors Board, The Album 2026</title>
+<link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&display=swap">
+<style>
+* { box-sizing: border-box; }
+html { background: #0b1626; }
+body { margin: 0; background: #0b1626; color: #e8e4d8; font: 14px/1.45 Verdana, Geneva, sans-serif; overflow-wrap: break-word; }
+a { color: inherit; }
+img { display: block; width: 100%; height: auto; background: #16263c; }
+.cover { position: relative; min-height: 88vh; min-height: 88svh; display: flex; align-items: flex-end; overflow: hidden; }
+.cover img { position: absolute; inset: 0; height: 100%; object-fit: cover; }
+.cover::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 35%, rgba(11,22,38,.55) 65%, #0b1626); }
+.title { position: relative; z-index: 1; padding: 0 18px 26px; font-family: Oswald, Impact, sans-serif; text-transform: uppercase; width: 100%; max-width: 1180px; margin: 0 auto; }
+.title p { margin: 0; font-size: clamp(17px, 3vw, 26px); font-weight: 500; letter-spacing: .14em; }
+.title h1 { margin: 2px 0 4px -3px; color: #ffcb05; font-size: clamp(64px, 17vw, 190px); line-height: .95; font-weight: 700; letter-spacing: -.01em; }
+.title small { font: 12px Verdana, Geneva, sans-serif; text-transform: none; letter-spacing: 0; color: #c9c5b8; }
+main { max-width: 1180px; margin: 0 auto; padding: 0 12px; }
+h2 { font: 700 clamp(30px, 6vw, 52px)/1 Oswald, Impact, sans-serif; text-transform: uppercase; color: #ffcb05; margin: 64px 0 16px; }
+.lead { margin: 0 0 18px; }
+.wall { columns: 2; column-gap: 12px; }
+figure { margin: 0 0 18px; break-inside: avoid; }
+figcaption { padding: 6px 1px 0; font-size: 12px; color: #c9c5b8; }
+figcaption b { color: #fff; }
+.lead figcaption { font-size: 14px; }
+.more { margin: 60px 0 0; text-align: center; }
+.end { margin: 70px 0 60px; text-align: center; }
+.desk { margin: 0 0 60px; padding: 14px; border: 1px solid #33475f; }
+.desk textarea { width: 100%; height: 340px; font: 12px/1.5 ui-monospace, Menlo, Consolas, monospace; background: #fff; color: #000; }
+.desk button { font: bold 14px Verdana, sans-serif; background: #ffcb05; color: #00274c; border: 0; padding: 8px 18px; margin-top: 8px; cursor: pointer; }
+.desk code { color: #ffcb05; }
+@media (min-width: 800px) { .wall { columns: 3; column-gap: 16px; } figure { margin-bottom: 24px; } figcaption { font-size: 13px; } }
+</style>
+</head>
+<body>
+{% macro pic(p, lazy=True) %}<a href="{{ url_for('message', message_id=p.id) }}"><img src="{{ p.src }}"{% if p.w %} width="{{ p.w }}" height="{{ p.h }}"{% endif %}{% if lazy %} loading="lazy"{% endif %} referrerpolicy="no-referrer" alt="{{ p.says or ('Photo by ' ~ p.name) }}"></a>{% endmacro %}
+{% macro cap(p) %}<figcaption><b>{{ p.name }}</b>{% if p.says %} {{ p.says }}{% endif %}</figcaption>{% endmacro %}
+
+<header class="cover">
+  {% if cover %}{{ pic(cover, False) }}{% endif %}
+  <div class="title">
+    <p>Victors Board</p>
+    <h1>The Album</h1>
+    <p>2026</p>
+    {% if cover %}<small>Cover: {{ cover.name }}</small>{% endif %}
+  </div>
+</header>
+
+<main>
+{% for s in sections %}
+<section>
+  <h2>{{ s.title }}</h2>
+  {% if s.lead %}<figure class="lead">{{ pic(s.lead) }}{{ cap(s.lead) }}</figure>{% endif %}
+  <div class="wall">
+  {% for p in s.pics %}<figure>{{ pic(p) }}{{ cap(p) }}</figure>
+  {% endfor %}
+  </div>
+</section>
+{% endfor %}
+
+{% if held %}<p class="more"><a href="{{ url_for('login', next='/album') }}">Log in</a> for {{ held }} more with members and their families in them.</p>{% endif %}
+<p class="end"><a href="{{ url_for('index', board_name='main') }}">Back to the board</a></p>
+
+{% if user and user['is_admin'] %}
+<form class="desk" method="post">
+  <p><b>The album's list</b> (admins only). One photo a line: <code>post number | caption</code>.
+    <code>139534.2</code> is the second picture in a post; a bare number is all of them. Put
+    <code>members</code> after the number to show it only to people logged in. <code># Heading</code>
+    starts a section. The first line before any heading is the cover.</p>
+  {% if problems %}<p><b>Didn't understand or couldn't find:</b> {{ problems | join(', ') }}</p>{% endif %}
+  <textarea name="album" spellcheck="false">{{ raw }}</textarea>
+  <button type="submit">Save</button>
+</form>
+{% endif %}
+</main>
+</body>
+</html>

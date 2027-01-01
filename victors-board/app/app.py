@@ -3788,6 +3788,173 @@ def speech_song():
     return send_file(SPEECH_SONG, mimetype="audio/mpeg", conditional=True, max_age=30 * 86400)
 
 
+# ------------------------------------------------------------ the album
+#
+# Members' photos of the year, as a page. The list (post number, caption,
+# section) is kept in the settings table and edited by an admin on the page
+# itself, never in the code: the code is public and some of these are
+# people's families. Each picture is read from its post when the page is
+# drawn, so a photo its owner takes down leaves the album too.
+
+ALBUM_KEY = "album_2026"
+ALBUM_DIR = DATA_DIR / "album"
+ALBUM_LINE = re.compile(r"^(\d+)(?:\.(\d+))?(\s+members)?\s*(?:\|\s*(.*))?$")
+ALBUM_WIDTH = {"": 760, "big": 1400}   # on the wall; the cover and each section's first
+ALBUM_SIZES = {}      # thumbnail name -> (width, height)
+
+
+def post_pictures(row):
+    """Every picture a post shows, in order: those in the body, then the
+    one attached. The board's own come back as /uploads/ paths."""
+    urls = [u for u in postmarkup.URL_RE.findall(row["body"] or "") if postmarkup.IMAGE_RE.match(u)]
+    if re.search(r"\.(?:gif|jpe?g|png|webp)(?:\?\S*)?$", row["image_url"] or "", re.I):
+        urls.append(row["image_url"])
+    return [re.sub(r"^https?://[^/]+(?=/uploads/[0-9a-f]+\.\w+$)", "", u) for u in urls]
+
+
+def album_read():
+    """The list, matched to the posts: (cover, sections, problems). Every
+    picture is here; the caller decides who may see which."""
+    cover, sections, problems, wanted = None, [], [], []
+    for raw in (get_setting(ALBUM_KEY) or "").splitlines():
+        line = raw.strip()
+        if not line:
+            continue
+        if line.startswith("#"):
+            sections.append({"title": line.lstrip("# "), "pics": []})
+            continue
+        m = ALBUM_LINE.match(line)
+        if m is None:
+            problems.append(line[:40])
+            continue
+        wanted.append((line, sections[-1] if sections else None, int(m[1]), int(m[2] or 0), bool(m[3]), (m[4] or "").strip()))
+    rows, ids = {}, sorted({w[2] for w in wanted})
+    for i in range(0, len(ids), 400):
+        part = ids[i:i + 400]
+        rows.update((r["id"], r) for r in get_db().execute(
+            "SELECT id, author_name, alias, body, image_url FROM messages WHERE chat_only = 0 AND id IN (%s)"
+            % ",".join("?" * len(part)), part))
+    for line, section, mid, nth, members, says in wanted:
+        pics = post_pictures(rows[mid]) if mid in rows else []
+        pics = pics[nth - 1:nth] if nth else pics
+        if not pics:
+            problems.append(line.split("|")[0].strip())
+        for k, url in enumerate(pics):      # a caption is said once, under the first
+            pic = {"id": mid, "name": rows[mid]["alias"] or rows[mid]["author_name"], "says": says if k == 0 else "",
+                   "members": members, "url": url, "src": url, "w": None, "h": None}
+            name = url.rsplit("/", 1)[1] if url.startswith("/uploads/") else None
+            if name:
+                pic["src"] = url_for("album_pic", name=name)
+                pic["w"], pic["h"] = ALBUM_SIZES.get(name) or (None, None)
+            if section is not None:
+                section["pics"].append(pic)
+            elif cover is None:
+                cover = pic
+    return cover, sections, problems
+
+
+def album_thumb(name, size=""):
+    """The album's own smaller copy of an upload, made once and kept on disk."""
+    from PIL import Image, ImageOps
+    out, width = ALBUM_DIR / (name + size + ".webp"), ALBUM_WIDTH[size]
+    if not out.exists():
+        ALBUM_DIR.mkdir(exist_ok=True)
+        with IMG_WORK:
+            if not out.exists():     # made while this one waited its turn
+                img = Image.open(UPLOAD_DIR / name)
+                img.draft("RGB", (width, width))
+                img = ImageOps.exif_transpose(img).convert("RGB")
+                img.thumbnail((width, width * 2))
+                tmp = out.with_suffix(".%s.tmp" % secrets.token_hex(4))
+                img.save(tmp, "WEBP", quality=74)
+                tmp.replace(out)
+    if name not in ALBUM_SIZES:
+        with Image.open(out) as img:
+            ALBUM_SIZES[name] = img.size
+    return out
+
+
+def album_warm(names):
+    """Make the small copies ahead of the crowd, gently."""
+    for name in names:
+        try:
+            album_thumb(name)
+        except Exception as e:
+            print("album: %s: %r" % (name, e), flush=True)
+        time.sleep(0.05)
+
+
+@app.route("/album", methods=["GET", "POST"])
+def album():
+    """Victors Board, The Album 2026. Photos marked "members" (people and
+    their families) are for members; everyone else is told how many."""
+    u = current_user()
+    if request.method == "POST":
+        if u is None or not u["is_admin"]:
+            abort(403)
+        set_setting(ALBUM_KEY, (request.form.get("album") or "").replace("\r\n", "\n")[:200_000])
+        ALBUM_SEEN["at"] = -1e9
+    cover, sections, problems = album_read()
+    every = ([cover] if cover else []) + [p for s in sections for p in s["pics"]]
+    cold = [n for n in dict.fromkeys(p["url"].rsplit("/", 1)[1] for p in every if p["url"].startswith("/uploads/"))
+            if n not in ALBUM_SIZES]
+    if cold and ALBUM_WARMING.acquire(blocking=False):
+        def run():
+            try:
+                album_warm(cold)
+            finally:
+                ALBUM_WARMING.release()
+        threading.Thread(target=run, daemon=True).start()
+    if request.method == "POST":
+        return redirect(url_for("album"))
+    held = 0
+    if u is None:
+        held = sum(p["members"] for p in every)
+        cover = None if cover and cover["members"] else cover
+        for s in sections:
+            s["pics"] = [p for p in s["pics"] if not p["members"]]
+    if not every and not (u and u["is_admin"]):
+        abort(404)
+    for s in sections:
+        # a wide photo opens its section across the page; the rest go on the wall
+        first = s["pics"][0] if s["pics"] else None
+        s["lead"] = s["pics"].pop(0) if first and first["w"] and first["w"] > first["h"] else None
+    for p in [cover] + [s["lead"] for s in sections]:
+        if p and p["url"].startswith("/uploads/"):
+            p["src"] += "?size=big"
+    return render_template("album.html", cover=cover, sections=[s for s in sections if s["pics"] or s["lead"]], held=held,
+                           problems=problems, raw=get_setting(ALBUM_KEY) or "")
+
+
+ALBUM_WARMING = threading.Lock()
+ALBUM_SEEN = {"at": -1e9, "by": {}}   # picture -> members only?
+
+
+@app.route("/album/pic/<name>")
+def album_pic(name):
+    """One small copy, for a picture that is in the album, to someone who
+    may see it."""
+    now = time.monotonic()
+    if now - ALBUM_SEEN["at"] > 60:      # a page asks for a hundred of these at once
+        cover, sections, _ = album_read()
+        by = {}
+        for p in ([cover] if cover else []) + [p for s in sections for p in s["pics"]]:
+            by[p["url"]] = by.get(p["url"], True) and p["members"]
+        ALBUM_SEEN.update(at=now, by=by)
+    members = ALBUM_SEEN["by"].get("/uploads/" + name)
+    if members is None or (members and current_user() is None):
+        abort(404)
+    try:
+        path = album_thumb(name, "big" if request.args.get("size") == "big" else "")
+    except Exception:
+        return redirect(url_for("uploads", filename=name))
+    resp = send_file(path, mimetype="image/webp", max_age=30 * 86400)
+    if members:
+        resp.cache_control.public = False
+        resp.cache_control.private = True
+    return resp
+
+
 @app.route("/receipts")
 def receipts():
     """The season's red flags, each tied to the post that called it at the
