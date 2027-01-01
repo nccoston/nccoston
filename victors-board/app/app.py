@@ -483,9 +483,8 @@ from postmarkup import render_post, resolve_gif_pages
 import crosspost
 
 # Keeping the lights on, all optional and all off until the environment says
-# otherwise: a tip page in the footer, an Amazon affiliate tag on members'
-# Amazon links, a ticket-exchange link on the week line.
-TIP_URL = os.environ.get("KOFI_URL") or os.environ.get("TIP_URL")
+# otherwise: an Amazon affiliate tag on members' Amazon links, a
+# ticket-exchange link on the week line.
 AMAZON_TAG = os.environ.get("AMAZON_ASSOCIATE_TAG") or os.environ.get("AMAZON_TAG")
 TICKETS_URL = os.environ.get("TICKETS_AFFILIATE_URL") or os.environ.get("TICKETS_URL")
 TICKETS_NAME = os.environ.get("TICKETS_PROGRAM_NAME")
@@ -788,7 +787,6 @@ def inject_globals():
         "has_flag": FLAG_FILE.exists(),
         "has_song": SONG_FILE.exists(),
         "pinned_threads": pinned,
-        "tip_url": TIP_URL,
         "amazon_tag": postmarkup.AMAZON_TAG,
         "tickets_url": TICKETS_URL,
         "tickets_name": TICKETS_NAME,
@@ -3294,7 +3292,7 @@ def lights_check():
             "lookalike_names": lookalikes,
             "board_started": datetime.fromtimestamp(ASSET_VERSION, timezone.utc)
                              .astimezone(BOARD_TZ).strftime("%b %-d %-I:%M %p"),
-            "footer_shows": {"tip": bool(TIP_URL), "amazon": bool(postmarkup.AMAZON_TAG),
+            "footer_shows": {"amazon": bool(postmarkup.AMAZON_TAG),
                              "tickets": bool(TICKETS_URL)},
             "disk_mb": disk_report()}
 
