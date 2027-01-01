@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>Victors Board, The Album 2026</title>
+<title>Victors Board, The Album {{ year }}</title>
 <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&display=swap">
 <style>
@@ -46,7 +46,7 @@ figcaption b { color: #fff; }
   <div class="title">
     <p>Victors Board</p>
     <h1>The Album</h1>
-    <p>2026</p>
+    <p>{{ year }}</p>
     {% if cover %}<small>Cover: {{ cover.name }}</small>{% endif %}
   </div>
 </header>
@@ -63,8 +63,8 @@ figcaption b { color: #fff; }
 </section>
 {% endfor %}
 
-{% if held %}<p class="more"><a href="{{ url_for('login', next='/album') }}">Log in</a> for {{ held }} more with members and their families in them.</p>{% endif %}
-<p class="end"><a href="{{ url_for('index', board_name='main') }}">Back to the board</a></p>
+{% if held %}<p class="more"><a href="{{ url_for('login', next='/album/%d' % year) }}">Log in</a> for {{ held }} more with members and their families in them.</p>{% endif %}
+<p class="end">{% for y in others %}<a href="{{ url_for('album', year=y) }}">The Album {{ y }}</a> &middot; {% endfor %}<a href="{{ url_for('index', board_name='main') }}">Back to the board</a></p>
 
 {% if user and user['is_admin'] %}
 <form class="desk" method="post">

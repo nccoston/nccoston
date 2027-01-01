@@ -796,6 +796,7 @@ def inject_globals():
         "crosspost_name": crosspost.NAME,
         "chat_open": chat_until() is not None,
         "chat_till": chat_till_words(chat_until()),
+        "album_year": (album_years() or [None])[0],
     }
 
 
@@ -3796,7 +3797,12 @@ def speech_song():
 # people's families. Each picture is read from its post when the page is
 # drawn, so a photo its owner takes down leaves the album too.
 
-ALBUM_KEY = "album_2026"
+ALBUM_FIRST = 2026
+# Picture hosts members use. A photo kept there is copied onto the board's own
+# disk, so the album doesn't lose it when the host does. Only these: the
+# address comes from a post, and the server shouldn't fetch just anything.
+ALBUM_HOSTS = ("https://i.ibb.co/", "https://i.imgur.com/")
+ALBUM_TRIED = {}      # address -> when a copy was last attempted
 ALBUM_DIR = DATA_DIR / "album"
 ALBUM_LINE = re.compile(r"^(\d+)(?:\.(\d+))?(\s+members)?\s*(?:\|\s*(.*))?$")
 ALBUM_WIDTH = {"": 760, "big": 1400}   # on the wall; the cover and each section's first
@@ -3812,11 +3818,48 @@ def post_pictures(row):
     return [re.sub(r"^https?://[^/]+(?=/uploads/[0-9a-f]+\.\w+$)", "", u) for u in urls]
 
 
-def album_read():
-    """The list, matched to the posts: (cover, sections, problems). Every
-    picture is here; the caller decides who may see which."""
+def album_key(year):
+    return "album_%d" % year
+
+
+def album_years():
+    """The years that have an album, newest first."""
+    return sorted((int(r["key"][6:]) for r in get_db().execute(
+        "SELECT key FROM settings WHERE key GLOB 'album_[0-9][0-9][0-9][0-9]' AND trim(value) != ''")), reverse=True)
+
+
+def album_copy(url):
+    """The name a copy of an outside photo goes by, or None if the host
+    isn't one we copy from."""
+    return hashlib.sha1(url.encode()).hexdigest()[:16] + ".jpg" if url.startswith(ALBUM_HOSTS) else None
+
+
+def album_fetch(url):
+    """Copy an outside photo in with the uploads, where the backups find it,
+    sized like one and without the camera's data."""
+    import io
+    import requests
+    from PIL import Image, ImageOps
+    with requests.get(url, timeout=12, stream=True, allow_redirects=False) as r:
+        r.raise_for_status()
+        blob = r.raw.read(15_000_001, decode_content=True)
+    if r.status_code != 200 or len(blob) > 15_000_000:
+        raise ValueError("status %d, %d bytes" % (r.status_code, len(blob)))
+    with IMG_WORK:
+        img = Image.open(io.BytesIO(blob))
+        img.draft("RGB", (1600, 1600))
+        img = ImageOps.exif_transpose(img).convert("RGB")
+        img.thumbnail((1600, 1600))
+        tmp = UPLOAD_DIR / (".%s.tmp" % secrets.token_hex(6))
+        img.save(tmp, "JPEG", quality=88)
+        tmp.replace(UPLOAD_DIR / album_copy(url))
+
+
+def album_read(year):
+    """A year's list, matched to the posts: (cover, sections, problems).
+    Every picture is here; the caller decides who may see which."""
     cover, sections, problems, wanted = None, [], [], []
-    for raw in (get_setting(ALBUM_KEY) or "").splitlines():
+    for raw in (get_setting(album_key(year)) or "").splitlines():
         line = raw.strip()
         if not line:
             continue
@@ -3840,8 +3883,13 @@ def album_read():
         if not pics:
             problems.append(line.split("|")[0].strip())
         for k, url in enumerate(pics):      # a caption is said once, under the first
+            far, copy = None, album_copy(url)
+            if copy and (UPLOAD_DIR / copy).exists():
+                url = "/uploads/" + copy
+            elif copy:
+                far = url
             pic = {"id": mid, "name": rows[mid]["alias"] or rows[mid]["author_name"], "says": says if k == 0 else "",
-                   "members": members, "url": url, "src": url, "w": None, "h": None}
+                   "members": members, "url": url, "src": url, "far": far, "w": None, "h": None}
             name = url.rsplit("/", 1)[1] if url.startswith("/uploads/") else None
             if name:
                 pic["src"] = url_for("album_pic", name=name)
@@ -3874,8 +3922,16 @@ def album_thumb(name, size=""):
     return out
 
 
-def album_warm(names):
-    """Make the small copies ahead of the crowd, gently."""
+def album_warm(names, far=()):
+    """Copy in the photos kept elsewhere, and make the small copies ahead of
+    the crowd, gently."""
+    for url in far:
+        try:
+            album_fetch(url)
+            album_thumb(album_copy(url))
+            ALBUM_SEEN["at"] = -1e9
+        except Exception as e:
+            print("album: %s: %r" % (url[:80], e), flush=True)
     for name in names:
         try:
             album_thumb(name)
@@ -3884,29 +3940,41 @@ def album_warm(names):
         time.sleep(0.05)
 
 
-@app.route("/album", methods=["GET", "POST"])
-def album():
-    """Victors Board, The Album 2026. Photos marked "members" (people and
-    their families) are for members; everyone else is told how many."""
+@app.route("/album")
+def album_latest():
+    """The newest album. Each year keeps its own address."""
+    return redirect(url_for("album", year=(album_years() or [ALBUM_FIRST])[0]))
+
+
+@app.route("/album/<int:year>", methods=["GET", "POST"])
+def album(year):
+    """Victors Board, The Album, a year of it. Photos marked "members"
+    (people and their families) are for members; everyone else is told how
+    many."""
+    if not ALBUM_FIRST <= year <= datetime.now(timezone.utc).year + 1:
+        abort(404)
     u = current_user()
     if request.method == "POST":
         if u is None or not u["is_admin"]:
             abort(403)
-        set_setting(ALBUM_KEY, (request.form.get("album") or "").replace("\r\n", "\n")[:200_000])
+        set_setting(album_key(year), (request.form.get("album") or "").replace("\r\n", "\n")[:200_000])
         ALBUM_SEEN["at"] = -1e9
-    cover, sections, problems = album_read()
+    cover, sections, problems = album_read(year)
     every = ([cover] if cover else []) + [p for s in sections for p in s["pics"]]
     cold = [n for n in dict.fromkeys(p["url"].rsplit("/", 1)[1] for p in every if p["url"].startswith("/uploads/"))
             if n not in ALBUM_SIZES]
-    if cold and ALBUM_WARMING.acquire(blocking=False):
+    now = time.monotonic()
+    far = [p["far"] for p in every if p["far"] and now - ALBUM_TRIED.get(p["far"], -1e9) > 3600]
+    ALBUM_TRIED.update((f, now) for f in far)
+    if (cold or far) and ALBUM_WARMING.acquire(blocking=False):
         def run():
             try:
-                album_warm(cold)
+                album_warm(cold, far)
             finally:
                 ALBUM_WARMING.release()
         threading.Thread(target=run, daemon=True).start()
     if request.method == "POST":
-        return redirect(url_for("album"))
+        return redirect(url_for("album", year=year))
     held = 0
     if u is None:
         held = sum(p["members"] for p in every)
@@ -3923,7 +3991,8 @@ def album():
         if p and p["url"].startswith("/uploads/"):
             p["src"] += "?size=big"
     return render_template("album.html", cover=cover, sections=[s for s in sections if s["pics"] or s["lead"]], held=held,
-                           problems=problems, raw=get_setting(ALBUM_KEY) or "")
+                           year=year, others=[y for y in album_years() if y != year],
+                           problems=problems, raw=get_setting(album_key(year)) or "")
 
 
 ALBUM_WARMING = threading.Lock()
@@ -3936,10 +4005,11 @@ def album_pic(name):
     may see it."""
     now = time.monotonic()
     if now - ALBUM_SEEN["at"] > 60:      # a page asks for a hundred of these at once
-        cover, sections, _ = album_read()
         by = {}
-        for p in ([cover] if cover else []) + [p for s in sections for p in s["pics"]]:
-            by[p["url"]] = by.get(p["url"], True) and p["members"]
+        for year in album_years():
+            cover, sections, _ = album_read(year)
+            for p in ([cover] if cover else []) + [p for s in sections for p in s["pics"]]:
+                by[p["url"]] = by.get(p["url"], True) and p["members"]
         ALBUM_SEEN.update(at=now, by=by)
     members = ALBUM_SEEN["by"].get("/uploads/" + name)
     if members is None or (members and current_user() is None):
